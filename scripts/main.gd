@@ -154,6 +154,8 @@ func _ready() -> void:
 	ads = Ads.new()
 	add_child(ads)
 	ads.setup(debug_fake_ads)
+	if OS.get_name() == "Android":
+		_print_licences()
 	get_tree().root.size_changed.connect(func(): _layout_dirty = true)
 	if debug_autoplay:
 		tutorial_pending = false
@@ -914,6 +916,20 @@ func _check_hand() -> void:
 
 
 # --- input entry points ---------------------------------------------------------------------
+
+## Godot's licence and the notices of the libraries built into it, which the
+## MIT licence asks a released game to include: on phones, printing them to
+## the device log at startup is enough (Godot's "Complying with licenses").
+func _print_licences() -> void:
+	var t := "Upstream by The Naked Cat. Made with the Godot Engine.\n\n" + Engine.get_license_text()
+	for info in Engine.get_copyright_info():
+		t += "\n" + str(info["name"])
+		for part in info["parts"]:
+			for line in part["copyright"]:
+				t += "\n  (c) " + str(line)
+			t += "\n  Licence: " + str(part["license"])
+	print(t)
+
 
 ## How the player plays, from what they actually use: "touch", "mouse" or "keys".
 func note_input(kind: String) -> void:

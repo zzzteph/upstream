@@ -248,8 +248,11 @@ during play, none in solver games):
 
 **Store requirements already covered:** the privacy policy
 (`web/privacy.html`, published at
-https://zzzteph.github.io/upstream/privacy.html), and the ABOUT screen on
-the menu with Godot's licence and the third-party notices.
+https://zzzteph.github.io/upstream/privacy.html), linked from a small
+"Privacy policy" link at the foot of the menu wherever there are ads (Google
+Play wants it inside the app too; the web menu doesn't show it); and Godot's
+licence with the third-party notices, printed to the device log when the
+Android app starts (Godot's guidelines accept that on phones).
 Still to do outside the code: an `app-ads.txt` on the developer website's
 root (AdMob checks it), the store listing, the content rating, the Data
 safety form (the ads SDK collects the advertising ID) and the closed test.

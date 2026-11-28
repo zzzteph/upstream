@@ -238,10 +238,7 @@ var logo: StationLogo
 var pause_screen: Control
 var over_screen: Control
 var offer_screen: Control     ## Second chance (rewarded ad): WATCH AD / NO THANKS, with a countdown bar.
-var about_screen: Control     ## Who made it, the privacy policy, and the engine's licence notices.
-var about_button: Button
-var _about_scroll: ScrollContainer
-var _about_notice: Label
+var privacy_link: Button      ## Small, at the foot of the menu: only where there are ads (Google Play needs it in the app).
 const PRIVACY_URL := "https://zzzteph.github.io/upstream/privacy.html"
 var offer_watch: Button
 var offer_track: ColorRect
@@ -275,7 +272,6 @@ func _ready() -> void:
 	_build_pause()
 	_build_over()
 	_build_offer()
-	_build_about()
 	_flash = ColorRect.new()
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -531,13 +527,15 @@ func _build_title() -> void:
 	solver_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_style_button(solver_button, Color("1d3a1f"), Color("5fbf55"))
 	vb.add_child(solver_button)
-	about_button = _button("ABOUT", func(): about_screen.visible = true, 120)
-	about_button.flat = true
-	about_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	about_button.add_theme_font_size_override("font_size", 16)
-	about_button.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
-	about_button.custom_minimum_size = Vector2(120, 34)
-	vb.add_child(about_button)
+	privacy_link = _button("Privacy policy", func(): OS.shell_open(PRIVACY_URL), 120)
+	privacy_link.flat = true
+	privacy_link.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	privacy_link.add_theme_font_size_override("font_size", 14)
+	privacy_link.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
+	privacy_link.add_theme_constant_override("outline_size", 0)
+	privacy_link.custom_minimum_size = Vector2(120, 28)
+	privacy_link.visible = false
+	vb.add_child(privacy_link)
 
 
 func _build_pause() -> void:
@@ -579,51 +577,6 @@ func _build_over() -> void:
 	vb.add_child(_button("MAIN MENU", func(): game.go_to_title()))
 
 
-func _build_about() -> void:
-	about_screen = _overlay()
-	about_screen.z_index = 5
-	var panel := RivetPanel.new()
-	_center_of(about_screen).add_child(panel)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
-	panel.add_child(vb)
-	vb.add_child(_label("UPSTREAM", 40, Color.WHITE, 8))
-	vb.add_child(_label("by The Naked Cat", 20, HAZARD, 5))
-	vb.add_child(_label("Made with the Godot Engine (godotengine.org)", 16, Color(1, 1, 1, 0.75), 4))
-	var scroll := ScrollContainer.new()
-	_about_scroll = scroll
-	scroll.custom_minimum_size = Vector2(440, 220)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	vb.add_child(scroll)
-	var notice := Label.new()
-	_about_notice = notice
-	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notice.custom_minimum_size = Vector2(420, 0)
-	notice.add_theme_font_size_override("font_size", 12)
-	notice.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
-	notice.add_theme_constant_override("outline_size", 0)
-	notice.text = _licence_text()
-	scroll.add_child(notice)
-	vb.add_child(_button("PRIVACY POLICY", func(): OS.shell_open(PRIVACY_URL)))
-	vb.add_child(_button("CLOSE", func(): about_screen.visible = false))
-
-
-## Godot's licence and the notices of the libraries built into it (what the
-## MIT licence asks a released game to show).
-func _licence_text() -> String:
-	# The licence text has hard line breaks every ~80 characters: keep only
-	# the paragraph breaks, so it wraps to the screen.
-	var lic := Engine.get_license_text().strip_edges().replace("\n\n", "\u00b6").replace("\n", " ").replace("\u00b6", "\n\n")
-	var t := "Godot Engine\n" + lic + "\n\nThird-party components\n"
-	for info in Engine.get_copyright_info():
-		t += "\n" + str(info["name"])
-		for part in info["parts"]:
-			for line in part["copyright"]:
-				t += "\n  (c) " + str(line)
-			t += "\n  Licence: " + str(part["license"])
-	return t
-
-
 func _build_offer() -> void:
 	offer_screen = _overlay()
 	var panel := RivetPanel.new()
@@ -655,6 +608,10 @@ func _build_offer() -> void:
 
 func show_title(_best: int = 0) -> void:
 	_set_text(best_label, "%d" % SaveData.load_best())
+	var ads_here: bool = game.ads != null and game.ads.available()
+	if privacy_link.visible != ads_here:
+		privacy_link.visible = ads_here
+		_last_view = Vector2.ZERO  # Re-fit the menu.
 	title_screen.visible = true
 	pause_screen.visible = false
 	over_screen.visible = false
@@ -882,12 +839,9 @@ func _apply_layout() -> void:
 	best_label.add_theme_font_size_override("font_size", 26 if short else 36)
 	var best_h := 48.0 if short else 64.0
 	var ai_h := 40.0 if short else 46.0
-	var used := bh + ai_h + 34.0 + 4.0 * sep + best_h + 60.0
+	var used := bh + ai_h + 3.0 * sep + best_h + 60.0 + (28.0 + sep if privacy_link.visible else 0.0)
 	logo.fit_width(vs.x - 24.0, maxf(60.0, minf(vs.y * (0.3 if short else 0.36), vs.y - used)))
 	solver_button.custom_minimum_size = Vector2(minf(220.0, bw * 0.7), ai_h)
-	var aw := minf(440.0, vs.x - 110.0)
-	_about_scroll.custom_minimum_size = Vector2(aw, minf(220.0, vs.y * 0.3))
-	_about_notice.custom_minimum_size = Vector2(aw - 20.0, 0)
 	solver_button.add_theme_font_size_override("font_size", 18 if short else 20)
 	_stats_key = []
 	new_game_button.custom_minimum_size = Vector2(bw, bh)
