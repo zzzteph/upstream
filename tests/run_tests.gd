@@ -535,5 +535,7 @@ func test_languages() -> void:
 	check(TranslationServer.translate("NEW GAME") == "НОВАЯ ИГРА" and Zones.title(1) == "ЗОНА 2", "switching to Russian translates the game")
 	Lang.set_language("de")
 	check(TranslationServer.translate("ROW %d!  +1 FREEZE") % 25 == "REIHE 25!  +1 EINFRIEREN", "formatted messages translate too")
+	Lang.set_language("ja")
+	check(Lang.current == "en" and TranslationServer.translate("NEW GAME") == "NEW GAME", "a language the game doesn't have falls back to English")
 	Lang.set_language("en")
 	check(TranslationServer.translate("NEW GAME") == "NEW GAME" and Lang.name_of("uk") == "Українська", "English is the source text")

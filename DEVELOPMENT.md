@@ -110,7 +110,8 @@ so the game is heard with the silent switch on.
 
 The main menu shows the best score above the nameplate and a big NEW GAME
 button. The nameplate's gauge is Valvy, the mascot: the same gauge with a
-face as the speed gauge (`GameUI.draw_dial` draws both). The water climbs the
+face as the speed gauge (`GameUI.draw_dial` draws both), big (nearly the
+plate's height) in a bolted steel rim. The water climbs the
 menu's two pipes together and smoothly (`TitleBackdrop.fill_level`), and the
 needle climbs with it: it reaches the red just as the water reaches the top
 of both, then eases back while they drain (no twitching). `scripts/mascot.gd`
@@ -173,7 +174,8 @@ source: every text in the code is written in English and that English text is
 the message ID; the other languages are tables of translations loaded into
 Godot's TranslationServer at start, so Labels and Buttons switch by
 themselves, and text built or drawn in code goes through `tr()`. It starts in
-the system's language when the game has it (English otherwise); a choice made
+the system's language when the game has it (English otherwise, and for any
+language code it doesn't know); a choice made
 on the menu is saved (`SaveData.save_text("language")`) and wins from then
 on. The walkthrough's tap/click sentences are whole sentences per device, not
 a word slotted in, so each language can phrase them its own way. Only Latin

@@ -47,7 +47,7 @@ body {
 }
 
 #boot-logo {
-	width: min(92vw, 640px);
+	width: min(92vw, 684px);
 	height: auto;
 	display: block;
 }
@@ -79,7 +79,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<svg id="boot-logo" viewBox="-6 -6 760 212" role="img" aria-label="Upstream - loading"></svg>
+			<svg id="boot-logo" viewBox="-6 -6 812 212" role="img" aria-label="Upstream - loading"></svg>
 			<div id="status-notice"></div>
 		</div>
 
@@ -90,7 +90,8 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 const engine = new Engine(GODOT_CONFIG);
 
 // The nameplate, drawn to the same measurements as the menu's (StationLogo):
-// a 742 x 191 steel plate, the gauge at (78, 90), the name from x 140 on a
+// a 794 x 191 steel plate, the gauge (Valvy) at (97, 90) with a 64 radius in a
+// 7-wide bolted rim, the name from x 192 on a
 // 127.8 baseline, and the 558-wide blue rule under it - the progress bar.
 const bootLogo = (function () {
 	const NS = 'http://www.w3.org/2000/svg';
@@ -103,7 +104,7 @@ const bootLogo = (function () {
 		(parent || svg).appendChild(e);
 		return e;
 	};
-	const W = 742, H = 190.7, TX = 140, BASE = 127.8, TW = 558, FS = 104;
+	const W = 794, H = 190.7, TX = 192, BASE = 127.8, TW = 558, FS = 104;
 	const defs = el('defs', {});
 	const pat = el('pattern', { id: 'hz', width: 14, height: 16, patternUnits: 'userSpaceOnUse', patternTransform: 'skewX(-45)' }, defs);
 	el('rect', { width: 7, height: 16, fill: '#1a1a1a' }, pat);
@@ -119,9 +120,17 @@ const bootLogo = (function () {
 		el('circle', { cx: x - 1, cy: y - 1, r: 3, fill: '#6d7f8a' });
 	}
 	// Gauge: a 270-degree dial, red zone at the top end.
-	const cx = 78, cy = 12 + (band.y - 12) / 2, r = 36;
+	const cx = 97, cy = 12 + (band.y - 12) / 2, r = 64;
 	const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;
 	const at = (a, rr) => [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
+	// The bolted steel rim.
+	el('circle', { cx: cx + 3, cy: cy + 4, r: r + 7, fill: 'rgba(0,0,0,0.45)' });
+	el('circle', { cx: cx, cy: cy, r: r + 7, fill: '#11181d' });
+	el('circle', { cx: cx, cy: cy, r: r + 5, fill: '#4a5a66' });
+	for (let i = 0; i < 8; i++) {
+		const a = i * Math.PI / 4 + Math.PI / 8;
+		el('circle', { cx: cx + Math.cos(a) * (r + 3.5), cy: cy + Math.sin(a) * (r + 3.5), r: 1.8, fill: '#11181d' });
+	}
 	el('circle', { cx: cx + 3, cy: cy + 3, r: r, fill: 'rgba(0,0,0,0.5)' });
 	el('circle', { cx: cx, cy: cy, r: r, fill: '#11181d' });
 	el('circle', { cx: cx, cy: cy, r: r * 0.86, fill: '#dfe6e8' });

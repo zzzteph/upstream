@@ -18,6 +18,9 @@ const STEEL_DARK := Color("11181d")
 const LETTER := Color("e2eef4")
 const WATER := Color("3ab4ff")
 const HAZARD := Color("ffc928")
+const GAUGE_R := 64.0     ## The mascot gauge's radius (design size): nearly the plate's height.
+const GAUGE_X := 26.0     ## Its left edge (the bezel), from the plate's left edge.
+const BEZEL := 7.0        ## The bolted steel rim around it.
 
 var scale_k := 1.0
 var level := 0.66         ## The needle, 0..1 round the dial.
@@ -56,8 +59,8 @@ func _font_size(k: float) -> int:
 func _plate_size(k: float) -> Vector2:
 	var f := PipeArt.font()
 	var text := f.get_string_size(NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size(k))
-	var gauge := 76.0 * k
-	return Vector2(40.0 * k + gauge + 24.0 * k + text.x + 44.0 * k, text.y * 0.9 + 44.0 * k + 18.0 * k)
+	var gauge := (GAUGE_R + BEZEL) * 2.0 * k
+	return Vector2(GAUGE_X * k + gauge + 24.0 * k + text.x + 44.0 * k, text.y * 0.9 + 44.0 * k + 18.0 * k)
 
 
 func _update_size() -> void:
@@ -95,9 +98,18 @@ func _draw() -> void:
 	var top := plate.position.y + 12.0 * k
 	var inner_h := band.position.y - top
 	var gc := gauge_center()
-	GameUI.draw_dial(self, gc, gauge_radius(), level, mood)
+	var gr := gauge_radius()
+	# A bolted steel rim, then the dial with its face.
+	draw_circle(gc + Vector2(3, 4) * k, gr + BEZEL * k, Color(0, 0, 0, 0.45), true, -1.0, true)
+	draw_circle(gc, gr + BEZEL * k, STEEL_DARK, true, -1.0, true)
+	draw_circle(gc, gr + (BEZEL - 2.0) * k, STEEL_LIGHT, true, -1.0, true)
+	draw_arc(gc, gr + (BEZEL - 4.5) * k, PI * 1.05, PI * 1.7, 24, Color(1, 1, 1, 0.25), maxf(1.5, 2.0 * k), true)
+	for i in 8:
+		var bp := gc + Vector2.from_angle(i * TAU / 8.0 + PI / 8.0) * (gr + (BEZEL - 3.5) * k)
+		draw_circle(bp, maxf(1.2, 1.8 * k), STEEL_DARK, true, -1.0, true)
+	GameUI.draw_dial(self, gc, gr, level, mood)
 	# Name in stencil letters.
-	var tx := gc.x + 38.0 * k + 24.0 * k
+	var tx := gc.x + (GAUGE_R + BEZEL) * k + 24.0 * k
 	var baseline := top + inner_h * 0.5 + fs * 0.36
 	draw_string_outline(f, Vector2(tx, baseline), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(maxf(4.0, 10.0 * k)), STEEL_DARK)
 	draw_string(f, Vector2(tx, baseline), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, LETTER)
@@ -128,8 +140,8 @@ func gauge_center() -> Vector2:
 	var plate := Rect2(Vector2((size.x - _plate_size(k).x) * 0.5, 0), _plate_size(k))
 	var top := plate.position.y + 12.0 * k
 	var band_y := plate.end.y - 22.0 * k
-	return Vector2(plate.position.x + 78.0 * k, top + (band_y - top) * 0.5)
+	return Vector2(plate.position.x + (GAUGE_X + GAUGE_R + BEZEL) * k, top + (band_y - top) * 0.5)
 
 
 func gauge_radius() -> float:
-	return 36.0 * scale_k
+	return GAUGE_R * scale_k

@@ -188,7 +188,9 @@ func _run() -> void:
 	var logo_top: float = game.ui.logo.get_global_rect().position.y
 	check(game.ui.best_label.is_visible_in_tree() and game.ui.best_label.get_global_rect().end.y <= logo_top
 			and game.ui.best_label.text == "%d" % SaveData.load_best(), "the best score is shown above UPSTREAM")
-	click(Vector2(game.view_size.x * 0.06, game.view_size.y * 0.5))
+	var empty_spot := Vector2(game.view_size.x * 0.06, game.view_size.y * 0.88)
+	check(not game.ui.mascot.drawn_rect().has_point(empty_spot) and not game.ui.lang_button.get_global_rect().has_point(empty_spot), "(an empty spot on the menu)")
+	click(empty_spot)
 	await frames(1)
 	check(game.state == S.TITLE, "clicking beside the buttons does not start a game")
 	click(game.ui.new_game_button.get_global_rect().get_center())
