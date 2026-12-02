@@ -1,15 +1,16 @@
 ## ============================================================================
-##  PUMP BOT - Valvy, the mascot, working a hand pump on the menu.
+##  PUMP BOT - Valvy, the mascot: the pump on the menu's left pipe, with a face.
 ## ============================================================================
-## Valvy (a porthole face, a valve-wheel hat, a water window in its belly)
-## stands on the floor beside the menu's left pipe and works a hand pump
-## mounted on it: each push of the handle sends a surge of water up that pipe
-## (TitleBackdrop.pumped_time drives both). It is also the button for a game
-## the solver plays: tap Valvy and it plays. A speech bubble says so now and
-## then.
+## A chunky steel pump sits on the bottom of the menu's left pipe. It has a
+## face, and it pumps: on every stroke it squashes down (eyes squeezed,
+## cheeks puffed), a puff of droplets jumps out of its top and the water in
+## the pipe above surges up (TitleBackdrop.pumped_time drives both), then it
+## springs back with a smile. It is also the button for a game the solver
+## plays: tap it and it plays. A speech bubble says so now and then, and it
+## looks happy while the mouse is over it.
 ##
-## Everything is drawn in a 300 x 210 design space (floor at y = FLOOR, the
-## pump on the pipe at x = PIPE_X) and scaled to fit the screen.
+## Drawn in a 140 x 170 design space (floor at y = FLOOR, the pipe's centre
+## at x = PIPE_X), scaled to fit the screen.
 class_name PumpBot
 extends Control
 
@@ -20,13 +21,13 @@ const MET := Color("8fa3ab")
 const MET_D := Color("5d7079")
 const LIGHT := Color("dce8ec")
 const WATER := Color("3ab4ff")
-const GLASS := Color("0a2436")
-const RED := Color("e0402a")
+const CHEEK := Color(0.88, 0.25, 0.16, 0.35)
 
-const DW := 300.0
-const DH := 210.0
-const FLOOR := 204.0
-const PIPE_X := 40.0
+const DW := 140.0
+const DH := 170.0
+const FLOOR := 166.0
+const PIPE_X := 70.0
+const TOP := 40.0           ## The top of what it draws (droplets aside).
 const BUBBLE_EVERY := 9.0   ## Seconds between speech bubbles...
 const BUBBLE_FOR := 4.5     ## ...and how long each stays.
 
@@ -62,14 +63,14 @@ func _gui_input(e: InputEvent) -> void:
 			pressed.emit()
 
 
-## Only Valvy and the pump take taps, not the empty corners of the box.
+## Only the pump takes taps, not the empty corners of the box.
 func _has_point(p: Vector2) -> bool:
-	return Rect2(14, 30, 256, FLOOR - 26).has_point(p / _k)
+	return Rect2(24, TOP, 92, FLOOR - TOP).has_point(p / _k)
 
 
-## What it covers on screen (Valvy and the pump, not the speech bubble).
+## What it covers on screen (the pump, not the speech bubble).
 func drawn_rect() -> Rect2:
-	return Rect2(global_position + Vector2(14, 30) * _k, Vector2(256, FLOOR - 26) * _k)
+	return Rect2(global_position + Vector2(24, TOP) * _k, Vector2(92, FLOOR - TOP) * _k)
 
 
 func _process(dt: float) -> void:
@@ -87,27 +88,26 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 
-## Stand on the floor with the pump on the pipe at `anchor` (x: the pipe's
-## centre, y: the floor).
+## Stand on the floor on the pipe at `anchor` (x: the pipe's centre, y: the floor).
 func _place(anchor: Vector2, cell: float) -> void:
 	var vs := get_viewport_rect().size
-	var h := clampf(cell * 3.4, 150.0, minf(250.0, vs.y * 0.28))
+	var h := clampf(cell * 2.6, 120.0, minf(210.0, vs.y * 0.26))
 	# Stay below any menu button it would otherwise stand in front of.
 	for c in avoid:
 		var cr: Rect2 = (c as Control).get_global_rect()
 		if not (c as Control).is_visible_in_tree() or cr.size.x <= 0.0:
 			continue
-		var x0 := anchor.x - PIPE_X * h / DH
-		if x0 + 270.0 * h / DH > cr.position.x and x0 < cr.end.x and cr.end.y < anchor.y:
-			h = minf(h, (anchor.y - cr.end.y - 6.0) / (FLOOR - 30.0) * DH)
+		var x0 := anchor.x - (PIPE_X - 24.0) * h / DH
+		if x0 + 92.0 * h / DH > cr.position.x and x0 < cr.end.x and cr.end.y < anchor.y:
+			h = minf(h, (anchor.y - cr.end.y - 6.0) / (FLOOR - TOP) * DH)
 	h = maxf(h, 60.0)
 	_k = h / DH
 	size = Vector2(DW, DH) * _k
 	position = Vector2(anchor.x - PIPE_X * _k, anchor.y - FLOOR * _k)
 
 
-## The handle: 0 = up, 1 = pushed down. Pushed down quickly, let up slowly,
-## in step with the surges in the pipe.
+## How far into a stroke it is: 0 = relaxed, 1 = squashed right down.
+## Pushed down quickly, let up slowly, in step with the surges in the pipe.
 func push() -> float:
 	var f: float = backdrop.pump_phase() if backdrop != null else fposmod(_t, 1.0)
 	if f < 0.45:
@@ -116,143 +116,93 @@ func push() -> float:
 
 
 func _draw() -> void:
-	var p := push()
+	var q := push()
+	if _down:
+		q = maxf(q, 0.6)
+	# Shadow and the floor flange it stands on.
+	draw_set_transform(Vector2(PIPE_X, FLOOR - 1.0) * _k, 0.0, Vector2(_k, _k * 0.22))
+	draw_circle(Vector2.ZERO, 50.0, Color(0, 0, 0, 0.35), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(_k, _k))
-	_draw_pump(p)
-	_draw_bot(p)
+	_rrect(Rect2(26, FLOOR - 12, 88, 12), 4, MET_D, OUT, 2)
+	# The droplets it puffs out of its top on each push.
+	var f: float = backdrop.pump_phase() if backdrop != null else fposmod(_t, 1.0)
+	if f < 0.5:
+		var k := f / 0.5
+		for i in 3:
+			var p := Vector2(PIPE_X + (i - 1) * 12.0 * k, 44.0 - 26.0 * k - (6.0 if i == 1 else 0.0) * k)
+			draw_circle(p, 3.2 * (1.0 - k * 0.5), PipeArt.fade(WATER, 1.0 - k), true, -1.0, true)
+	# The body squashes from the floor up: wider and shorter at the push.
+	var sx := 1.0 + 0.10 * q
+	var sy := 1.0 - 0.12 * q
+	var pivot := Vector2(PIPE_X, FLOOR - 12.0)
+	draw_set_transform((pivot - pivot * Vector2(sx, sy)) * _k, 0.0, Vector2(sx, sy) * _k)
+	_draw_body(q)
 	draw_set_transform(Vector2.ZERO)
-	_draw_bubble()
+	_draw_bubble(sy)
 
 
-# --- the pump -------------------------------------------------------------------------------
-
-func _draw_pump(p: float) -> void:
-	var pivot := Vector2(62, 112)
-	var a := lerpf(-0.42, 0.30, p)
-	var dir := Vector2.from_angle(a)
-	var hand := pivot + dir * 78.0
-	var rod_top := pivot - dir * 22.0
-	# The plunger rod, going into the housing.
-	_line(rod_top, Vector2(rod_top.x, 146), 7.0, OUT)
-	_line(rod_top, Vector2(rod_top.x, 146), 4.0, LIGHT)
-	# The housing, clamped on the pipe, with a window: the water inside rises
-	# as the handle goes down.
-	_rrect(Rect2(20, 140, 40, 60), 8, MET, OUT, 3)
-	draw_rect(Rect2(24, 143, 32, 6), PipeArt.fade(LIGHT, 0.35))
-	_rrect(Rect2(29, 152, 22, 38), 6, GLASS, OUT, 2)
-	var lvl := 186.0 - (6.0 + 22.0 * p)
-	_rrect(Rect2(31, lvl, 18, 188.0 - lvl), 4, WATER, Color(0, 0, 0, 0), 0)
-	_flange(Vector2(40, 140), 48, 9)
-	_flange(Vector2(40, 199), 48, 9)
-	# The post and the lever.
-	_pipe(PackedVector2Array([Vector2(56, 140), pivot]), 6.0)
-	_pipe(PackedVector2Array([rod_top, hand]), 7.0)
-	draw_circle(pivot, 5.0, OUT, true, -1.0, true)
-	draw_circle(pivot, 3.0, MET_D, true, -1.0, true)
-	# A rubber grip on the end of the handle.
-	_line(hand - dir * 14.0, hand + dir * 2.0, 13.0, OUT)
-	_line(hand - dir * 14.0, hand + dir * 2.0, 8.0, RED)
-
-
-# --- Valvy ----------------------------------------------------------------------------------
-
-## Valvy's own drawing (SVG coordinates, 200 x 200, feet at y 185) -> design space.
-const BX := 200.0
-const BK := 0.95
-
-
-func _b(x: float, y: float, bob := 0.0) -> Vector2:
-	return Vector2(BX + (x - 100.0) * BK, FLOOR - (185.0 - y) * BK + bob)
-
-
-func _draw_bot(p: float) -> void:
-	var bob := 3.0 * p + (2.0 if _down else 0.0)  # Leans into each push.
-	# Shadow.
-	draw_set_transform(Vector2(BX, FLOOR - 1.0) * _k, 0.0, Vector2(_k * 1.0, _k * 0.22))
-	draw_circle(Vector2.ZERO, 58.0, Color(0, 0, 0, 0.35), true, -1.0, true)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(_k, _k))
-	# Legs and feet.
-	for x in [82.0, 118.0]:
-		_pipe(PackedVector2Array([_b(x, 150, bob), _b(x, 176)]), 13.0 * BK)
-		_flange(_b(x - 2.0 if x < 100.0 else x + 2.0, 180), 30.0 * BK, 10.0 * BK)
-	# The left arm, on the pump handle.
-	var pivot := Vector2(62, 112)
-	var hand := pivot + Vector2.from_angle(lerpf(-0.42, 0.30, p)) * 70.0
-	var sh := _b(60, 124, bob)
-	var elbow := (sh + hand) * 0.5 + Vector2(4, 16)
-	_pipe(PackedVector2Array([sh, elbow, hand]), 12.0 * BK)
-	draw_circle(hand, 7.0, OUT, true, -1.0, true)
-	draw_circle(hand, 5.0, MET_D, true, -1.0, true)
-	# The right arm: down by its side, or waving while you point at it.
-	var rs := _b(140, 124, bob)
-	if _hover:
-		var w := sin(_t * 9.0) * 0.35
-		var e := rs + Vector2(14, -2)
-		var tip := e + Vector2.from_angle(-PI * 0.5 + w) * 26.0
-		_pipe(PackedVector2Array([rs, e, tip]), 12.0 * BK)
-		_flange(tip + Vector2(0, -3), 19.0 * BK, 10.0 * BK)
-	else:
-		_pipe(PackedVector2Array([rs, _b(154, 124, bob), _b(162, 132, bob), _b(162, 148, bob)]), 12.0 * BK)
-		_flange(_b(162, 152, bob), 20.0 * BK, 10.0 * BK)
-	# The body, with a window of sloshing water.
-	var body := Rect2(_b(58, 106, bob), Vector2(84, 50) * BK)
-	_rrect(body, 13, MET, OUT, 3)
-	draw_rect(Rect2(body.position + Vector2(4, 3), Vector2(body.size.x - 8, 8)), PipeArt.fade(LIGHT, 0.35))
-	var win := Rect2(_b(76, 119, bob), Vector2(48, 25) * BK)
-	_rrect(win, 7, GLASS, OUT, 2)
-	var slosh := sin(_t * 3.0) * 1.5 - p * 3.0
-	_rrect(Rect2(win.position.x + 2, win.position.y + 10 + slosh, win.size.x - 4, win.size.y - 12 - slosh), 5, WATER, Color(0, 0, 0, 0), 0)
-	draw_circle(win.position + Vector2(13, 8 + slosh * 0.5), 2.0, PipeArt.fade(WATER, 0.8), true, -1.0, true)
-	for rv in [Vector2(65, 113), Vector2(135, 113), Vector2(65, 149), Vector2(135, 149)]:
-		draw_circle(_b(rv.x, rv.y, bob), 2.0, OUT, true, -1.0, true)
-	# Neck and head: a porthole with a face.
-	_pipe(PackedVector2Array([_b(100, 106, bob), _b(100, 96, bob)]), 12.0 * BK)
-	var hc := _b(100, 68, bob)
-	draw_circle(hc, 31.0 * BK + 1.5, OUT, true, -1.0, true)
-	draw_circle(hc, 31.0 * BK - 1.5, MET, true, -1.0, true)
-	for k in 8:
-		draw_circle(hc + Vector2.from_angle(k * PI / 4.0 + PI / 8.0) * 26.5 * BK, 2.0, OUT, true, -1.0, true)
-	draw_circle(hc, 22.0 * BK + 1.0, OUT, true, -1.0, true)
-	draw_circle(hc, 22.0 * BK - 1.0, GLASS, true, -1.0, true)
-	var blink := fposmod(_t, 3.4) < 0.12
-	var glow := PipeArt.fade(WATER, 0.35)
-	for sx in [-1.0, 1.0]:
-		var e := hc + Vector2(sx * 9.0 * BK, -4.0)
-		if _hover:
-			# Happy eyes.
-			draw_polyline(PackedVector2Array([e + Vector2(-5, 2), e + Vector2(0, -3), e + Vector2(5, 2)]), WATER, 3.0, true)
+func _draw_body(q: float) -> void:
+	# The neck where the pipe leaves its top.
+	_rrect(Rect2(52, 42, 36, 14), 4, MET_D, OUT, 2)
+	draw_rect(Rect2(55, 44, 30, 3), PipeArt.fade(LIGHT, 0.4))
+	# The tank: steel, a highlight down the left, a shade down the right, two
+	# riveted bands.
+	_rrect(Rect2(28, 52, 84, 102), 26, MET, OUT, 3)
+	_rrect(Rect2(36, 60, 10, 82), 5, PipeArt.fade(LIGHT, 0.45), Color(0, 0, 0, 0), 0)
+	_rrect(Rect2(98, 64, 7, 76), 4, PipeArt.fade(MET_D, 0.6), Color(0, 0, 0, 0), 0)
+	for y in [64.0, 142.0]:
+		draw_rect(Rect2(30, y - 3, 80, 6), PipeArt.fade(MET_D, 0.7))
+		for x in [38.0, 102.0]:
+			draw_circle(Vector2(x, y), 2.2, OUT, true, -1.0, true)
+	# The face: eyes (happy ^ ^ while you point at it, squeezed > < as it
+	# pushes, blinking now and then), brows, puffed cheeks and a mouth.
+	var ey := 94.0
+	var blink := fposmod(_t, 3.6) < 0.12
+	for side in [-1.0, 1.0]:
+		var e := Vector2(PIPE_X + side * 16.0, ey)
+		if _hover and q < 0.5:
+			draw_polyline(PackedVector2Array([e + Vector2(-8, 3), e + Vector2(0, -5), e + Vector2(8, 3)]), OUT, 3.5, true)
+		elif q > 0.55:
+			var d: float = -side
+			draw_polyline(PackedVector2Array([e + Vector2(-7 * d, -6), e + Vector2(5 * d, 0), e + Vector2(-7 * d, 6)]), OUT, 3.5, true)
 		elif blink:
-			draw_line(e + Vector2(-4, 1), e + Vector2(4, 1), WATER, 3.0, true)
+			draw_line(e + Vector2(-8, 1), e + Vector2(8, 1), OUT, 3.5, true)
 		else:
-			_rrect(Rect2(e - Vector2(5, 7), Vector2(10, 14)), 5, glow, Color(0, 0, 0, 0), 0)
-			_rrect(Rect2(e - Vector2(3.5, 6), Vector2(7, 12)), 4, WATER, Color(0, 0, 0, 0), 0)
-	# A smile, wider while it's pushing.
-	var smile := 7.0 + 2.0 * p + (2.0 if _hover else 0.0)
-	draw_arc(hc + Vector2(0, 4), smile, 0.2 * PI, 0.8 * PI, 14, WATER, 2.5, true)
-	# The valve-wheel hat, turning a little with every push.
-	_pipe(PackedVector2Array([_b(100, 37, bob), _b(100, 30, bob)]), 6.0 * BK)
-	var vc := _b(100, 22, bob)
-	var spin: float = (backdrop.pumped_time() if backdrop != null else _t) * 1.4
-	draw_arc(vc, 11.0 * BK, 0.0, TAU, 28, OUT, 6.5, true)
-	draw_arc(vc, 11.0 * BK, 0.0, TAU, 28, RED, 4.0, true)
-	for k in 3:
-		var d := Vector2.from_angle(spin + k * TAU / 3.0 - PI / 2.0)
-		draw_line(vc, vc + d * 10.0 * BK, RED, 3.0, true)
-	draw_circle(vc, 3.2, OUT, true, -1.0, true)
+			_eye(e)
+		var lift := 17.0 if _hover else 14.0
+		var tilt: float = side * 1.5 * (1.0 - q)
+		draw_line(e + Vector2(-7, -lift + tilt), e + Vector2(7, -lift - tilt), OUT, 3.0, true)
+	for side in [-1.0, 1.0]:
+		draw_circle(Vector2(PIPE_X + side * 30.0, 112.0), 6.0 + 3.0 * q, CHEEK, true, -1.0, true)
+	var mc := Vector2(PIPE_X, 118.0)
+	if q > 0.55:
+		_rrect(Rect2(mc - Vector2(6, 5 + 2 * q), Vector2(12, 10 + 4 * q)), 6, Color("5a1a14"), OUT, 2)
+	else:
+		draw_arc(mc + Vector2(0, -6), 11.0 if _hover else 9.0, 0.15 * PI, 0.85 * PI, 16, OUT, 3.5, true)
+
+
+## A round eye: white, a dark pupil looking up the pipe, a glint.
+func _eye(e: Vector2) -> void:
+	draw_circle(e, 10.0, OUT, true, -1.0, true)
+	draw_circle(e, 8.0, Color.WHITE, true, -1.0, true)
+	var look := Vector2(sin(_t * 0.7) * 1.5, -2.0)
+	draw_circle(e + look, 4.6, OUT, true, -1.0, true)
+	draw_circle(e + look + Vector2(-1.6, -1.8), 1.5, Color.WHITE, true, -1.0, true)
 
 
 # --- the speech bubble ----------------------------------------------------------------------
 
-func _draw_bubble() -> void:
+func _draw_bubble(sy: float) -> void:
 	var cyc := fposmod(_t, BUBBLE_EVERY)
 	var a := 1.0 if _hover else clampf(minf((cyc - 1.0) * 4.0, (1.0 + BUBBLE_FOR - cyc) * 4.0), 0.0, 1.0)
 	if a <= 0.0 or bubble_text == "":
 		return
+	var said := tr(bubble_text)
 	var f := PipeArt.font()
-	var fs := int(clampf(15.0 * _k * 1.6, 12.0, 18.0))
-	var tw := f.get_string_size(bubble_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var head := _b(100, 30) * _k
-	var r := Rect2(Vector2(head.x + 14.0, head.y - fs * 2.4), Vector2(tw + fs * 1.2, fs * 1.8))
+	var fs := int(clampf(17.0 * _k, 12.0, 18.0))
+	var tw := f.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var tip := Vector2(PIPE_X + 32.0, FLOOR - 12.0 - (FLOOR - 12.0 - 64.0) * sy) * _k
+	var r := Rect2(Vector2(tip.x + 10.0, tip.y - fs * 2.6), Vector2(tw + fs * 1.2, fs * 1.8))
 	# Keep it on screen.
 	var vs := get_viewport_rect().size
 	var over := (global_position.x + r.end.x) - (vs.x - 6.0)
@@ -262,39 +212,14 @@ func _draw_bubble() -> void:
 	_sb.border_color = Color(OUT, a)
 	_sb.set_border_width_all(2)
 	_sb.set_corner_radius_all(int(r.size.y * 0.5))
-	var tail := PackedVector2Array([Vector2(r.position.x + 10.0, r.end.y - 2.0), Vector2(r.position.x + 24.0, r.end.y - 2.0), head + Vector2(4, -4)])
+	var tail := PackedVector2Array([Vector2(r.position.x + 10.0, r.end.y - 2.0), Vector2(r.position.x + 24.0, r.end.y - 2.0), tip])
 	draw_colored_polygon(tail, Color(OUT, a))
 	draw_style_box(_sb, r)
 	draw_colored_polygon(PackedVector2Array([tail[0] + Vector2(2, -1), tail[1] + Vector2(-2, -1), tail[2] + Vector2(2, -4)]), _sb.bg_color)
-	draw_string(f, Vector2(r.position.x, r.get_center().y + fs * 0.36), bubble_text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, Color(OUT, a))
+	draw_string(f, Vector2(r.position.x, r.get_center().y + fs * 0.36), said, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, Color(OUT, a))
 
 
 # --- drawing helpers (design units) ---------------------------------------------------------
-
-func _line(a: Vector2, b: Vector2, w: float, col: Color) -> void:
-	draw_line(a, b, col, w, true)
-	draw_circle(a, w * 0.5, col, true, -1.0, true)
-	draw_circle(b, w * 0.5, col, true, -1.0, true)
-
-
-## A steel pipe along `pts`: an outline, the body, a shade and a highlight.
-func _pipe(pts: PackedVector2Array, w: float) -> void:
-	for layer in [[w + 6.0, OUT, Vector2.ZERO], [w, MET, Vector2.ZERO], [w * 0.28, MET_D, Vector2(w * 0.22, w * 0.22)], [w * 0.22, LIGHT, Vector2(-w * 0.2, -w * 0.2)]]:
-		var lw: float = layer[0]
-		var col: Color = layer[1]
-		var off: Vector2 = layer[2]
-		for i in pts.size() - 1:
-			_line(pts[i] + off, pts[i + 1] + off, lw, col)
-
-
-func _flange(c: Vector2, w: float, h: float) -> void:
-	var r := Rect2(c - Vector2(w, h) * 0.5, Vector2(w, h))
-	_rrect(r, minf(w, h) * 0.3, MET_D, OUT, 2)
-	draw_rect(Rect2(r.position + Vector2(2, 1.5), Vector2(w - 4, h * 0.3)), PipeArt.fade(LIGHT, 0.35))
-	if w >= h:
-		for dx in [-w * 0.3, w * 0.3]:
-			draw_circle(c + Vector2(dx, h * 0.1), 1.6, OUT, true, -1.0, true)
-
 
 func _rrect(r: Rect2, rad: float, fill: Color, border: Color, bw: int) -> void:
 	_sb.bg_color = fill

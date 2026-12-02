@@ -89,4 +89,4 @@ static func theme_for_row(r: int) -> Dictionary:
 ## The zone banner: just the number, "ZONE 1" up to "ZONE 255" (the looks
 ## still cycle through the five palettes).
 static func title(zone_index: int) -> String:
-	return "ZONE %d" % mini(zone_index + 1, 255)
+	return TranslationServer.translate("ZONE %d") % mini(zone_index + 1, 255)

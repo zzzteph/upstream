@@ -137,6 +137,36 @@ func _run() -> void:
 	var bd = game.ui.title_screen.get_child(0)
 	var left_run: Array = bd._paths[0]
 	check(absf(bd.pump_anchor().x - (bd._cell_center(left_run[1]["c"]) as Vector2).x) < 1.0, "its pump stands on the left pipe")
+
+	# --- languages: the system's to start; a globe button on the menu lists them all ---
+	check(Lang.current == Lang.system_language() and Lang.current == "en", "the game starts in the system's language (here English)")
+	var lb: Control = game.ui.lang_button
+	await frames(1)
+	check(lb.is_visible_in_tree() and screen.encloses(lb.get_global_rect()) and not lb.get_global_rect().intersects(bot.drawn_rect())
+			and not lb.get_global_rect().intersects(ng.get_global_rect()), "a language button sits on the menu, clear of Valvy and NEW GAME")
+	click(lb.get_global_rect().get_center())
+	await frames(1)
+	var grid: GridContainer = game.ui._lang_grid
+	check(game.ui.lang_screen.visible and grid.get_child_count() == Lang.LANGS.size(), "it opens the list of %d languages" % Lang.LANGS.size())
+	var ru_btn: Button = null
+	for b in grid.get_children():
+		if (b as Button).text == "Русский":
+			ru_btn = b
+	click(ru_btn.get_global_rect().get_center())
+	await frames(1)
+	check(Lang.current == "ru" and not game.ui.lang_screen.visible and SaveData.load_text("language") == "ru", "picking Русский switches the game to Russian and keeps the choice")
+	check(ng.atr(ng.text) == "НОВАЯ ИГРА" and game.ui._best_caption.atr(game.ui._best_caption.text) == "ЛУЧШИЙ СЧЁТ" and lb.label() == "Русский",
+			"the menu speaks Russian (%s)" % ng.atr(ng.text))
+	Lang.setup()
+	check(Lang.current == "ru", "the saved choice wins over the system's language next time")
+	click(lb.get_global_rect().get_center())
+	await frames(1)
+	click(Vector2(4, 4))
+	await frames(1)
+	check(not game.ui.lang_screen.visible and Lang.current == "ru", "tapping outside the list closes it")
+	Lang.set_language("en")
+	SaveData.save_text("language", "")
+	game.ui.lang_button.fit()
 	check(not "difficulty_buttons" in game.ui and not "difficulty" in game, "no difficulty levels")
 	check(not (load("res://scripts/station_logo.gd") as Script).get_script_constant_map().has("SUBTITLE"), "the nameplate has no subtitle")
 	var logo_top: float = game.ui.logo.get_global_rect().position.y
@@ -672,7 +702,7 @@ func _run() -> void:
 			"it says to hold the gauge, and no key you haven't used (%s)" % tut._text.text.substr(0, 40))
 	game.used_keys = true
 	await frames(1)
-	check(tut._text.text.contains("(or the F key)"), "once you've used the keyboard it mentions F")
+	check(tut._text.text.contains("F key"), "once you've used the keyboard it mentions F")
 	game.pointer_kind = "touch"
 	await frames(1)
 	check(tut._text.text.begins_with("Press and hold the speed gauge to") and not tut._text.text.contains("F key"), "on a phone: never a key")

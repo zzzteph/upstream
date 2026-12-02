@@ -109,12 +109,16 @@ so the game is heard with the silent switch on.
 ## Menu and modes
 
 The main menu shows the best score above the nameplate and a big NEW GAME
-button. In the bottom-left corner Valvy, the mascot (`scripts/pump_bot.gd`: a
-porthole face, a valve-wheel hat, a water window in its belly), works a hand
-pump on the left pipe, and the water in that pipe surges up with each push
-(`TitleBackdrop.pumped_time`). Tapping Valvy starts a game the solver plays
-(see below); a speech bubble says so now and then, and it waves while the
-mouse is over it. On a cramped screen it shrinks to stay below NEW GAME. There are no
+button. In the bottom-left corner sits Valvy, the mascot (`scripts/pump_bot.gd`):
+the pump at the bottom of the left pipe, with a face. It pumps: on every
+stroke it squashes down (eyes squeezed, cheeks puffed, a puff of droplets out
+of its top) and the water in the pipe above surges up
+(`TitleBackdrop.pumped_time`), then it springs back with a smile. Tapping it
+starts a game the solver plays (see below); a speech bubble ("WATCH ME
+PLAY!") says so now and then, and it looks happy while the mouse is over it.
+On a cramped screen it shrinks to stay below NEW GAME. At the bottom right a
+globe button shows the language; it opens the list of languages (see
+Languages below). There are no
 difficulty levels: the water starts at one speed and rises evenly to 8x by row
 800 (`SPEED_MAX`, `SPEED_MAX_ROW`: about +0.9% of the starting speed per row),
 flat after that. The best score is stored under
@@ -158,6 +162,23 @@ the player open all three and explains each.
 **Narrow pipes** (thinner steel tubes with a ring in the middle) connect like
 normal pipes but the water takes 2.5x as long to get through them, so swap them
 onto the water's path to buy time.
+
+## Languages
+
+The game speaks English, Русский, Українська, Español, Português, Deutsch,
+Français, Italiano, Polski and Türkçe (`scripts/lang.gd`). English is the
+source: every text in the code is written in English and that English text is
+the message ID; the other languages are tables of translations loaded into
+Godot's TranslationServer at start, so Labels and Buttons switch by
+themselves, and text built or drawn in code goes through `tr()`. It starts in
+the system's language when the game has it (English otherwise); a choice made
+on the menu is saved (`SaveData.save_text("language")`) and wins from then
+on. The walkthrough's tap/click sentences are whole sentences per device, not
+a word slotted in, so each language can phrase them its own way. Only Latin
+and Cyrillic: the game's font (Open Sans) has no CJK, Arabic or Indic
+glyphs. `run_tests.gd` checks that every language has every message, that
+each translation keeps the message's placeholders in order, and that every
+text in the code has translations.
 
 ## Controls
 
@@ -489,7 +510,8 @@ Each zone also scales the obstacle mix (`rock_mult`, `oneway_mult`, ...) in
 | `input_handler.gd` | Mouse, touch and keyboard |
 | `ui.gd` | The score, pause / speed gauge / power buttons, FAST badge, banners, title / pause / game-over screens |
 | `title_backdrop.gd` | The menu's background: pump-station wall and flowing pipes |
-| `pump_bot.gd` | Valvy, the mascot, pumping water on the menu (the way into a solver game) |
+| `pump_bot.gd` | Valvy, the mascot: the pump with a face on the menu (the way into a solver game) |
+| `lang.gd` | The languages: translation tables, system default, the saved choice |
 | `station_logo.gd` | The UPSTREAM nameplate: steel plate, gauge, stencil letters |
 | `sfx.gd` | Synthesised sound effects |
 | `save_data.gd` | Best score and one-time flags (localStorage on the web, a config file elsewhere) |
@@ -508,7 +530,8 @@ godot --headless --fixed-fps 60 --script res://tests/game_test.gd
 every way the water can be stopped, and generates 250 seeds x 420 rows to prove
 each one solvable. `game_test.gd` drives the real scene with input events:
 the menu (best score, NEW GAME, Valvy pumping on the left pipe and starting a
-solver game), the speed curve, the starting powers,
+solver game, the language button and list: Russian picked, saved and shown on
+the menu, closing by tapping outside), the speed curve, the starting powers,
 the score (only) in the panel, a Freeze every 25 rows and a Reveal every 50
 points, the first screen's hidden accumulator and static pipe, the panel's
 buttons staying after a leak, placing,

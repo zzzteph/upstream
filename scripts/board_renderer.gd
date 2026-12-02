@@ -1059,7 +1059,7 @@ func _draw_queue_fg(ci: CanvasItem) -> void:
 	ci.draw_style_box(_sb, s0)
 	var frac: float = game.lock_timer / Tuning.REPLACE_LOCK_TIME
 	ci.draw_arc(s0.get_center(), s0.size.x * 0.3, -PI / 2, -PI / 2 + TAU * frac, 32, Color.WHITE, maxf(3.0, s0.size.x * 0.06), true)
-	_text(ci, PipeArt.font(), s0.get_center() + Vector2(0, s0.size.y * 0.08), "LOCK", int(s0.size.x * 0.17), Color.WHITE)
+	_text(ci, PipeArt.font(), s0.get_center() + Vector2(0, s0.size.y * 0.08), tr("LOCK"), int(s0.size.x * 0.17), Color.WHITE)
 
 
 func _text(ci: CanvasItem, f: Font, pos: Vector2, s: String, size: int, col: Color, align := HORIZONTAL_ALIGNMENT_CENTER) -> void:

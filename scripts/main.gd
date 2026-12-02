@@ -123,6 +123,7 @@ var _fps_timer := 0.0
 
 func _ready() -> void:
 	rng.randomize()
+	Lang.setup()  # The system's language (or the one picked on the menu).
 	sfx = Sfx.new()
 	add_child(sfx)
 	atlas = SpriteAtlas.new()
@@ -194,7 +195,8 @@ func _notification(what: int) -> void:
 		toggle_pause()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		# Android's back button: pause (or resume) while playing, back to the
-		# menu from game over, and leave the app from the menu.
+		# menu from game over, and leave the app from the menu (closing the
+		# language list first if it's open).
 		match state:
 			State.COUNTDOWN, State.RUNNING:
 				toggle_pause()
@@ -204,7 +206,10 @@ func _notification(what: int) -> void:
 				else:
 					go_to_title()
 			State.TITLE:
-				get_tree().quit()
+				if ui.lang_screen.visible:
+					ui.lang_screen.visible = false
+				else:
+					get_tree().quit()
 
 
 # --- run lifecycle ------------------------------------------------------------------
@@ -275,7 +280,7 @@ func start_run(with_ai := false) -> void:
 	ui.show_play()
 	sfx.play("click")
 	if ai_game:
-		ui.show_toast("SOLVER IS PLAYING", Color("9dff8a"))
+		ui.show_toast("VALVY IS PLAYING", Color("9dff8a"))
 	elif tutorial_pending and mode == "unlock":
 		tutorial.start()
 
@@ -649,7 +654,7 @@ func add_points(n: float) -> void:
 	# A Reveal every REVEAL_AWARD_POINTS points.
 	while score >= _next_reveal_score:
 		reveals += 1
-		ui.show_toast("%d POINTS!  +1 REVEAL" % _next_reveal_score, Color("ffd86a"))
+		ui.show_toast(tr("%d POINTS!  +1 REVEAL") % _next_reveal_score, Color("ffd86a"))
 		sfx.play("powerup", 0.9)
 		_next_reveal_score += Tuning.REVEAL_AWARD_POINTS
 
@@ -672,7 +677,7 @@ func _handle_event(e: Dictionary) -> void:
 			var t: Tile = e["tile"]
 			var wp := Vector2(e["col"] + 0.5, e["row"] + 0.5)
 			if t.narrow:
-				renderer.float_text(wp, "SLOW", Color("e8c020"), 0.28, 0.8)
+				renderer.float_text(wp, tr("SLOW"), Color("e8c020"), 0.28, 0.8)
 		"filled":
 			var t: Tile = e["tile"]
 			if t.kind == Tile.SOURCE:
@@ -694,9 +699,9 @@ func _set_height(r: int) -> void:
 	height = r
 	while height >= _next_freeze_row:
 		freezes += 1
-		ui.show_toast("ROW %d!  +1 FREEZE" % _next_freeze_row, Color("8fe8ff"))
+		ui.show_toast(tr("ROW %d!  +1 FREEZE") % _next_freeze_row, Color("8fe8ff"))
 		sfx.play("powerup", 0.8)
-		renderer.float_text(flow.head_world(), "+FREEZE", Color("bff0ff"), 0.36, 1.6)
+		renderer.float_text(flow.head_world(), tr("+FREEZE"), Color("bff0ff"), 0.36, 1.6)
 		_next_freeze_row += Tuning.FREEZE_AWARD_ROWS
 
 

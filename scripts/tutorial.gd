@@ -143,7 +143,6 @@ func _fits_up(item: int) -> bool:
 ## to point at.
 func _first_pipe() -> void:
 	var slot: Tile = game.grid.get_tile(SLOT.x, SLOT.y)
-	var tap := "Tap" if game.touch_ui() else "Click"
 	var cell := Vector2i(-1, -1)
 	var txt := ""
 	if slot == null:
@@ -151,28 +150,39 @@ func _first_pipe() -> void:
 	if slot.hidden:
 		sub = "open"
 		cell = SLOT
-		txt = "The water will come up out of the pump. %s the steel hatch just above it." % tap
+		txt = _by_device("The water will come up out of the pump. Tap the steel hatch just above it.",
+				"The water will come up out of the pump. Click the steel hatch just above it.")
 	elif game.held_piece >= 0 and not _fits_up(game.held_piece):
 		sub = "putback"
 		cell = game.held_from
-		txt = "That pipe won't take the water up. %s it again to put it back." % tap
+		txt = _by_device("That pipe won't take the water up. Tap it again to put it back.",
+				"That pipe won't take the water up. Click it again to put it back.")
 	elif game.held_piece >= 0:
 		sub = "drop"
 		cell = SLOT
-		txt = "Now %s the spot above the pump to put the pipe there." % tap.to_lower()
+		txt = _by_device("Now tap the spot above the pump to put the pipe there.",
+				"Now click the spot above the pump to put the pipe there.")
 	else:
 		var pipe := _nearest(func(t: Tile): return t.is_loose() and _fits_up(t.get_item()) and t != slot)
 		if pipe.x >= 0:
 			sub = "pick"
 			cell = pipe
-			txt = "A straight pipe: just what that spot needs. %s it to pick it up." % tap
+			txt = _by_device("A straight pipe: just what that spot needs. Tap it to pick it up.",
+					"A straight pipe: just what that spot needs. Click it to pick it up.")
 		else:
 			sub = "next"
 			var nxt: Tile = game.grid.get_tile(PIPE.x, PIPE.y)
 			cell = PIPE if nxt != null and nxt.hidden else _nearest(func(t: Tile): return t.hidden)
-			txt = "It's empty, and the water needs a pipe there. Open the hatch next to it."
+			txt = tr("It's empty, and the water needs a pipe there. Open the hatch next to it.")
 	_set_text(txt)
 	_target = game.renderer.tile_rect(cell.x, cell.y) if cell.x >= 0 else Rect2()
+
+
+## The sentence for this player's device, in the game's language: a finger
+## taps on a phone, the mouse clicks on a computer. (Whole sentences, not a
+## word slotted in, so every language can say it its own way.)
+func _by_device(touch: String, mouse: String) -> String:
+	return tr(touch if game.touch_ui() else mouse)
 
 
 ## A step about one tile: while its hatch is closed, ask to open it (no OK
@@ -180,11 +190,7 @@ func _first_pipe() -> void:
 func _explain(cell: Vector2i, open_txt: String, about: String) -> void:
 	var t: Tile = game.grid.get_tile(cell.x, cell.y)
 	var closed := t != null and t.hidden
-	if closed:
-		var tap := "Tap" if game.touch_ui() else "Click"
-		_set_text(open_txt % tap if open_txt.contains("%s") else open_txt)
-	else:
-		_set_text(about)
+	_set_text(open_txt if closed else about)
 	if _ok.visible == closed:
 		_ok.visible = not closed
 	_target = game.renderer.tile_rect(cell.x, cell.y)
@@ -227,36 +233,37 @@ func _process(dt: float) -> void:
 			else:
 				_first_pipe()
 		Step.FLOW:
-			_set_text("That's it! The water flows up through connected pipes. Keep building a way up: if the water reaches a closed hatch, a rock or an open pipe end, the run is over.")
+			_set_text(tr("That's it! The water flows up through connected pipes. Keep building a way up: if the water reaches a closed hatch, a rock or an open pipe end, the run is over."))
 			_target = game.renderer.tile_rect(SLOT.x, SLOT.y).merge(game.renderer.tile_rect(SLOT.x, 0))
 		Step.ACCUM:
 			# Open its hatch first, then what it is.
-			_explain(game.gen.first_accum, "Every hatch hides something. %s this one to see what's under it.",
-					"This big tank is an ACCUMULATOR. It's fixed in place, and the water takes %d times longer to fill it, so it buys you time." % int(Tuning.RESERVOIR_FILL_FACTOR))
+			_explain(game.gen.first_accum, _by_device("Every hatch hides something. Tap this one to see what's under it.",
+					"Every hatch hides something. Click this one to see what's under it."),
+					tr("This big tank is an ACCUMULATOR. It's fixed in place, and the water takes %d times longer to fill it, so it buys you time.") % int(Tuning.RESERVOIR_FILL_FACTOR))
 		Step.ONEWAY:
-			_explain(game.gen.first_oneway, "%s this hatch too.",
-					"This brass pipe is STATIC: you can't move it, and the water only goes through it the way its arrows point. Build your way to it.")
+			_explain(game.gen.first_oneway, _by_device("Tap this hatch too.", "Click this hatch too."),
+					tr("This brass pipe is STATIC: you can't move it, and the water only goes through it the way its arrows point. Build your way to it."))
 		Step.SLOW:
 			var sc := _slow_cell()
 			if sc.x < 0:
 				_go(Step.SPEED)
 			else:
-				_explain(sc, "And this one.",
-						"A thin pipe is a SLOW pipe: the water takes %s times longer to get through it. Swap one onto the water's path when you need time." % _num(Tuning.NARROW_FILL_FACTOR))
+				_explain(sc, tr("And this one."),
+						tr("A thin pipe is a SLOW pipe: the water takes %s times longer to get through it. Swap one onto the water's path when you need time.") % _num(Tuning.NARROW_FILL_FACTOR))
 		Step.SPEED:
+			var txt := tr("Press and hold the speed gauge to speed the water up x%d and score %dx per tube. Keep holding: every tube adds 10%% more, up to x%d speed and %dx points. Let go to slow it down again.") % [
+					int(Tuning.HOLD_SPEED_MULT), int(Tuning.HOLD_SCORE_MULT), int(Tuning.HOLD_SPEED_MAX), int(Tuning.HOLD_SCORE_MAX)]
 			# The F key is mentioned only once this player has used the keyboard.
-			var hold := "Press and hold the speed gauge"
 			if not game.touch_ui() and game.used_keys:
-				hold = "Press and hold the speed gauge (or the F key)"
-			_set_text("%s to speed the water up x%d and score %dx per tube. Keep holding: every tube adds 10%% more, up to x%d speed and %dx points. Let go to slow it down again." % [
-					hold, int(Tuning.HOLD_SPEED_MULT), int(Tuning.HOLD_SCORE_MULT), int(Tuning.HOLD_SPEED_MAX), int(Tuning.HOLD_SCORE_MAX)])
+				txt += " " + tr("You can also hold the F key.")
+			_set_text(txt)
 			_target = game.ui.speed_gauge.get_global_rect() if game.ui.speed_gauge.visible else Rect2()
 			if game.speed_held():
 				_held_for += dt
 				if _held_for > 0.6:
 					_go(Step.POWERS)
 		Step.POWERS:
-			_set_text("The snowflake FREEZES the water for %d seconds; you get another every %d rows. The eye REVEALS every hatch on screen; you get another every %d points. You start with one of each." % [
+			_set_text(tr("The snowflake FREEZES the water for %d seconds; you get another every %d rows. The eye REVEALS every hatch on screen; you get another every %d points. You start with one of each.") % [
 					int(Tuning.FREEZE_TIME), Tuning.FREEZE_AWARD_ROWS, Tuning.REVEAL_AWARD_POINTS])
 			_target = game.freeze_rect.merge(game.reveal_rect)
 	_place_panel()

@@ -334,7 +334,7 @@ class SpeedBadge:
 		return "%d" % roundi(m) if absf(m - roundf(m)) < 0.05 else "%.1f" % m
 
 	func _texts() -> Array:
-		return ["FAST x" + mult(game.hold_speed_mult()), "x%s POINTS" % mult(game.hold_score_mult())]
+		return [tr("FAST x%s") % mult(game.hold_speed_mult()), tr("x%s POINTS") % mult(game.hold_score_mult())]
 
 	## The width that fits the text at height h.
 	func width_for(h: float) -> float:
@@ -394,6 +394,9 @@ var toast: Label
 var title_screen: Control
 var new_game_button: Button
 var mascot: PumpBot           ## Valvy pumping water on the menu: tap it for a game the solver plays.
+var lang_button: LangButton    ## On the menu: the language (opens lang_screen).
+var lang_screen: Control       ## The list of languages.
+var _lang_grid: GridContainer
 var best_label: Label         ## The best score on the menu, above the nameplate.
 var _title_box: VBoxContainer
 var _best_caption: Label
@@ -435,6 +438,7 @@ func _ready() -> void:
 	_build_pause()
 	_build_over()
 	_build_offer()
+	_build_languages()
 	_flash = ColorRect.new()
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -453,6 +457,51 @@ const HAZARD := Color("ffc928")
 
 
 ## A steel plate with a rivet in each corner.
+## The language button on the menu: a globe and the current language's own
+## name ("Deutsch"); it opens the language list.
+class LangButton:
+	extends Button
+	var _sb := StyleBoxFlat.new()
+
+	func label() -> String:
+		return Lang.name_of(Lang.current)
+
+	func fit() -> void:
+		var h := 40.0
+		var fs := int(h * 0.42)
+		var tw := PipeArt.font().get_string_size(label(), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		custom_minimum_size = Vector2(h * 0.55 + h * 0.26 + 10.0 + tw + 16.0, h)
+		size = custom_minimum_size
+		queue_redraw()
+
+	func _draw() -> void:
+		var dm := get_draw_mode()
+		var hover := dm == DRAW_HOVER or dm == DRAW_HOVER_PRESSED or dm == DRAW_PRESSED
+		_sb.anti_aliasing = true
+		_sb.bg_color = Color(0.09, 0.13, 0.17, 0.92) if hover else Color(0.05, 0.07, 0.09, 0.85)
+		_sb.border_color = Color("3ab4ff") if hover else Color(0.23, 0.7, 1.0, 0.6)
+		_sb.set_border_width_all(2)
+		_sb.set_corner_radius_all(int(size.y * 0.5))
+		draw_style_box(_sb, Rect2(Vector2.ZERO, size))
+		# A globe: the outline, the equator, two latitudes and a meridian.
+		var c := Vector2(size.y * 0.55, size.y * 0.5)
+		var gr := size.y * 0.26
+		var col := Color("8fd8ff")
+		draw_arc(c, gr, 0.0, TAU, 32, col, 2.0, true)
+		for k in [-0.5, 0.0, 0.5]:
+			var hw := gr * sqrt(1.0 - k * k)
+			draw_line(c + Vector2(-hw, k * gr), c + Vector2(hw, k * gr), col, 1.5, true)
+		var mer := PackedVector2Array()
+		for i in 33:
+			var a := i * TAU / 32.0
+			mer.append(c + Vector2(cos(a) * gr * 0.45, sin(a) * gr))
+		draw_polyline(mer, col, 1.5, true)
+		var f := PipeArt.font()
+		var fs := int(size.y * 0.42)
+		var x := c.x + gr + 10.0
+		draw_string(f, Vector2(x, size.y * 0.5 + fs * 0.36), label(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x - 8.0, fs, Color.WHITE)
+
+
 class RivetPanel:
 	extends PanelContainer
 
@@ -703,6 +752,16 @@ func _build_title() -> void:
 	mascot.avoid = [new_game_button, privacy_link]
 	mascot.pressed.connect(func(): game.start_run(true))
 	title_screen.add_child(mascot)
+	# The language, at the foot of the menu (bottom right).
+	lang_button = LangButton.new()
+	lang_button.focus_mode = Control.FOCUS_NONE
+	for st in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		lang_button.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	lang_button.pressed.connect(func():
+		game.sfx.play("click")
+		show_languages())
+	title_screen.add_child(lang_button)
+	lang_button.fit()
 
 
 func _build_pause() -> void:
@@ -742,6 +801,59 @@ func _build_over() -> void:
 	vb.add_child(sp)
 	vb.add_child(_button("PLAY AGAIN", func(): game.play_again()))
 	vb.add_child(_button("MAIN MENU", func(): game.go_to_title()))
+
+
+## The language list: every language by its own name; the current one
+## stands out. Tap one to switch (and keep it), or tap outside to close.
+func _build_languages() -> void:
+	lang_screen = _overlay()
+	lang_screen.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed:
+			lang_screen.visible = false)
+	var panel := RivetPanel.new()
+	_center_of(lang_screen).add_child(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	panel.add_child(vb)
+	vb.add_child(_slabel("LANGUAGE", 40, WATER.lightened(0.3), 10))
+	_lang_grid = GridContainer.new()
+	_lang_grid.columns = 2
+	_lang_grid.add_theme_constant_override("h_separation", 10)
+	_lang_grid.add_theme_constant_override("v_separation", 10)
+	vb.add_child(_lang_grid)
+
+
+func show_languages() -> void:
+	for ch in _lang_grid.get_children():
+		ch.queue_free()
+	var narrow: bool = game.view_size.x < 420.0
+	for e in Lang.LANGS:
+		var code: String = e[0]
+		var b := _button(e[1], func():
+			Lang.set_language(code, true)
+			lang_button.fit()
+			lang_screen.visible = false, 150 if narrow else 190)
+		b.custom_minimum_size.y = 48 if narrow else 54
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # Each in its own language.
+		if code == Lang.current:
+			_style_button(b, STEEL, HAZARD)
+		_lang_grid.add_child(b)
+	lang_screen.visible = true
+
+
+## The language button sits at the foot of the menu, left of the right-hand
+## pipes; if Valvy or NEW GAME is in the way (a cramped screen), top right.
+func _place_lang_button() -> void:
+	var bd = title_screen.get_child(0)
+	if not (bd is TitleBackdrop) or lang_button.size.x <= 0.0:
+		return
+	var sz := lang_button.size
+	var x: float = bd.right_pipes_x() - 10.0 - sz.x
+	var r := Rect2(Vector2(x, bd.pump_anchor().y - 12.0 - sz.y), sz)
+	if r.intersects(mascot.drawn_rect().grow(6.0)) or r.intersects(new_game_button.get_global_rect().grow(6.0)) or r.position.x < 8.0:
+		r.position = Vector2(game.view_size.x - 12.0 - sz.x, 12.0)
+	if lang_button.position != r.position:
+		lang_button.position = r.position
 
 
 func _build_offer() -> void:
@@ -810,9 +922,9 @@ func show_pause(p: bool) -> void:
 func show_game_over(score: int, height: int, best: int, is_new: bool, aps := 0.0) -> void:
 	offer_screen.visible = false
 	over_score.text = "%d" % score
-	over_height.text = "HEIGHT  %d rows" % height
-	over_best.text = "BEST  %d" % best
-	over_speed.text = "%.1f ACTIONS PER SECOND" % aps
+	over_height.text = tr("HEIGHT  %d rows") % height
+	over_best.text = tr("BEST  %d") % best
+	over_speed.text = tr("%.1f ACTIONS PER SECOND") % aps
 	over_new.visible = is_new
 	over_screen.visible = true
 	over_screen.modulate.a = 0.0
@@ -875,6 +987,8 @@ func refresh() -> void:
 			_fit_score()
 
 	_refresh_powers()
+	if title_screen.visible:
+		_place_lang_button()
 
 	if offer_screen.visible:
 		var k: float = clampf(game.offer_time / Tuning.SECOND_CHANCE_OFFER, 0.0, 1.0)

@@ -18,6 +18,7 @@ func _initialize() -> void:
 	test_generator_solvable()
 	test_unlock_generator_solvable()
 	test_memory_discard()
+	test_languages()
 	print("\n%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -477,3 +478,62 @@ func test_memory_discard() -> void:
 	check(peak <= Tuning.KEEP_ROWS_BELOW + 40, "rows in memory stay bounded (peak %d)" % peak)
 	check(gen.spine.size() <= Tuning.KEEP_ROWS_BELOW + 40, "spine memory bounded")
 	check(g.get_tile(3, 10) == null, "discarded rows read as bedrock")
+
+
+## The language tables: every language has every message, each translation
+## keeps the message's placeholders (in order), and every piece of text the
+## code shows is in the tables.
+func test_languages() -> void:
+	var msgs: Array = Lang.messages()
+	var bad_keys := []
+	var bad_fmt := []
+	var ph := RegEx.create_from_string("%(%|[-+0-9.]*[dsf])")
+	for e in Lang.LANGS:
+		var code: String = e[0]
+		if code == "en":
+			continue
+		if not Lang.STRINGS.has(code):
+			bad_keys.append(code + ": missing")
+			continue
+		var table: Dictionary = Lang.STRINGS[code]
+		for k in msgs:
+			if not table.has(k):
+				bad_keys.append("%s: %s" % [code, k])
+		for k in table:
+			if not msgs.has(k):
+				bad_keys.append("%s: extra %s" % [code, k])
+				continue
+			var want := []
+			for m in ph.search_all(k):
+				want.append(m.get_string(1))
+			var got := []
+			for m in ph.search_all(table[k]):
+				got.append(m.get_string(1))
+			if want != got:
+				bad_fmt.append("%s: %s" % [code, k])
+	check(Lang.LANGS.size() >= 10 and bad_keys.is_empty(), "every language has every message (%s)" % [bad_keys.slice(0, 5)])
+	check(bad_fmt.is_empty(), "translations keep each message's placeholders, in order (%s)" % [bad_fmt.slice(0, 5)])
+	# Text in the code: tr("..."), translate("..."), labels, buttons, toasts.
+	var lit := RegEx.create_from_string("\\b(?:tr|translate|_label|_slabel|_button|show_toast|_by_device)\\(\"((?:[^\"\\\\]|\\\\.)*)\"(?:,\\s*\"((?:[^\"\\\\]|\\\\.)*)\")?")
+	var missing := []
+	var seen := 0
+	for fname in DirAccess.get_files_at("res://scripts"):
+		if not fname.ends_with(".gd") or fname == "lang.gd":
+			continue
+		var src := FileAccess.get_file_as_string("res://scripts/" + fname)
+		for m in lit.search_all(src):
+			for gi in [1, 2]:
+				var t := m.get_string(gi).replace("\\n", "\n").replace("\\\"", "\"")
+				if t == "" or not RegEx.create_from_string("[A-Za-z]{2}").search(t):
+					continue
+				seen += 1
+				if not msgs.has(t):
+					missing.append("%s: %s" % [fname, t])
+	check(seen > 40 and missing.is_empty(), "every text the code shows has translations (%d found; missing %s)" % [seen, missing.slice(0, 5)])
+	Lang.setup()
+	Lang.set_language("ru")
+	check(TranslationServer.translate("NEW GAME") == "НОВАЯ ИГРА" and Zones.title(1) == "ЗОНА 2", "switching to Russian translates the game")
+	Lang.set_language("de")
+	check(TranslationServer.translate("ROW %d!  +1 FREEZE") % 25 == "REIHE 25!  +1 EINFRIEREN", "formatted messages translate too")
+	Lang.set_language("en")
+	check(TranslationServer.translate("NEW GAME") == "NEW GAME" and Lang.name_of("uk") == "Українська", "English is the source text")

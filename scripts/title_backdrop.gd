@@ -29,6 +29,8 @@ var _pipes: DrawLayer
 var _goo: DrawLayer
 var _last_size := Vector2.ZERO
 var _x0 := 0.0                 ## Left offset that centres the pipe grid.
+var _cols := 4
+var _lanes := 1
 var _glow: GradientTexture2D
 
 
@@ -79,6 +81,8 @@ func _build_paths() -> void:
 	_x0 = (size.x - cols * _cell) * 0.5
 	var rows := int(ceil(size.y / _cell)) + 1
 	var lanes := 2 if size.x >= 900.0 else 1
+	_cols = cols
+	_lanes = lanes
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for side in 2:
@@ -115,6 +119,11 @@ func pump_anchor() -> Vector2:
 
 func cell_size() -> float:
 	return _cell
+
+
+## The left edge of the right-hand pipe run(s).
+func right_pipes_x() -> float:
+	return _x0 + (_cols - _lanes) * _cell
 
 
 ## 0..1 through the current stroke of the pump.
