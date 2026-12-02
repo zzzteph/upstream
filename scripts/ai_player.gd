@@ -17,8 +17,8 @@
 ## beat it to unfinished pipe, Reveal when there are too many hatches to open
 ## in time, fix the most urgent cell (with a narrow pipe if the water is
 ## close - it slows the water), open the hatch where the route stops, fix the
-## rest, and once the route runs off the top of the screen, hold the screen to
-## speed the water up.
+## rest, and once the route runs off the top of the screen, hold the speed
+## gauge to speed the water up.
 class_name AIPlayer
 extends Node
 
@@ -104,7 +104,7 @@ func _process(dt: float) -> void:
 		game.ai_hold = false
 		return
 	if game.ai_hold:
-		# Holding the screen: let go as soon as there's work or the water gets close.
+		# Holding the speed gauge: let go as soon as there's work or the water gets close.
 		press = 1.0
 		_hold_check -= dt
 		if _hold_check > 0.0:
@@ -184,6 +184,8 @@ func _target_pos(a: Dictionary) -> Vector2:
 		"reveal":
 			return game.ui.btn_reveal.get_global_rect().get_center()
 		"hold":
+			if game.ui.speed_gauge.visible:
+				return game.ui.speed_gauge.get_global_rect().get_center()
 			var b: Rect2 = game.board_rect
 			return Vector2(b.get_center().x, b.position.y + b.size.y * 0.25)
 	return pointer
@@ -1130,7 +1132,7 @@ func _decide() -> Array:
 	if not ahead.is_empty() and arrive_end > 3.0:
 		return [_tile(ahead[0], "flip")]
 	# 11) Nothing to fix and nothing to open, with the water well behind the
-	#     route: hold the screen to hurry it along (and score double).
+	#     route: hold the speed gauge to hurry it along (and score more).
 	if needs.is_empty() and arrive_end > _hold_margin() + 2.0:
 		return [{"kind": "hold"}]
 	return []

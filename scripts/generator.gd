@@ -24,6 +24,13 @@ var unlock_mode := false   ## Fill rows with face-down tiles hiding loose pipes.
 var tutorial_start := false
 const TUTORIAL_SLOT := Vector2i(Tuning.SOURCE_COL, 1)
 const TUTORIAL_PIPE := Vector2i(Tuning.SOURCE_COL - 1, 1)
+## Every run's first screen has the two fixed pipes the walkthrough explains,
+## face-up on the guaranteed path: an accumulator (reservoir) going straight
+## up in row FIRST_ACCUM_ROW, and a brass one-way pipe in row FIRST_ONEWAY_ROW.
+const FIRST_ACCUM_ROW := 2
+const FIRST_ONEWAY_ROW := 3
+var first_accum := Vector2i(-1, -1)
+var first_oneway := Vector2i(-1, -1)
 
 
 func reset(seed_value: int) -> void:
@@ -32,6 +39,8 @@ func reset(seed_value: int) -> void:
 	spine.clear()
 	spine_needs.clear()
 	next_row = 0
+	first_accum = Vector2i(-1, -1)
+	first_oneway = Vector2i(-1, -1)
 
 
 func generate_until(grid: Grid, target_row: int) -> void:
@@ -133,8 +142,8 @@ func _make_row(r: int) -> Array:
 	# 1) The guaranteed path through this row.
 	var a := next_entry_col
 	var b := _choose_exit_col(a, r)
-	if tutorial_start and r == 1:
-		b = a
+	if (tutorial_start and r == 1) or r == FIRST_ACCUM_ROW:
+		b = a  # Straight up (the accumulator row needs a straight pipe).
 	spine[r] = Vector2i(a, b)
 	next_entry_col = b
 	var need := {}
@@ -154,6 +163,14 @@ func _make_row(r: int) -> Array:
 		(tiles[c] as Tile).spine = true
 
 	if r < Tuning.SAFE_ROWS:
+		if r == FIRST_ACCUM_ROW:
+			_make_reservoir(tiles[a], P.V)
+			first_accum = Vector2i(a, r)
+		elif r == FIRST_ONEWAY_ROW:
+			var cols: Array = need.keys()
+			var c: int = cols[rng.randi_range(0, cols.size() - 1)]
+			_make_oneway(tiles[c], need[c][0], need[c][1])
+			first_oneway = Vector2i(c, r)
 		if unlock_mode:
 			_fill_unlock(tiles, need, r)
 			if tutorial_start and r == 1:
@@ -165,6 +182,10 @@ func _make_row(r: int) -> Array:
 				var pipe: Tile = tiles[TUTORIAL_PIPE.x]
 				pipe.piece = P.V
 				pipe.narrow = false
+		# The first screen's fixed pipes are face-up from the start.
+		for c in Tuning.COLS:
+			if (tiles[c] as Tile).fixed and (r == FIRST_ACCUM_ROW or r == FIRST_ONEWAY_ROW):
+				(tiles[c] as Tile).hidden = false
 		return tiles
 
 	var zone := Zones.theme_for_row(r)

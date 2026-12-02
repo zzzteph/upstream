@@ -2,9 +2,9 @@
 ##  INPUT - mouse, touch (emulated as mouse) and keyboard.
 ## ============================================================================
 ## UI buttons and overlays eat their own clicks first; whatever reaches
-## _unhandled_input is aimed at the board. A press that reaches the board
-## (or the panel around it) also starts a "hold": keep it down to speed the
-## water up. Releases are watched in _input so a hold always ends.
+## _unhandled_input is aimed at the board. Speeding up is the speed gauge's
+## job (press and hold it) or the F key's; releases are watched in _input so a
+## press on the gauge always ends.
 class_name InputHandler
 extends Node
 
@@ -30,7 +30,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		game.on_pointer_move(event.position, event.device == InputEvent.DEVICE_ID_EMULATION)
 	elif event is InputEventMouseButton:
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			game.on_hold(true)
 			game.on_pointer_press(event.position, event.device == InputEvent.DEVICE_ID_EMULATION)
 			get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed:
@@ -54,7 +53,7 @@ func _on_key(key: int, echo: bool) -> bool:
 			game.move_cursor(0, -1)
 			return true
 	if key == KEY_F:
-		game.on_hold_key(true)  # Hold F to speed up (like holding the screen).
+		game.on_hold_key(true)  # Hold F to speed up (like holding the speed gauge).
 		return true
 	if echo:
 		return false

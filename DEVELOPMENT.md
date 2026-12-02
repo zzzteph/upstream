@@ -12,11 +12,12 @@ smoothly.
 The menu and the side panel use an industrial pump-station look (steel plates,
 rivets, hazard stripes, a pressure gauge on the nameplate) and stay sharp so
 they read well on phones. Buttons are chunky, rounded game buttons that stand
-on a darker base and sink onto it when pressed (`_btn_box` in `ui.gd`); height
-and score are counter plates with an icon (up arrow, star) and the number in a
-dark display window. There is no top bar: height and score sit in the side
-panel under the hand (in the bottom bar, between the hand and the power
-buttons, in portrait), so the board gets the full height of the screen.
+on a darker base and sink onto it when pressed (`_btn_box` in `ui.gd`). There
+is no top bar: the panel (a bar along the bottom in portrait) has the score
+(big digits beside a star) with the pause button at its right end, and below
+them three matching buttons with no names on them: the speed gauge (orange),
+Flow-freeze (ice blue, its charges) and Reveal (gold, its charges). So the
+board gets the full height of the screen.
 
 ## Deployment
 
@@ -127,12 +128,24 @@ The game plays in unlock mode; set `DEFAULT_MODE` in `scripts/tuning.gd` to
 - **Classic**: the board is open and you place pieces from a queue of five.
 
 **Powers:** every run starts with one **Flow-freeze** and one **Reveal**
-(`START_POWERS`), and every 100 rows adds another of each.
+(`START_POWERS`); every 25 rows adds a Flow-freeze (`FREEZE_AWARD_ROWS`) and
+every 50 points a Reveal (`REVEAL_AWARD_POINTS`).
 Flow-freeze stops the water for 8 seconds while every pipe frosts over. Reveal
 opens every block on screen in one wave; rows above
-the screen stay closed. They are pipe-framed cards in the panel (steel for
-Freeze, brass for Reveal) that stay for the whole run and dim when empty (Q and
-E on a keyboard).
+the screen stay closed. They are buttons in the panel (ice blue for Freeze,
+brass for Reveal) that stay for the whole run and dim when empty (Q and E on a
+keyboard).
+
+**The speed gauge** (the orange button) is a pressure gauge with a face, like the
+one on the nameplate. Press and hold it to speed the water up; its needle shows
+how fast the water runs (x1 near the start of the dial, x64 - the top speed with
+the hold maxed - at the end of the red zone). The face grins while you hold it
+and turns icy while the flow is frozen. Pressing the board never speeds
+anything up, so a slow tap can't be mistaken for a hold.
+
+**The first screen** of every run has two fixed pipes on the guaranteed path,
+face-up from the start: an accumulator (a reservoir going straight up, row 2)
+and a static brass one-way pipe (row 3). The walkthrough shows both.
 
 **Narrow pipes** (thinner steel tubes with a ring in the middle) connect like
 normal pipes but the water takes 2.5x as long to get through them, so swap them
@@ -146,10 +159,10 @@ onto the water's path to buy time.
 | Pick up a pipe, then swap it (unlock mode) | Click / tap the pipe, then the spot | Same |
 | Place the next piece (classic mode) | Click / tap an empty tile | Same |
 | Replace a dry pipe (classic, 1 s lock) | Click / tap it | Same |
-| Speed up (x4 water and countdown, 2x points per tube, both +10% per tube held through, up to x8 / 4x) | Hold anywhere on the board or panel (0.5 s) | Hold F |
+| Speed up (x4 water and countdown, 2x points per tube, both +10% per tube held through, up to x8 / 4x) | Press and hold the SPEED gauge | Hold F |
 | Watch the solver play a game | SOLVER on the menu | |
 | Flow-freeze / Reveal | FREEZE / REVEAL buttons in the panel | Q / E |
-| Pause | The pause button at the top of the panel (also pauses by itself when you switch apps) | P / Esc |
+| Pause | The pause button beside the score (also pauses by itself when you switch apps) | P / Esc |
 | Mute | | M |
 | Restart | Play again | R |
 
@@ -163,8 +176,10 @@ instruction is true: open the hatch above the pump (empty), open the one next
 to it (a straight pipe), pick it up, put it above the pump. Those steps follow
 the board itself, so they stay right whatever the player taps in between
 (holding a pipe that won't fit, it says to put it back first). Then it
-explains how the water flows, hold to speed up, the two powers (with the real
-numbers from `tuning.gd`) (OK to continue; there is no skip). A
+explains how the water flows, the accumulator and the static (one-way) pipe on
+the first screen, holding the speed gauge to speed up (it waits for a real
+hold of the gauge), and the two powers, with the real numbers from
+`tuning.gd` (OK to continue; there is no skip). A
 coach panel sits at the top of the board, everything but the target is dimmed
 (a spotlight), and a pulsing frame with a bouncing arrow points at it. The
 pump's countdown waits while it runs. When it's finished the flag
@@ -183,14 +198,14 @@ phones and tablets, a mouse on a laptop even with a touch screen).
   (bubbles, embers, gears, grid streaks) move at the same pace, and a glass
   channel in each side wall of the board shows it too (on a phone the board
   covers most of the backdrop).
-- **Freeze countdown.** While a freeze runs, the FREEZE button reads FROZEN
-  with the seconds left, and ice fills it and drains away as time runs out.
+- **Freeze countdown.** While a freeze runs, the Freeze button shows the
+  seconds left, and ice fills it and drains away as time runs out.
 - **FAST badge.** While you hold, a badge at the top of the board shows the
   current speed and points multipliers, with a bar that fills as the hold
   ramps up to its maximum.
-- Freeze, Reveal and Pause are plain text buttons in the same rounded style as
-  the menu buttons; the HEIGHT arrow and SCORE star are drawn with smoothed
-  edges.
+- The speed gauge, Freeze and Reveal are three equal buttons in the same
+  rounded style as the menu buttons, with no names (the gauge, and the charges
+  left); the score's star is drawn with smoothed edges.
 - **Actions per second.** The game-over screen shows the run's average: taps
   that did something (open a hatch, pick up or put down a pipe, Freeze,
   Reveal) per second played, pauses not counted (`actions`, `play_time` in
@@ -329,7 +344,7 @@ rebuilds that spot afterwards.
    than the swap costs;
 9. open hatches ahead so the next plan has more to work with;
 10. with nothing to fix and nothing to open, and the water well behind the
-    route, hold the screen to hurry it along (and score double). It lets go
+    route, hold the speed gauge to hurry it along (and score more). It lets go
     as soon as there's work, or when the route ahead drops under 8 seconds
     (more at high speed).
 
@@ -372,7 +387,8 @@ of the one pipe the only way up needs, with no Freeze or Reveal left.
 
 - Water starts after a 10-second countdown, shown on the pump's pressure gauge,
   and speeds up evenly with height, to 8x its starting speed at row 800. The
-  panel shows your height and score, the pause button and the two powers.
+  panel shows your score, the pause button, the speed gauge and the two
+  powers (the game-over screen also shows how high you got).
 - In unlock mode every row hides at least the pipes its guaranteed path needs,
   so unlocking a row and swapping pipes within it is always enough.
 - The run ends when water reaches an open pipe end, a wall, a rock, an empty tile,
@@ -386,11 +402,12 @@ of the one pipe the only way up needs, with no Freeze or Reveal left.
   carry over. Rows give no points of their own. Nothing else: no bonuses, no penalties, and the debug
   fast-forward doesn't change the points.
 - Obstacles grow with height: rocks, one-way pipes (brass, with arrows) and
-  reservoirs (fixed pipes that swell into a wide chamber and take 4x as long to
-  fill, which buys you time).
+  reservoirs, also called accumulators (fixed pipes that swell into a wide
+  chamber and take 4x as long to fill, which buys you time). One of each
+  stands on the first screen of every run.
 - There are no bonus pickups on the board. The only things that help are the
   slow tubes (narrow pipes and reservoirs) and the Flow-freeze / Reveal powers.
-- Every 50 rows the zone changes ("ZONE 2" ... up to "ZONE 255"); the looks
+- Every 25 rows the zone changes ("ZONE 2" ... up to "ZONE 255"); the looks
   cycle through five palettes (sewer, factory, neon, magma, space).
 - The level is always solvable: each row carries a guaranteed path that only
   ever holds free tiles or fixed pipes pointing the right way, and no row can
@@ -414,12 +431,12 @@ Every knob is in [`scripts/tuning.gd`](scripts/tuning.gd):
 | `UNLOCK_SPINE_PIECE_CHANCE` | 0.5 | Chance a path tile already hides the pipe it needs |
 | `FLIP_TIME` | 0.3 s | Unlock flip animation |
 | `START_POWERS` | 1 | Flow-freezes and Reveals at the start of every run |
-| `HOLD_SPEED_MULT` / `HOLD_SPEED_MAX` | 4x / 8x | Speed when you start holding the screen, and its ceiling |
+| `HOLD_SPEED_MULT` / `HOLD_SPEED_MAX` | 4x / 8x | Speed when you start holding the speed gauge, and its ceiling |
 | `HOLD_SCORE_MULT` / `HOLD_SCORE_MAX` | 2x / 4x | Points per tube when you start holding, and their ceiling |
-| `HOLD_RAMP` / `HOLD_DELAY` | 0.1 / 0.5 s | What each tube held through adds (10% of the starting x); how long a press must last |
+| `HOLD_RAMP` | 0.1 | What each tube held through adds (10% of the starting x) |
 | `AI_CURVY` / `AI_CURVY_UNTIL_SPEED` | 25 / 3.0x | How hard the solver snakes wall to wall, and the speed where it stops |
 | `AI_MOVE_SPEED` / `AI_THINK_MIN` / `AI_THINK_MAX` | 1400 px/s / 0.06 s / 0.18 s | Solver finger speed and pause between taps |
-| `POWER_AWARD_ROWS` / `FREEZE_TIME` | 100 / 8 s | Rows per extra Flow-freeze + Reveal pair; freeze length |
+| `FREEZE_AWARD_ROWS` / `REVEAL_AWARD_POINTS` / `FREEZE_TIME` | 25 rows / 50 points / 8 s | An extra Flow-freeze every 25 rows, an extra Reveal every 50 points; freeze length |
 | `SCORE_TUBE` | 1 | Points per tube filled (times the hold multiplier while holding) |
 | `SAFE_ROWS` | 5 | Obstacle-free rows at the start |
 | `ROCK_BASE` / `ROCK_PER_ROW` / `ROCK_MAX` | 0.10 / 0.0025 / 0.40 | Rock density and growth |
@@ -428,7 +445,7 @@ Every knob is in [`scripts/tuning.gd`](scripts/tuning.gd):
 | `RESERVOIR_START_ROW` / `RESERVOIR_CHANCE` / `RESERVOIR_ON_PATH_CHANCE` | 55 / 0.012 / 0.06 | Reservoirs |
 | `NARROW_FILL_FACTOR` / `NARROW_CHANCE` / `NARROW_START_ROW` | 2.5 / 0.16 / 3 | Narrow pipes: slowdown, how often, from which row |
 | `SPINE_SHIFT_WEIGHTS` | 40,38,16,6 | How far the guaranteed path drifts sideways per row |
-| `ZONE_ROWS` | 50 | Rows per zone |
+| `ZONE_ROWS` | 25 | Rows per zone (a new stage) |
 | `CAMERA_LEAD_FRACTION` / `CAMERA_STIFFNESS` | 0.33 / 3.0 | Camera follow |
 | `KEEP_ROWS_BELOW` / `GENERATE_AHEAD` | 20 / 8 | Rows kept below / generated above |
 | `PS1_MODE` | true | PS1 look on or off (off = smooth, anti-aliased, full resolution) |
@@ -445,7 +462,7 @@ Each zone also scales the obstacle mix (`rock_mult`, `oneway_mult`, ...) in
 
 | Script | Role |
 | --- | --- |
-| `main.gd` | Game controller: states, rules, scoring, layout, hold to speed up |
+| `main.gd` | Game controller: states, rules, scoring, layout, the speed-gauge hold |
 | `ai_player.gd` | The SOLVER bot: reads the visible board, plans, taps with a moving finger |
 | `tutorial.gd` | The first-run walkthrough |
 | `tuning.gd` | Tunable constants |
@@ -460,7 +477,7 @@ Each zone also scales the obstacle mix (`rock_mult`, `oneway_mult`, ...) in
 | `board_renderer.gd` | Backdrop (with the speed-paced current), cached board rows, live water tile, particles, queue |
 | `ps1_screen.gdshader` | 15-bit colour and ordered dither for the low-res board |
 | `input_handler.gd` | Mouse, touch and keyboard |
-| `ui.gd` | Height and score in the panel, pause / power buttons, FAST badge, banners, title / pause / game-over screens |
+| `ui.gd` | The score, pause / speed gauge / power buttons, FAST badge, banners, title / pause / game-over screens |
 | `title_backdrop.gd` | The menu's background: pump-station wall and flowing pipes |
 | `station_logo.gd` | The UPSTREAM nameplate: steel plate, gauge, stencil letters |
 | `sfx.gd` | Synthesised sound effects |
@@ -480,15 +497,18 @@ godot --headless --fixed-fps 60 --script res://tests/game_test.gd
 every way the water can be stopped, and generates 250 seeds x 420 rows to prove
 each one solvable. `game_test.gd` drives the real scene with input events:
 the menu (best score, NEW GAME, SOLVER), the speed curve, the starting powers,
-height and score in the panel, placing, replacing, unlocking and swapping,
+the score (only) in the panel, a Freeze every 25 rows and a Reveal every 50
+points, the first screen's face-up accumulator and static pipe, placing,
+replacing, unlocking and swapping,
 narrow pipes, pause (P, Esc and the pause button), the countdown, the
-+1-per-tube scoring on a cross loop, hold to speed up (finger and F, the ramp
-to x8 speed and 4x points, reset on letting go), the freeze button's
++1-per-tube scoring on a cross loop, speeding up by holding the gauge (not the
+board; F too; the needle; the ramp to x8 speed and 4x points, reset on letting
+go, also when the finger slides off), the freeze button's
 countdown fill, the prepared walkthrough board and every
 step of the walkthrough (including putting back a wrong pipe; no SKIP), the
 solver climbing 25 rows by itself at under 4 taps a second without stalling,
 rebuilding its route after a pipe on it is broken, holding to speed up, and
-not setting a best score, and a 165-row run through four zones.
+not setting a best score, and a 165-row run through seven zones.
 
 For testing in a browser, add `?fps` to the URL to log frame rate and draw
 calls to the console, `?prof` to log where each frame's time goes,

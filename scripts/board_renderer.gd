@@ -993,7 +993,7 @@ func _deco(ci: CanvasItem, pal: Dictionary, alpha: float) -> void:
 func _queue_signature() -> Array:
 	# Includes whether each animation is running, so the frame after it ends is redrawn too.
 	return [game.queue.hash(), game.zone_index, game.portrait, game.state, game.queue_rect, atlas.icon_px, atlas.tile_px,
-			game.queue_shift > 0.0, game.lock_timer > 0.0, game.mode, game.held_piece, game.stats_rect]
+			game.queue_shift > 0.0, game.lock_timer > 0.0, game.mode, game.stats_rect]
 
 
 func _draw_queue_bg(ci: CanvasItem) -> void:
@@ -1007,10 +1007,9 @@ func _draw_queue_bg(ci: CanvasItem) -> void:
 	_sb.border_color = Color(0.23, 0.7, 1.0, 0.55)
 	ci.draw_style_box(_sb, q)
 	var slots: Array = game.queue_slot_rects()
-	var unlock: bool = game.mode == "unlock"
+	if game.mode == "unlock":
+		slots = []  # The speed gauge (ui.gd) stands where the hand slot was.
 	for i in slots.size():
-		if unlock and i > 0:
-			break
 		var sr: Rect2 = slots[i]
 		_sb.bg_color = Color(1, 1, 1, 0.07) if i > 0 else PipeArt.fade(pal["tile"], 0.95)
 		_sb.set_corner_radius_all(int(sr.size.x * 0.16))
@@ -1027,11 +1026,7 @@ func _draw_queue_icons(ci: CanvasItem) -> void:
 	var shift: float = game.queue_shift
 	var itex := atlas.icon_tex(game.zone_index)
 	if game.mode == "unlock":
-		if not slots.is_empty() and game.held_piece >= 0:
-			var s0: Rect2 = slots[0]
-			var sz := s0.size.x * 0.86
-			ci.draw_texture_rect_region(itex, Rect2(s0.get_center() - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), atlas.icon_region(game.held_piece))
-		slots = []
+		slots = []  # The pipe in hand shows on the board (a pulsing frame); slot 0 is the speed gauge.
 	for i in slots.size():
 		var sr: Rect2 = slots[i]
 		var pr := sr

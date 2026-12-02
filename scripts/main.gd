@@ -50,19 +50,19 @@ var _beeped := 0
 # Unlock mode
 var held_from := Vector2i(-1, -1)  ## Tile whose pipe is picked up.
 var held_piece := -1               ## Pipe item in hand (see Pieces.item), -1 = empty hand.
-# Milestone powers (earned every POWER_AWARD_ROWS rows)
+# Powers: a Flow-freeze every FREEZE_AWARD_ROWS rows, a Reveal every REVEAL_AWARD_POINTS points.
 var freezes := 0                   ## Flow-freeze charges.
 var reveals := 0                   ## Reveal charges.
 var freeze_timer := 0.0            ## Time left on a running freeze.
 var freeze_started := -100.0       ## Game time the current freeze began.
-var _next_award_row := Tuning.POWER_AWARD_ROWS
+var _next_freeze_row := Tuning.FREEZE_AWARD_ROWS
+var _next_reveal_score := Tuning.REVEAL_AWARD_POINTS
 var flips := 0
 var drops := 0                     ## Pipes put down this run (unlock mode).
 var actions := 0                   ## Taps that did something this run (board taps, Freeze, Reveal).
 var play_time := 0.0               ## Seconds played this run (countdown and flow, not paused).
-# Hold to speed up: a press that lasts HOLD_DELAY (finger, mouse button or F).
-var hold_down := false
-var hold_since := 0.0
+# Speed up: press and hold the speed gauge in the panel (or the F key).
+var hold_gauge := false
 var hold_key := false
 var ai_hold := false               ## The AI player is "holding" the screen.
 var hold_tubes := 0                ## Tubes filled during the current hold: it speeds up (and pays more) with each.
@@ -87,10 +87,10 @@ var T := 64.0
 var px_scale := 1.0        ## Physical pixels per virtual pixel (window stretch).
 var board_rect := Rect2()
 var queue_rect := Rect2()
-var stats_rect := Rect2()    ## Height and score, inside the panel.
+var stats_rect := Rect2()    ## The score, inside the panel.
 var freeze_rect := Rect2()   ## Milestone power buttons (shown while playing).
 var reveal_rect := Rect2()
-var pause_rect := Rect2()    ## The pause button (top of the panel, above the hand).
+var pause_rect := Rect2()    ## The pause button (top of the panel).
 var _slots: Array = []
 var _layout_cache: Array = []
 var _layout_dirty := true
@@ -221,12 +221,13 @@ func new_board(seed_value: int) -> void:
 	reveals = Tuning.START_POWERS
 	freeze_timer = 0.0
 	freeze_started = -100.0
-	_next_award_row = Tuning.POWER_AWARD_ROWS
+	_next_freeze_row = Tuning.FREEZE_AWARD_ROWS
+	_next_reveal_score = Tuning.REVEAL_AWARD_POINTS
 	flips = 0
 	drops = 0
 	actions = 0
 	play_time = 0.0
-	hold_down = false
+	hold_gauge = false
 	hold_key = false
 	ai_hold = false
 	hold_tubes = 0
@@ -538,7 +539,7 @@ func _revive() -> void:
 	last_reason = ""
 	freeze_timer = Tuning.FREEZE_TIME
 	freeze_started = time
-	hold_down = false
+	hold_gauge = false
 	hold_key = false
 	ui.show_play()
 	ui.show_toast("SECOND CHANCE: FIX THE LEAK!", Color("9dff8a"))
@@ -645,6 +646,12 @@ func add_points(n: float) -> void:
 	var whole := int(floor(_score_frac + 0.0001))
 	_score_frac -= whole
 	score += whole
+	# A Reveal every REVEAL_AWARD_POINTS points.
+	while score >= _next_reveal_score:
+		reveals += 1
+		ui.show_toast("%d POINTS!  +1 REVEAL" % _next_reveal_score, Color("ffd86a"))
+		sfx.play("powerup", 0.9)
+		_next_reveal_score += Tuning.REVEAL_AWARD_POINTS
 
 
 func _goo_color() -> Color:
@@ -682,16 +689,15 @@ func _handle_event(e: Dictionary) -> void:
 			_game_over(e)
 
 
-## New best height: the milestone powers every 100 rows.
+## New best height: a Flow-freeze every FREEZE_AWARD_ROWS rows.
 func _set_height(r: int) -> void:
 	height = r
-	while height >= _next_award_row:
+	while height >= _next_freeze_row:
 		freezes += 1
-		reveals += 1
-		ui.show_toast("ROW %d!  +1 FLOW-FREEZE  +1 REVEAL" % _next_award_row, Color("8fe8ff"))
+		ui.show_toast("ROW %d!  +1 FREEZE" % _next_freeze_row, Color("8fe8ff"))
 		sfx.play("powerup", 0.8)
-		renderer.float_text(flow.head_world(), "+FREEZE  +REVEAL", Color("bff0ff"), 0.36, 1.6)
-		_next_award_row += Tuning.POWER_AWARD_ROWS
+		renderer.float_text(flow.head_world(), "+FREEZE", Color("bff0ff"), 0.36, 1.6)
+		_next_freeze_row += Tuning.FREEZE_AWARD_ROWS
 
 
 ## Flow-freeze: every pipe frosts over and the water stops for FREEZE_TIME.
@@ -953,23 +959,44 @@ func on_pointer_move(pos: Vector2, touch := false) -> void:
 		kb_active = false
 
 
-## Hold to speed up: any press that lasts HOLD_DELAY speeds the water while held.
+## The speed gauge was pressed: the water speeds up until the press ends.
+func on_gauge(pressed: bool) -> void:
+	hold_gauge = pressed
+
+
+## Any release of the mouse button or finger ends a press on the gauge.
 func on_hold(pressed: bool) -> void:
-	if pressed and not hold_down:
-		hold_since = time
-	hold_down = pressed
+	if not pressed:
+		hold_gauge = false
 
 
 func on_hold_key(pressed: bool) -> void:
-	if pressed and not hold_key:
-		hold_since = time
 	hold_key = pressed
+
+
+## How fast the water is running, for the gauge's needle (0 = still).
+func gauge_speed() -> float:
+	match state:
+		State.RUNNING:
+			return effective_speed()
+		State.COUNTDOWN:
+			return hold_speed_mult() if speed_held() else 1.0
+	return 0.0
+
+
+## The needle's position, 0..1: 1x near the start of the dial, x64 (the top
+## speed with the hold maxed) at the end of the red zone.
+func gauge_value() -> float:
+	var s := gauge_speed()
+	if s <= 0.0:
+		return 0.0
+	return clampf(0.04 + 0.96 * log(s) / log(Tuning.SPEED_MAX * Tuning.HOLD_SPEED_MAX), 0.0, 1.0)
 
 
 func speed_held() -> bool:
 	if (state != State.COUNTDOWN and state != State.RUNNING) or paused:
 		return false
-	return ai_hold or ((hold_down or hold_key) and time - hold_since >= Tuning.HOLD_DELAY)
+	return ai_hold or hold_gauge or hold_key
 
 
 func on_pointer_press(pos: Vector2, touch := false) -> void:
@@ -1129,8 +1156,9 @@ func _compute_layout() -> void:
 	var unlock := mode == "unlock"
 	if portrait:
 		# Board on top, a control bar along the bottom:
-		# [pause over the hand / queue] [height + score] [freeze] [reveal]
-		var bottom_h := clampf(view_size.y * 0.2, 164.0, 214.0)
+		# [pause | score over the speed gauge] [freeze] [reveal] (classic mode:
+		# [pause over the queue] [score] [freeze] [reveal])
+		var bottom_h := clampf(view_size.y * 0.21, 172.0, 220.0) if unlock else clampf(view_size.y * 0.2, 164.0, 214.0)
 		var avail_w := view_size.x - 40.0
 		var avail_h := view_size.y - bottom_h
 		T = _tile_size(minf(avail_w / Tuning.COLS, avail_h / min_rows))
@@ -1145,22 +1173,37 @@ func _compute_layout() -> void:
 		reveal_rect = Rect2(queue_rect.end.x - 12.0 - pw, queue_rect.position.y + 12.0, pw, bar_h)
 		freeze_rect = Rect2(reveal_rect.position.x - 14.0 - pw, reveal_rect.position.y, pw, bar_h)
 		var x := queue_rect.position.x + 14.0
-		var y := queue_rect.position.y + maxf(10.0, (queue_rect.size.y - pause_h - 10.0 - s0) * 0.5)
-		pause_rect = Rect2(x, y, s0, pause_h)
-		y += pause_h + 10.0
-		_slots.append(Rect2(x, y, s0, s0))
-		x += s0 + 12.0
-		if not unlock:
+		if unlock:
+			# The score along the top (pause at its right end), and below it
+			# three equal buttons: the speed gauge (slot 0), Freeze and Reveal.
+			var ix := queue_rect.position.x + 12.0
+			var iw := queue_rect.size.x - 24.0
+			var y0 := queue_rect.position.y + 10.0
+			var strip_h := 44.0
+			pause_rect = Rect2(ix + iw - strip_h, y0, strip_h, strip_h)
+			stats_rect = Rect2(ix + 4.0, y0, iw - strip_h - 14.0, strip_h)
+			var y1 := y0 + strip_h + 10.0
+			var bh := queue_rect.end.y - 12.0 - y1
+			var bw3 := (iw - 24.0) / 3.0
+			_slots.append(Rect2(ix, y1, bw3, bh))
+			freeze_rect = Rect2(ix + bw3 + 12.0, y1, bw3, bh)
+			reveal_rect = Rect2(ix + 2.0 * (bw3 + 12.0), y1, bw3, bh)
+		else:
+			var y := queue_rect.position.y + maxf(10.0, (queue_rect.size.y - pause_h - 10.0 - s0) * 0.5)
+			pause_rect = Rect2(x, y, s0, pause_h)
+			y += pause_h + 10.0
+			_slots.append(Rect2(x, y, s0, s0))
+			x += s0 + 12.0
 			# Classic: the next pieces in a 2 x 2 block beside the first one.
 			var s1 := (s0 - 6.0) * 0.5
 			for i in n - 1:
 				_slots.append(Rect2(x + (i % 2) * (s1 + 6.0), y + (i / 2) * (s1 + 6.0), s1, s1))
 			x += s0 + 12.0
-		var mid_w := maxf(0.0, freeze_rect.position.x - 10.0 - x)
-		stats_rect = Rect2(x, queue_rect.position.y + 10.0, mid_w, queue_rect.size.y - 20.0)
+			var mid_w := maxf(0.0, freeze_rect.position.x - 10.0 - x)
+			stats_rect = Rect2(x, queue_rect.position.y + 10.0, mid_w, queue_rect.size.y - 20.0)
 	else:
 		# Board on the left, a panel on the right:
-		# pause, the hand (or the queue), height + score, then the power buttons.
+		# pause, the speed gauge (or the queue), the score, then the power buttons.
 		var panel_w := clampf(view_size.x * 0.2, 150.0, 260.0)
 		var avail_w := view_size.x - panel_w - 80.0
 		T = _tile_size(minf(avail_w / Tuning.COLS, view_size.y / min_rows))
@@ -1170,47 +1213,67 @@ func _compute_layout() -> void:
 		board_rect = Rect2(x0, 0.0, bw, _px(view_size.y))
 		queue_rect = Rect2(board_rect.end.x + 30.0, 12.0, panel_w, view_size.y - 24.0)
 		var tall := view_size.y >= 600.0
-		var cx := queue_rect.get_center().x
-		pause_rect = Rect2(queue_rect.position.x + 12.0, queue_rect.position.y + 12.0, panel_w - 24.0, 44.0 if view_size.y >= 600.0 else 36.0)
-		var y := pause_rect.end.y + 14.0
-		# Power buttons: two big full-width buttons at the bottom of the panel.
-		var ph := 112.0 if tall else 60.0
-		var bottom := queue_rect.end.y - 12.0
-		reveal_rect = Rect2(queue_rect.position.x + 12.0, bottom - ph, panel_w - 24.0, ph)
-		freeze_rect = Rect2(reveal_rect.position.x, reveal_rect.position.y - 16.0 - ph, panel_w - 24.0, ph)
-		var stats_h := 136.0 if tall else 100.0
-		var slots_bottom := freeze_rect.position.y - 10.0 - stats_h - 16.0
 		if unlock:
-			var s0 := minf(minf(panel_w - 40.0, 150.0), slots_bottom - y)
-			_slots.append(Rect2(cx - s0 * 0.5, y, s0, s0))
-			y += s0 + 16.0
-		elif tall:
-			# The next piece on top, the rest stacked below it.
-			var avail := slots_bottom - y - (n - 1) * 10.0 - 14.0
-			var s0 := minf(panel_w - 40.0, avail / (1.0 + (n - 1) * 0.58))
-			var s1 := s0 * 0.58
-			_slots.append(Rect2(cx - s0 * 0.5, y, s0, s0))
-			y += s0 + 14.0
-			for i in n - 1:
-				_slots.append(Rect2(cx - s1 * 0.5, y, s1, s1))
-				y += s1 + 10.0
-			y += 6.0
+			# The score along the top (pause at its right end), then three
+			# equal buttons stacked at the bottom: speed gauge, Freeze, Reveal.
+			var ix := queue_rect.position.x + 12.0
+			var iw := panel_w - 24.0
+			var strip_h := 44.0 if tall else 36.0
+			var y0 := queue_rect.position.y + 12.0
+			var bottom := queue_rect.end.y - 12.0
+			var bh := minf((bottom - (y0 + strip_h + 14.0) - 24.0) / 3.0, iw * 0.8)
+			reveal_rect = Rect2(ix, bottom - bh, iw, bh)
+			freeze_rect = Rect2(ix, reveal_rect.position.y - 12.0 - bh, iw, bh)
+			_slots.append(Rect2(ix, freeze_rect.position.y - 12.0 - bh, iw, bh))
+			# With room to spare (a big screen) the score grows taller.
+			var score_h := clampf((_slots[0] as Rect2).position.y - 14.0 - y0, strip_h, 64.0)
+			stats_rect = Rect2(ix + 2.0, y0, iw - strip_h - 12.0, score_h)
+			pause_rect = Rect2(ix + iw - strip_h, y0 + (score_h - strip_h) * 0.5, strip_h, strip_h)
 		else:
-			# Short screen (phone held sideways): the next piece, then one row of the rest.
-			var gap := 6.0
-			var s1 := (panel_w - 24.0 - gap * (n - 2)) / (n - 1)
-			var s0 := minf(panel_w - 40.0, slots_bottom - y - s1 - 10.0)
-			_slots.append(Rect2(cx - s0 * 0.5, y, s0, s0))
-			y += s0 + 10.0
-			var x := queue_rect.position.x + 12.0
-			for i in n - 1:
-				_slots.append(Rect2(x, y, s1, s1))
-				x += s1 + gap
-			y += s1 + 16.0
-		stats_rect = Rect2(queue_rect.position.x + 10.0, y, panel_w - 20.0, stats_h)
+			_layout_classic_panel(panel_w, tall, n)
 	cam.visible_rows = board_rect.size.y / T
 	if atlas != null:
-		atlas.ensure(roundi(T * px_scale), roundi((_slots[0] as Rect2).size.x * 0.86 * px_scale))
+		var s0r: Rect2 = _slots[0]
+		atlas.ensure(roundi(T * px_scale), roundi(minf(s0r.size.x, s0r.size.y) * 0.86 * px_scale))
+
+
+## Classic mode, wide screen: pause, the piece queue, the score, then the
+## power buttons down the side panel.
+func _layout_classic_panel(panel_w: float, tall: bool, n: int) -> void:
+	var cx := queue_rect.get_center().x
+	pause_rect = Rect2(queue_rect.position.x + 12.0, queue_rect.position.y + 12.0, panel_w - 24.0, 44.0 if tall else 36.0)
+	var y := pause_rect.end.y + 14.0
+	# Power buttons: two big full-width buttons at the bottom of the panel.
+	var ph := 112.0 if tall else 60.0
+	var bottom := queue_rect.end.y - 12.0
+	reveal_rect = Rect2(queue_rect.position.x + 12.0, bottom - ph, panel_w - 24.0, ph)
+	freeze_rect = Rect2(reveal_rect.position.x, reveal_rect.position.y - 16.0 - ph, panel_w - 24.0, ph)
+	var stats_h := 136.0 if tall else 100.0
+	var slots_bottom := freeze_rect.position.y - 10.0 - stats_h - 16.0
+	if tall:
+		# The next piece on top, the rest stacked below it.
+		var avail := slots_bottom - y - (n - 1) * 10.0 - 14.0
+		var s0 := minf(panel_w - 40.0, avail / (1.0 + (n - 1) * 0.58))
+		var s1 := s0 * 0.58
+		_slots.append(Rect2(cx - s0 * 0.5, y, s0, s0))
+		y += s0 + 14.0
+		for i in n - 1:
+			_slots.append(Rect2(cx - s1 * 0.5, y, s1, s1))
+			y += s1 + 10.0
+		y += 6.0
+	else:
+		# Short screen (phone held sideways): the next piece, then one row of the rest.
+		var gap := 6.0
+		var s1 := (panel_w - 24.0 - gap * (n - 2)) / (n - 1)
+		var s0 := minf(panel_w - 40.0, slots_bottom - y - s1 - 10.0)
+		_slots.append(Rect2(cx - s0 * 0.5, y, s0, s0))
+		y += s0 + 10.0
+		var x := queue_rect.position.x + 12.0
+		for i in n - 1:
+			_slots.append(Rect2(x, y, s1, s1))
+			x += s1 + gap
+		y += s1 + 16.0
+	stats_rect = Rect2(queue_rect.position.x + 10.0, y, panel_w - 20.0, stats_h)
 
 
 ## A tile size that is a whole number of physical pixels, so atlas sprites stay crisp.
@@ -1273,6 +1336,7 @@ func _autoplay_step() -> void:
 func debug_set_piece(c: int, r: int, piece: int) -> void:
 	var t := grid.get_tile(c, r)
 	if t != null and t.kind == Tile.EMPTY and not t.has_goo():
+		t.clear_pipe()  # A plain pipe, even over a fixed one.
 		t.set_item(piece)
 		t.placed_at = time
 		grid.touch(r)

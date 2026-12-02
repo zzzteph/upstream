@@ -15,8 +15,8 @@ static func smooth_poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> 
 
 
 ## A HUD button in the same chunky style as the menu buttons: a rounded face
-## on a darker base that it sinks onto when pressed. Freeze and Reveal are
-## just text - the name and the charges left. While a freeze runs, ice fills
+## on a darker base that it sinks onto when pressed. Freeze (ice blue) and
+## Reveal (gold) show only the charges left, no name. While a freeze runs, ice fills
 ## the Freeze button and drains away as the seconds run out (with the seconds
 ## left on it), so you can see when the water starts again. Pause shows two
 ## bars (and PAUSE when there's room).
@@ -30,7 +30,6 @@ class HudButton:
 	const ICE := Color(0.56, 0.91, 1.0)
 	var kind := ""
 	var count := 0
-	var label := ""
 	var progress := 0.0     ## Freeze: share of the freeze still to run (0 = not frozen).
 	var seconds := 0.0      ## Freeze: seconds left.
 	var _sb := StyleBoxFlat.new()
@@ -90,30 +89,119 @@ class HudButton:
 			if show_text:
 				_text(f, Vector2(x + bw * 2.0 + gap + 10.0, c.y + fs * 0.36), "PAUSE", fs, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, tw + 4.0)
 			return
-		var title := label
+		# No name (the colour says which is which): just the charges left, or
+		# the seconds left while a freeze runs.
 		var value := "x%d" % count
-		var name_col := trim.lightened(0.25)
 		if progress > 0.0:
-			title = "FROZEN"
 			value = "%.1fs" % seconds
-			name_col = Color.WHITE
-		if face.size.y >= 70.0:
-			# Two lines: the name, and the charges (or seconds left) big below it.
-			var name_fs := int(clampf(minf(face.size.x * 0.16, face.size.y * 0.2), 13.0, 22.0))
-			var val_fs := int(clampf(minf(face.size.x * 0.28, face.size.y * 0.36), 18.0, 40.0))
-			var top := c.y - (name_fs + val_fs * 1.05) * 0.5
-			_text(f, Vector2(face.position.x, top + name_fs * 0.9), title, name_fs, name_col, HORIZONTAL_ALIGNMENT_CENTER, face.size.x)
-			_text(f, Vector2(face.position.x, top + name_fs * 1.05 + val_fs * 0.92), value, val_fs, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, face.size.x)
-		else:
-			# One line: the name on the left, the charges on the right.
-			var fs := int(clampf(minf(face.size.y * 0.36, face.size.x * 0.12), 13.0, 22.0))
-			var y := c.y + fs * 0.36
-			_text(f, Vector2(inner.position.x + 10.0, y), title, fs, name_col, HORIZONTAL_ALIGNMENT_LEFT, inner.size.x - 20.0)
-			_text(f, Vector2(inner.position.x + 10.0, y), value, int(fs * 1.15), Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, inner.size.x - 20.0)
+		var val_fs := int(clampf(minf(face.size.x * (0.3 if progress <= 0.0 else 0.24), face.size.y * 0.42), 16.0, 48.0))
+		_text(f, Vector2(face.position.x, c.y + val_fs * 0.36), value, val_fs, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, face.size.x)
 
 	func _text(f: Font, pos: Vector2, s: String, fs: int, col: Color, align: int, w: float) -> void:
 		draw_string_outline(f, pos, s, align, w, fs, maxi(2, fs / 6), Color(0, 0, 0, 0.8))
 		draw_string(f, pos, s, align, w, fs, col)
+
+
+## The speed gauge, where the pipe in hand used to show: a pressure gauge
+## with a face. The needle shows how fast the water runs (1x near the start of
+## the dial, x64 - the top speed with the hold maxed - at the end of the red
+## zone). Press and hold it to speed the water up. The face grins while you
+## hold and turns icy blue while the flow is frozen.
+class SpeedGauge:
+	extends Control
+	const INK := Color("141c21")
+	var game
+	var _shown := 0.0
+	var _key: Array = []
+	var _sb := StyleBoxFlat.new()
+
+	func _gui_input(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+			game.on_gauge(true)
+			accept_event()
+
+	func _process(dt: float) -> void:
+		if not is_visible_in_tree():
+			return
+		_shown = lerpf(_shown, game.gauge_value(), 1.0 - exp(-dt * 8.0))
+		var key := [snappedf(_shown, 0.004), game.speed_held(), game.freeze_timer > 0.0, size]
+		if key != _key:
+			_key = key
+			queue_redraw()
+
+	func _draw() -> void:
+		var held: bool = game.speed_held()
+		var frozen: bool = game.freeze_timer > 0.0
+		# The same button as Freeze and Reveal (HudButton), in orange.
+		var bg := Color("3a1d10")
+		var trim := Color("ff8a4a")
+		if held:
+			bg = bg.darkened(0.25)
+		var base := clampf(size.y * 0.08, 3.0, 6.0)
+		var sink := base * 0.7 if held else 0.0
+		var rad := int(clampf(minf(size.x, size.y) * 0.22, 8.0, 18.0))
+		_sb.anti_aliasing = true
+		_sb.draw_center = true
+		_sb.set_corner_radius_all(rad)
+		_sb.set_border_width_all(0)
+		_sb.bg_color = trim.darkened(0.62)
+		draw_style_box(_sb, Rect2(0, base, size.x, size.y - base))
+		var face := Rect2(0, sink, size.x, size.y - base)
+		_sb.bg_color = bg
+		_sb.border_color = trim
+		_sb.set_border_width_all(3)
+		draw_style_box(_sb, face)
+		var inner := face.grow(-3.0)
+		_sb.set_border_width_all(0)
+		_sb.set_corner_radius_all(maxi(2, rad - 3))
+		_sb.bg_color = Color(1, 1, 1, 0.05)
+		draw_style_box(_sb, Rect2(inner.position, Vector2(inner.size.x, inner.size.y * 0.45)))
+		# Just the dial, as big as the button allows (no name: it's obvious).
+		var dial := inner.grow(-5.0)
+		var c := dial.get_center()
+		var r := minf(dial.size.x, dial.size.y) * 0.5
+		# The dial.
+		draw_circle(c + Vector2(r * 0.05, r * 0.08), r * 1.02, Color(0, 0, 0, 0.4), true, -1.0, true)
+		draw_circle(c, r, INK, true, -1.0, true)
+		draw_circle(c, r * 0.86, Color("cfeeff") if frozen else Color("dfe6e8"), true, -1.0, true)
+		var a0 := PI * 0.75
+		var a1 := PI * 2.25
+		draw_arc(c, r * 0.64, lerpf(a0, a1, 0.78), a1, 24, Color("e0402a"), maxf(2.0, r * 0.1), true)
+		for i in 11:
+			var a := lerpf(a0, a1, i / 10.0)
+			var tin := 0.6 if i % 5 == 0 else 0.68
+			draw_line(c + Vector2.from_angle(a) * r * tin, c + Vector2.from_angle(a) * r * 0.78, INK,
+					maxf(1.0, r * (0.06 if i % 5 == 0 else 0.035)), true)
+		# The face.
+		var ey := c.y - r * 0.2
+		var ex := r * 0.27
+		var w := maxf(1.5, r * 0.07)
+		if held:
+			for sx in [-1.0, 1.0]:
+				var e := Vector2(c.x + sx * ex, ey)
+				draw_polyline(PackedVector2Array([e + Vector2(-r * 0.1, r * 0.05), e + Vector2(0, -r * 0.06), e + Vector2(r * 0.1, r * 0.05)]), INK, w, true)
+				draw_circle(Vector2(c.x + sx * r * 0.46, c.y + r * 0.1), r * 0.09, Color(0.88, 0.25, 0.16, 0.35), true, -1.0, true)
+			draw_arc(Vector2(c.x, c.y + r * 0.2), r * 0.2, 0.1 * PI, 0.9 * PI, 16, INK, w, true)
+		elif frozen:
+			for sx in [-1.0, 1.0]:
+				draw_circle(Vector2(c.x + sx * ex, ey), r * 0.06, INK, true, -1.0, true)
+			var m := PackedVector2Array()
+			for k in 7:
+				m.append(Vector2(c.x - r * 0.18 + k * r * 0.06, c.y + r * 0.32 + (r * 0.03 if k % 2 == 0 else -r * 0.03)))
+			draw_polyline(m, INK, w * 0.8, true)
+		else:
+			for sx in [-1.0, 1.0]:
+				var e := Vector2(c.x + sx * ex, ey)
+				draw_set_transform(e, 0.0, Vector2(0.75, 1.0))
+				draw_circle(Vector2.ZERO, r * 0.11, INK, true, -1.0, true)
+				draw_set_transform(Vector2.ZERO)
+				draw_circle(e + Vector2(-r * 0.03, -r * 0.04), r * 0.035, Color.WHITE, true, -1.0, true)
+			draw_arc(Vector2(c.x, c.y + r * 0.16), r * 0.16, 0.2 * PI, 0.8 * PI, 12, INK, w, true)
+		# The needle: how fast the water runs.
+		var na := lerpf(a0, a1, _shown)
+		draw_line(c, c + Vector2.from_angle(na) * r * 0.66, Color("c0201a"), maxf(2.0, r * 0.075), true)
+		draw_circle(c, r * 0.1, INK, true, -1.0, true)
+		draw_circle(c - Vector2(r, r) * 0.025, r * 0.04, Color("4a5a66"), true, -1.0, true)
 
 
 ## A game counter for HEIGHT or SCORE: a rounded steel plate with a coloured
@@ -126,8 +214,12 @@ class StatPlate:
 	var window := Rect2()       ## The number's display window, in local coordinates.
 	var icon_at := Vector2.ZERO
 	var icon_r := 7.0
+	var bare := false           ## Just the icon: no plate, no window (the big score).
 
 	func _draw() -> void:
+		if bare:
+			_draw_icon()
+			return
 		var r := Rect2(Vector2.ZERO, size)
 		var sb := StyleBoxFlat.new()
 		sb.anti_aliasing = true
@@ -149,7 +241,9 @@ class StatPlate:
 		w.set_corner_radius_all(int(minf(9.0, window.size.y * 0.3)))
 		draw_style_box(w, window)
 		draw_line(Vector2(window.position.x + 8, window.end.y - 1.5), Vector2(window.end.x - 8, window.end.y - 1.5), PipeArt.fade(trim, 0.35), 2.0)
-		# Icon.
+		_draw_icon()
+
+	func _draw_icon() -> void:
 		var c := icon_at
 		var k := icon_r
 		if icon == "up":
@@ -220,12 +314,13 @@ var stat_values := {}     ## "HEIGHT" / "SCORE" -> value Label.
 var stat_captions := {}   ## "HEIGHT" / "SCORE" -> caption Label.
 var stat_plates := {}     ## "HEIGHT" / "SCORE" -> StatPlate behind them.
 var _stats_key: Array = []
-var _shown_height := -1
 var _shown_score := -1
+var _score_box := Rect2()       ## Where the score digits go (see _place_stats).
 var btn_freeze: HudButton
 var btn_reveal: HudButton
 var btn_pause: HudButton
 var speed_badge: SpeedBadge
+var speed_gauge: SpeedGauge     ## Press and hold to speed up; its needle shows the speed.
 var banner: Label
 var toast: Label
 var title_screen: Control
@@ -442,13 +537,13 @@ func _center_of(o: Control) -> CenterContainer:
 # --- HUD ----------------------------------------------------------------------------------
 
 func _build_hud() -> void:
-	# Height and score live in the side panel (or the bottom bar in portrait);
-	# refresh() places them inside game.stats_rect every frame.
+	# The score lives in the side panel (or the bottom bar in portrait);
+	# refresh() places it inside game.stats_rect.
 	hud = Control.new()
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(hud)
-	for key in ["HEIGHT", "SCORE"]:
+	for key in ["SCORE"]:
 		var trim: Color = WATER if key == "HEIGHT" else HAZARD
 		var plate := StatPlate.new()
 		plate.trim = trim
@@ -462,17 +557,19 @@ func _build_hud() -> void:
 		stat_captions[key] = cap
 		stat_values[key] = val
 		stat_plates[key] = plate
-	# Powers: one of each to start, another pair every 100 rows.
+	# Powers: one of each to start, a Freeze every 25 rows, a Reveal every 50 points.
 	btn_freeze = _hud_button("freeze", func(): game.use_freeze())
 	btn_reveal = _hud_button("reveal", func(): game.use_reveal())
 	btn_pause = _hud_button("pause", func(): game.toggle_pause())
-	btn_freeze.label = "FREEZE"
-	btn_reveal.label = "REVEAL"
 	for b in [btn_freeze, btn_reveal, btn_pause]:
 		for st in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 		b.visible = false
 		root.add_child(b)
+	speed_gauge = SpeedGauge.new()
+	speed_gauge.game = game
+	speed_gauge.visible = false
+	root.add_child(speed_gauge)
 	speed_badge = SpeedBadge.new()
 	speed_badge.game = game
 	speed_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -699,13 +796,13 @@ func refresh() -> void:
 		_last_portrait = game.portrait
 		_apply_layout()
 
-	if game.height != _shown_height:
-		_shown_height = game.height
-		_set_text(stat_values["HEIGHT"], "%d" % game.height)
+	_place_stats()
 	if game.score != _shown_score:
+		var digits := str(_shown_score).length()
 		_shown_score = game.score
 		_set_text(stat_values["SCORE"], "%d" % game.score)
-	_place_stats()
+		if str(game.score).length() != digits:
+			_fit_score()
 
 	_refresh_powers()
 
@@ -717,65 +814,45 @@ func refresh() -> void:
 		over_new.modulate = Color.from_hsv(0.13, 0.6 + 0.4 * sin(game.time * 6.0), 1.0)
 
 
-## Height and score inside game.stats_rect: one counter plate each (caption
-## and icon on top, the number in a window below), stacked, or side by side
-## when the area is wide (portrait bar).
+## The score inside game.stats_rect: big digits beside a star, no box around
+## them, as large as the strip allows.
 func _place_stats() -> void:
 	var r: Rect2 = game.stats_rect
 	var key := [r, game.portrait]
 	if key == _stats_key:
 		return
 	_stats_key = key
-	var keys := ["HEIGHT", "SCORE"]
-	for i in 2:
-		var cap: Label = stat_captions[keys[i]]
-		var val: Label = stat_values[keys[i]]
-		var plate: StatPlate = stat_plates[keys[i]]
-		var cell: Rect2
-		if game.portrait and r.size.x >= 170.0:
-			cell = Rect2(r.position.x + i * r.size.x * 0.5, r.position.y, r.size.x * 0.5, r.size.y)
-		else:
-			cell = Rect2(r.position.x, r.position.y + i * r.size.y * 0.5, r.size.x, r.size.y * 0.5)
-		var pr := cell.grow(-3.0)
-		plate.position = pr.position
-		plate.size = pr.size
-		if pr.size.y < 58.0:
-			# Short plate (phone bar): just the icon (up arrow = height, star =
-			# score) beside a big number window.
-			cap.visible = false
-			plate.icon_r = minf(9.0, pr.size.y * 0.22)
-			plate.icon_at = Vector2(8.0 + plate.icon_r, pr.size.y * 0.5)
-			var wx := plate.icon_at.x + plate.icon_r + 6.0
-			var cw := Rect2(Vector2(wx, 4.0), Vector2(maxf(10.0, pr.size.x - wx - 5.0), pr.size.y - 8.0))
-			plate.window = cw
-			plate.queue_redraw()
-			var cfs := int(clampf(minf(cw.size.y * 0.7, cw.size.x * 0.26), 12.0, 30.0))
-			val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			val.position = pr.position + cw.position
-			val.size = cw.size
-			val.add_theme_font_size_override("font_size", cfs)
-			val.add_theme_constant_override("outline_size", maxi(3, cfs / 6))
-			continue
-		cap.visible = true
-		var cap_fs := int(clampf(pr.size.y * 0.2, 10.0, 15.0))
-		var cap_h := cap_fs * 1.45 + 4.0
-		var win := Rect2(Vector2(7, cap_h), Vector2(pr.size.x - 14.0, pr.size.y - cap_h - 6.0))
-		plate.window = win
-		plate.icon_r = cap_fs * 0.5
-		var cap_w := PipeArt.font().get_string_size(keys[i], HORIZONTAL_ALIGNMENT_LEFT, -1, cap_fs).x
-		var cap_x := (pr.size.x - cap_w) * 0.5 + plate.icon_r + 3.0
-		plate.icon_at = Vector2(cap_x - plate.icon_r * 1.6 - 3.0, 2.0 + cap_h * 0.5)
-		plate.queue_redraw()
-		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		cap.position = pr.position + Vector2(cap_x, 2.0)
-		cap.size = Vector2(pr.size.x - cap_x, cap_h - 2.0)
-		var val_fs := int(clampf(minf(win.size.y * 0.74, win.size.x * 0.24), 12.0, 36.0))
-		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		val.position = pr.position + win.position
-		val.size = win.size
-		cap.add_theme_font_size_override("font_size", cap_fs)
-		val.add_theme_font_size_override("font_size", val_fs)
-		val.add_theme_constant_override("outline_size", maxi(3, val_fs / 6))
+	var cap: Label = stat_captions["SCORE"]
+	var plate: StatPlate = stat_plates["SCORE"]
+	cap.visible = false
+	plate.bare = true
+	var h := minf(r.size.y, 64.0)
+	var cell := Rect2(r.position.x, r.get_center().y - h * 0.5, r.size.x, h)
+	plate.position = cell.position
+	plate.size = cell.size
+	plate.icon_r = clampf(h * 0.3, 8.0, 16.0)
+	plate.icon_at = Vector2(plate.icon_r + 2.0, h * 0.5)
+	plate.queue_redraw()
+	var gap := plate.icon_r * 2.0 + 10.0
+	_score_box = Rect2(cell.position + Vector2(gap, 0.0), Vector2(maxf(10.0, cell.size.x - gap), h))
+	_fit_score()
+
+
+## Size the score to fill its strip (smaller only when the number gets long).
+func _fit_score() -> void:
+	var val: Label = stat_values["SCORE"]
+	var box := _score_box
+	if box.size.x <= 0.0:
+		return
+	var per_px := PipeArt.font().get_string_size(val.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x / 100.0
+	var fs := int(clampf(minf(box.size.y * 0.82, (box.size.x - 4.0) / maxf(per_px, 0.01)), 12.0, 44.0))
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# The font size first: a Label never shrinks below its text's height.
+	val.add_theme_font_size_override("font_size", fs)
+	val.add_theme_constant_override("outline_size", maxi(4, fs / 5))
+	val.position = box.position
+	val.size = box.size
+	val.position.y = box.get_center().y - val.size.y * 0.5
 
 
 func _refresh_powers() -> void:
@@ -803,6 +880,15 @@ func _refresh_powers() -> void:
 		btn_freeze.progress = prog
 		btn_freeze.seconds = left
 		btn_freeze.queue_redraw()
+	# The speed gauge stands in the hand slot (unlock mode).
+	var gshow: bool = shown and game.mode == "unlock" and not game.queue_slot_rects().is_empty()
+	if speed_gauge.visible != gshow:
+		speed_gauge.visible = gshow
+	if gshow:
+		var gr: Rect2 = game.queue_slot_rects()[0]
+		if speed_gauge.position != gr.position or speed_gauge.size != gr.size:
+			speed_gauge.position = gr.position
+			speed_gauge.size = gr.size
 	# FAST badge while the water is sped up.
 	var fast: bool = game.speed_held()
 	if speed_badge.visible != fast:

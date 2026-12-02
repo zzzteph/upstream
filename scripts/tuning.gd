@@ -32,7 +32,6 @@ const HOLD_SPEED_MAX := 8.0          ## ...rising with every tube the water fill
 const HOLD_SCORE_MULT := 2.0         ## Points per tube when you start holding...
 const HOLD_SCORE_MAX := 4.0          ## ...rising the same way, up to this.
 const HOLD_RAMP := 0.1               ## Each tube filled while holding adds this (10%) of the starting x to both.
-const HOLD_DELAY := 0.5              ## Seconds a press must last before it counts as a hold (a slow click must not).
 const RESERVOIR_FILL_FACTOR := 4.0   ## Reservoir tiles take this many times longer to fill.
 const NARROW_FILL_FACTOR := 2.5      ## Narrow pipes take this many times longer to fill.
 const NARROW_CHANCE := 0.16          ## Chance a pipe (hidden or in the queue) is narrow.
@@ -59,7 +58,8 @@ const AI_CURVY_UNTIL_SPEED := 3.0    ## ...fading out as the water nears this sp
 
 # --- Milestone powers -------------------------------------------------------
 const START_POWERS := 1              ## Flow-freezes and Reveals you start every run with.
-const POWER_AWARD_ROWS := 100        ## Every this many rows: +1 Flow-freeze and +1 Reveal.
+const FREEZE_AWARD_ROWS := 25        ## Every this many rows climbed: +1 Flow-freeze.
+const REVEAL_AWARD_POINTS := 50      ## Every this many points scored: +1 Reveal.
 const FREEZE_TIME := 8.0             ## Seconds the flow stays frozen.
 const SECOND_CHANCE_OFFER := 6.0     ## Seconds to take the second-chance offer after a leak (Android, rewarded ad).
 
@@ -90,4 +90,4 @@ const RESERVOIR_ON_PATH_CHANCE := 0.06 ## Chance per row that the safe path gets
 const SPINE_SHIFT_WEIGHTS := [40, 38, 16, 6]
 
 # --- Zones ------------------------------------------------------------------
-const ZONE_ROWS := 50                ## Rows per zone.
+const ZONE_ROWS := 25                ## Rows per zone (a new stage every 25 rows).

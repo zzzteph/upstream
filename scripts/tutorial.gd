@@ -3,15 +3,18 @@
 ## ============================================================================
 ## The first game is played on a prepared board (LevelGenerator.tutorial_start):
 ## the hatch above the pump hides an empty slot and the hatch next to it hides
-## the straight pipe that slot needs. So every instruction here is true:
+## the straight pipe that slot needs; above them (every game) stand an
+## accumulator and a brass one-way pipe. So every instruction here is true:
 ##
 ##   1. open the hatch above the pump     (it's empty)
 ##   2. open the hatch next to it         (a straight pipe)
 ##   3. pick the pipe up
 ##   4. put it in the slot above the pump (now the water has a way up)
 ##   5. how the water flows               (OK)
-##   6. hold to speed up (more points)    (hold, or OK)
-##   7. Freeze and Reveal                 (LET'S GO)
+##   6. the accumulator                   (OK)
+##   7. the one-way (static) pipe         (OK)
+##   8. hold the speed gauge to speed up  (hold it, or OK)
+##   9. Freeze and Reveal                 (LET'S GO)
 ##
 ## Steps 1-4 follow the board itself, so they stay right whatever the player
 ## taps in between (a wrong pipe picked up is put back first). A coach panel at
@@ -22,7 +25,7 @@
 class_name Tutorial
 extends Control
 
-enum Step { FIRST_PIPE, FLOW, SPEED, POWERS }
+enum Step { FIRST_PIPE, FLOW, ACCUM, ONEWAY, SPEED, POWERS }
 
 const HAZARD := Color("ffc928")
 const SHADE := Color(0.0, 0.01, 0.02, 0.66)   ## The dimmed background around the spotlight.
@@ -94,6 +97,10 @@ func finish() -> void:
 func _next() -> void:
 	match step:
 		Step.FLOW:
+			_go(Step.ACCUM)
+		Step.ACCUM:
+			_go(Step.ONEWAY)
+		Step.ONEWAY:
 			_go(Step.SPEED)
 		Step.SPEED:
 			_go(Step.POWERS)
@@ -103,6 +110,11 @@ func _next() -> void:
 
 
 func _go(s: int) -> void:
+	# Skip a fixed-pipe step if this board has no such pipe (it always has).
+	if s == Step.ACCUM and game.gen.first_accum.x < 0:
+		s = Step.ONEWAY
+	if s == Step.ONEWAY and game.gen.first_oneway.x < 0:
+		s = Step.SPEED
 	step = s
 	_held_for = 0.0
 	_ok.visible = s != Step.FIRST_PIPE
@@ -179,21 +191,27 @@ func _process(dt: float) -> void:
 		Step.FLOW:
 			_set_text("That's it! The water flows up through connected pipes. Keep building a way up: if the water reaches a closed hatch, a rock or an open pipe end, the run is over.")
 			_target = game.renderer.tile_rect(SLOT.x, SLOT.y).merge(game.renderer.tile_rect(SLOT.x, 0))
+		Step.ACCUM:
+			_set_text("This big tank is an ACCUMULATOR. It's fixed in place, and the water takes %d times longer to fill it, so it buys you time." % int(Tuning.RESERVOIR_FILL_FACTOR))
+			_target = game.renderer.tile_rect(game.gen.first_accum.x, game.gen.first_accum.y)
+		Step.ONEWAY:
+			_set_text("This brass pipe is STATIC: you can't move it, and the water only goes through it the way its arrows point. Build your way to it.")
+			_target = game.renderer.tile_rect(game.gen.first_oneway.x, game.gen.first_oneway.y)
 		Step.SPEED:
-			# Say it the way this player plays: a finger on a phone, the mouse on
-			# a computer, and the F key only once they've used the keyboard.
-			var hold := "Hold your finger on the screen"
-			if not game.touch_ui():
-				hold = "Hold the mouse button down (or the F key)" if game.used_keys else "Hold the mouse button down"
+			# The F key is mentioned only once this player has used the keyboard.
+			var hold := "Press and hold the speed gauge"
+			if not game.touch_ui() and game.used_keys:
+				hold = "Press and hold the speed gauge (or the F key)"
 			_set_text("%s to speed the water up x%d and score %dx per tube. Keep holding: every tube adds 10%% more, up to x%d speed and %dx points. Let go to slow it down again." % [
 					hold, int(Tuning.HOLD_SPEED_MULT), int(Tuning.HOLD_SCORE_MULT), int(Tuning.HOLD_SPEED_MAX), int(Tuning.HOLD_SCORE_MAX)])
-			_target = b  # Hold anywhere on the board.
+			_target = game.ui.speed_gauge.get_global_rect() if game.ui.speed_gauge.visible else Rect2()
 			if game.speed_held():
 				_held_for += dt
-				if _held_for > 0.4:  # Plus HOLD_DELAY before it counts: about a second in all.
+				if _held_for > 0.6:
 					_go(Step.POWERS)
 		Step.POWERS:
-			_set_text("FREEZE stops the water for %d seconds. REVEAL opens every hatch on screen. You start with one of each and get another every %d rows." % [int(Tuning.FREEZE_TIME), Tuning.POWER_AWARD_ROWS])
+			_set_text("The blue button FREEZES the water for %d seconds; you get another every %d rows. The gold one REVEALS every hatch on screen; you get another every %d points. You start with one of each." % [
+					int(Tuning.FREEZE_TIME), Tuning.FREEZE_AWARD_ROWS, Tuning.REVEAL_AWARD_POINTS])
 			_target = game.freeze_rect.merge(game.reveal_rect)
 	_place_panel()
 	queue_redraw()
@@ -251,13 +269,12 @@ func _draw() -> void:
 	draw_rect(g, Color(0, 0, 0, 0.6), false, 7.0)
 	draw_rect(g, PipeArt.fade(HAZARD, 0.65 + 0.35 * pulse), false, 4.0)
 	if step == Step.SPEED:
-		# A finger pressing in the middle of the board, with rings spreading out.
+		# "Press here": rings spreading out from the gauge.
 		var c := r.get_center()
+		var r0 := maxf(r.size.x, r.size.y) * 0.5
 		for i in 2:
 			var k := fposmod(_t * 0.9 + i * 0.5, 1.0)
-			draw_arc(c, 18.0 + 40.0 * k, 0.0, TAU, 40, PipeArt.fade(Color.WHITE, 1.0 - k), 3.0, true)
-		draw_circle(c, 16.0, Color(1, 1, 1, 0.85))
-		return
+			draw_arc(c, r0 + 6.0 + 34.0 * k, 0.0, TAU, 48, PipeArt.fade(Color.WHITE, 1.0 - k), 3.0, true)
 	# A bouncing arrow above the target, pointing down at it.
 	var tip := Vector2(r.get_center().x, g.position.y - 6.0 - 8.0 * pulse)
 	var s := 18.0

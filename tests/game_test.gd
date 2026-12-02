@@ -33,10 +33,11 @@ func leak_at_rock() -> void:
 	var t1: Tile = game.grid.get_tile(3, 1)
 	t1.hidden = false
 	t1.kind = Tile.EMPTY
+	t1.clear_pipe()
 	t1.set_item(P.V)
-	t1.fixed = false
 	var t2: Tile = game.grid.get_tile(3, 2)
 	t2.hidden = false
+	t2.clear_pipe()
 	t2.kind = Tile.ROCK
 	t2.piece = -1
 	game.grid.touch(1)
@@ -268,7 +269,7 @@ func _run() -> void:
 		peak_rows = maxi(peak_rows, game.grid.row_count())
 		zones_seen[game.zone_index] = true
 	check(game.height >= target, "perfect play climbs to row %d (reached %d, %s)" % [target, game.height, game.last_reason])
-	check(zones_seen.size() >= 4, "passed through 4 zones (%d)" % zones_seen.size())
+	check(zones_seen.size() >= 7, "passed through 7 zones, one every 25 rows (%d)" % zones_seen.size())
 	var top_z := -100000
 	for v in game.renderer.row_views.values():
 		top_z = maxi(top_z, v.z_index)
@@ -305,11 +306,16 @@ func _run() -> void:
 	await frames(1)
 	check(game.state == S.COUNTDOWN, "unlock mode starts")
 	var hidden_ok := true
+	var face_up := 0
 	for r in range(1, 5):
 		for c in Tuning.COLS:
-			if not game.grid.get_tile(c, r).hidden:
+			var ht: Tile = game.grid.get_tile(c, r)
+			if ht.fixed and (r == LevelGenerator.FIRST_ACCUM_ROW or r == LevelGenerator.FIRST_ONEWAY_ROW):
+				face_up += 1  # The accumulator and the static pipe the walkthrough shows.
+			elif not ht.hidden:
 				hidden_ok = false
 	check(hidden_ok, "unlock mode: tiles start locked")
+	check(face_up == 2, "except the first screen's accumulator and static pipe (%d face-up)" % face_up)
 	click(tile_center(3, 1))
 	await frames(1)
 	check(not game.grid.get_tile(3, 1).hidden and game.flips == 1, "clicking a locked tile unlocks it")
@@ -394,25 +400,34 @@ func _run() -> void:
 	check(game.ui.over_best.text == "BEST  20", "game over shows the best score")
 	game.ui.over_screen.visible = false
 
-	# --- height and score sit in the side panel; no top bar ---
+	# --- the score sits in the side panel (no height counter); no top bar ---
 	await frames(2)
 	check(game.board_rect.position.y == 0.0, "no top bar: the board starts at the top of the screen")
 	check(game.queue_rect.encloses(game.stats_rect), "the stats area is inside the panel")
-	for k in ["HEIGHT", "SCORE"]:
-		var lr: Rect2 = (game.ui.stat_values[k] as Label).get_global_rect()
-		check(game.queue_rect.encloses(lr) and not lr.intersects(game.board_rect), "%s value sits in the panel" % k)
+	check(game.ui.stat_values.keys() == ["SCORE"], "the panel shows only the score, no height (%s)" % [game.ui.stat_values.keys()])
+	var slr: Rect2 = (game.ui.stat_values["SCORE"] as Label).get_global_rect()
+	check(game.queue_rect.encloses(slr) and not slr.intersects(game.board_rect), "the score sits in the panel")
 	game.score = 4321
 	await frames(1)
 	check((game.ui.stat_values["SCORE"] as Label).text == "4321", "the panel shows the score")
 
-	# --- milestone powers: one of each to start, then another pair every 100 rows ---
+	# --- milestone powers: one of each to start, a Freeze every 25 rows, a Reveal every 50 points ---
 	game.mode = "unlock"
 	game.start_run()
 	await frames(2)
-	game._set_height(100)
-	check(game.freezes == 2 and game.reveals == 2, "row 100 gives one more Flow-freeze and Reveal")
-	game._set_height(250)
-	check(game.freezes == 3 and game.reveals == 3, "row 200 gives another pair")
+	check(Tuning.ZONE_ROWS == 25 and Zones.index_for_row(24) == 0 and Zones.index_for_row(25) == 1, "a new stage every 25 rows")
+	game._set_height(24)
+	check(game.freezes == 1 and game.reveals == 1, "nothing extra before row 25")
+	game._set_height(25)
+	check(game.freezes == 2 and game.reveals == 1, "row 25 gives one more Flow-freeze (and no Reveal)")
+	game._set_height(60)
+	check(game.freezes == 3 and game.reveals == 1, "row 50 gives another Freeze")
+	game.add_points(49)
+	check(game.reveals == 1, "49 points: no Reveal yet")
+	game.add_points(1)
+	check(game.reveals == 2 and game.freezes == 3, "50 points give one more Reveal (and no Freeze)")
+	game.add_points(120)
+	check(game.reveals == 4, "and another every 50 points (170 points: %d Reveals)" % game.reveals)
 	# Use them on a fresh board (jumping the height to 250 above dropped the pump's rows).
 	game.start_run()
 	game.freezes = 2
@@ -502,24 +517,40 @@ func _run() -> void:
 	game.pointer_kind = ""
 	game.used_keys = false
 
-	# --- hold to speed up ---
+	# --- hold the speed gauge to speed up ---
 	game.mode = "unlock"
 	game.start_run()
-	await frames(1)
-	game._start_flow()
-	var spot := Vector2(game.board_rect.position.x + 10.0, game.board_rect.end.y - 10.0)
-	press_at(spot)
 	await frames(2)
-	check(not game.speed_held(), "a quick press doesn't speed anything up")
-	await frames(22)
-	check(not game.speed_held(), "nor does a slow click (0.4 s)")
-	await frames(int(Tuning.HOLD_DELAY * 60.0) + 4)
+	game._start_flow()
+	var gauge = game.ui.speed_gauge
+	var g_rect: Rect2 = gauge.get_global_rect()
+	var spot := g_rect.get_center()
+	var on_board := Vector2(game.board_rect.position.x + 10.0, game.board_rect.end.y - 10.0)
+	check(gauge.visible and g_rect == game.queue_slot_rects()[0] and game.queue_rect.encloses(g_rect) and not g_rect.intersects(game.board_rect),
+			"the speed gauge stands in the panel where the hand slot was")
+	await frames(30)
+	var needle0: float = gauge._shown
+	check(needle0 > 0.0 and is_equal_approx(game.gauge_value(), 0.04), "its needle shows the water's speed (x1 near the start: %.2f)" % needle0)
+	press_at(on_board)
+	await frames(60)
+	check(not game.speed_held(), "holding the board no longer speeds anything up")
+	press_at(on_board, false)
+	await frames(1)
+	press_at(spot)
+	await frames(1)
 	check(game.speed_held() and is_equal_approx(game.effective_speed(), game.height_speed() * Tuning.HOLD_SPEED_MULT),
-			"holding the screen speeds the water up x%d" % int(Tuning.HOLD_SPEED_MULT))
+			"pressing the gauge speeds the water up x%d straight away" % int(Tuning.HOLD_SPEED_MULT))
 	check(game.ui.speed_badge.visible, "a FAST badge shows while holding")
+	await frames(30)
+	check(gauge._shown > needle0 + 0.2, "the needle swings up while you hold (%.2f -> %.2f)" % [needle0, gauge._shown])
 	press_at(spot, false)
 	await frames(1)
 	check(not game.speed_held() and is_equal_approx(game.effective_speed(), game.height_speed()), "letting go slows it back down")
+	press_at(spot)
+	await frames(2)
+	press_at(on_board, false)
+	await frames(1)
+	check(not game.speed_held(), "sliding off the gauge and letting go also slows it down")
 	var tube := Tile.new()
 	tube.piece = P.V
 	var sc0: int = game.score
@@ -530,7 +561,7 @@ func _run() -> void:
 	await frames(1)
 	game._start_flow()
 	press_at(spot)
-	await frames(int(Tuning.HOLD_DELAY * 60.0) + 4)
+	await frames(2)
 	sc0 = game.score
 	game._handle_event({"type": "filled", "tile": tube, "col": 0, "row": 1, "channel": 0})
 	check(game.score - sc0 == Tuning.SCORE_TUBE * 2, "the first tube scores 2x while you hold to speed up")
@@ -549,7 +580,7 @@ func _run() -> void:
 	await frames(1)
 	check(game.hold_tubes == 0 and is_equal_approx(game.hold_speed_mult(), Tuning.HOLD_SPEED_MULT), "letting go resets the ramp: the next hold starts at x4 again")
 	key_state(KEY_F, true)
-	await frames(int(Tuning.HOLD_DELAY * 60.0) + 4)
+	await frames(2)
 	check(game.speed_held(), "holding F does the same on a keyboard")
 	key_state(KEY_F, false)
 	await frames(1)
@@ -604,27 +635,45 @@ func _run() -> void:
 	check(slot_t.piece == P.V and tut.step == tut.Step.FLOW, "walkthrough 5: the pipe is above the pump")
 	click(tut._ok.get_global_rect().get_center())
 	await frames(1)
-	check(tut.step == tut.Step.SPEED, "walkthrough 6: how to speed up")
+	var acc: Vector2i = game.gen.first_accum
+	var acc_t: Tile = game.grid.get_tile(acc.x, acc.y)
+	check(tut.step == tut.Step.ACCUM and acc_t.special == Tile.SP_RESERVOIR and not acc_t.hidden and tut.target_rect() == game.renderer.tile_rect(acc.x, acc.y)
+			and tut._text.text.contains("ACCUMULATOR"), "walkthrough 6: it points at the accumulator on the first screen")
+	click(tut._ok.get_global_rect().get_center())
+	await frames(1)
+	var ow: Vector2i = game.gen.first_oneway
+	var ow_t: Tile = game.grid.get_tile(ow.x, ow.y)
+	check(tut.step == tut.Step.ONEWAY and ow_t.special == Tile.SP_ONEWAY and ow_t.fixed and not ow_t.hidden and tut.target_rect() == game.renderer.tile_rect(ow.x, ow.y)
+			and tut._text.text.contains("STATIC"), "walkthrough 7: it points at the static (one-way) pipe")
+	click(tut._ok.get_global_rect().get_center())
+	await frames(1)
+	check(tut.step == tut.Step.SPEED and tut.target_rect() == game.ui.speed_gauge.get_global_rect(), "walkthrough 8: how to speed up, pointing at the gauge")
 	var keys_were: bool = game.used_keys
 	game.pointer_kind = "mouse"
 	game.used_keys = false
 	await frames(1)
-	check(tut._text.text.begins_with("Hold the mouse button down to") and not tut._text.text.contains("F key"),
-			"on a computer it says the mouse, and no key you haven't used (%s)" % tut._text.text.substr(0, 40))
+	check(tut._text.text.begins_with("Press and hold the speed gauge to") and not tut._text.text.contains("F key"),
+			"it says to hold the gauge, and no key you haven't used (%s)" % tut._text.text.substr(0, 40))
 	game.used_keys = true
 	await frames(1)
 	check(tut._text.text.contains("(or the F key)"), "once you've used the keyboard it mentions F")
 	game.pointer_kind = "touch"
 	await frames(1)
-	check(tut._text.text.begins_with("Hold your finger on the screen") and not tut._text.text.contains("F key"), "on a phone: your finger, never a key")
+	check(tut._text.text.begins_with("Press and hold the speed gauge to") and not tut._text.text.contains("F key"), "on a phone: never a key")
 	game.pointer_kind = ""
 	game.used_keys = keys_were
-	press_at(spot)
+	press_at(on_board)
 	await frames(60)
-	press_at(spot, false)
+	press_at(on_board, false)
 	await frames(1)
-	check(tut.step == tut.Step.POWERS, "walkthrough 7: holding the screen moves on")
-	check(tut._text.text.contains("%d seconds" % int(Tuning.FREEZE_TIME)) and tut._text.text.contains("%d rows" % Tuning.POWER_AWARD_ROWS), "the powers text gives the real numbers")
+	check(tut.step == tut.Step.SPEED, "holding the board doesn't count")
+	press_at(tut.target_rect().get_center())
+	await frames(60)
+	press_at(tut.target_rect().get_center(), false)
+	await frames(1)
+	check(tut.step == tut.Step.POWERS, "walkthrough 9: holding the gauge moves on")
+	check(tut._text.text.contains("%d seconds" % int(Tuning.FREEZE_TIME)) and tut._text.text.contains("every %d rows" % Tuning.FREEZE_AWARD_ROWS)
+			and tut._text.text.contains("every %d points" % Tuning.REVEAL_AWARD_POINTS), "the powers text gives the real numbers")
 	check(tut._ok.text == "LET'S GO", "the powers are the last step")
 	click(tut._ok.get_global_rect().get_center())
 	await frames(1)
@@ -698,9 +747,10 @@ func _run() -> void:
 	check(game.state == S.COUNTDOWN and game.ai.enabled and not game.tutorial.active and not game.gen.tutorial_start,
 			"SOLVER starts a game the AI plays (no walkthrough, normal board)")
 	game.tutorial_pending = false
-	click(tile_center(0, 2))
+	var hc := 0 if game.gen.first_accum.x != 0 else 1
+	click(tile_center(hc, 2))
 	await frames(1)
-	check(game.grid.get_tile(0, 2).hidden, "your taps on the board are ignored while the AI plays")
+	check(game.grid.get_tile(hc, 2).hidden, "your taps on the board are ignored while the AI plays")
 	guard = 0
 	var idle := 0
 	var longest_idle := 0
