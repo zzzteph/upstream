@@ -1081,9 +1081,10 @@ func activate_fast_forward() -> void:
 
 # --- layout -----------------------------------------------------------------------------------
 
-## The power buttons stay on screen for the whole run (dimmed when empty).
+## The panel's buttons stay on screen for the whole run (dimmed when empty),
+## and through the leak and the game-over screen after it.
 func powers_shown() -> bool:
-	return state == State.COUNTDOWN or state == State.RUNNING
+	return state != State.TITLE
 
 
 ## 0..1 strength of the freeze effect: frosts in fast, thaws over the last second.

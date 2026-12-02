@@ -145,8 +145,10 @@ and turns icy while the flow is frozen. Pressing the board never speeds
 anything up, so a slow tap can't be mistaken for a hold.
 
 **The first screen** of every run has two fixed pipes on the guaranteed path,
-face-up from the start: an accumulator (a reservoir going straight up, row 2)
-and a static brass one-way pipe (row 3). The walkthrough shows both.
+under hatches like everything else: an accumulator (a reservoir going straight
+up, row 2) and a static brass one-way pipe (row 3). The walkthrough's board
+also hides a slow (narrow) pipe beside the accumulator; the walkthrough has
+the player open all three and explains each.
 
 **Narrow pipes** (thinner steel tubes with a ring in the middle) connect like
 normal pipes but the water takes 2.5x as long to get through them, so swap them
@@ -177,8 +179,10 @@ instruction is true: open the hatch above the pump (empty), open the one next
 to it (a straight pipe), pick it up, put it above the pump. Those steps follow
 the board itself, so they stay right whatever the player taps in between
 (holding a pipe that won't fit, it says to put it back first). Then it
-explains how the water flows, the accumulator and the static (one-way) pipe on
-the first screen, holding the speed gauge to speed up (it waits for a real
+explains how the water flows; asks the player to open three more hatches, one
+at a time, and explains what each hides (the accumulator, the static one-way
+pipe, a slow pipe; OK appears once the hatch is open); holding the speed gauge
+to speed up (it waits for a real
 hold of the gauge), and the two powers, with the real numbers from
 `tuning.gd` (OK to continue; there is no skip). A
 coach panel sits at the top of the board, everything but the target is dimmed
@@ -499,14 +503,16 @@ every way the water can be stopped, and generates 250 seeds x 420 rows to prove
 each one solvable. `game_test.gd` drives the real scene with input events:
 the menu (best score, NEW GAME, SOLVER), the speed curve, the starting powers,
 the score (only) in the panel, a Freeze every 25 rows and a Reveal every 50
-points, the first screen's face-up accumulator and static pipe, placing,
+points, the first screen's hidden accumulator and static pipe, the panel's
+buttons staying after a leak, placing,
 replacing, unlocking and swapping,
 narrow pipes, pause (P, Esc and the pause button), the countdown, the
 +1-per-tube scoring on a cross loop, speeding up by holding the gauge (not the
 board; F too; the needle; the ramp to x8 speed and 4x points, reset on letting
 go, also when the finger slides off), the freeze button's
 countdown fill, the prepared walkthrough board and every
-step of the walkthrough (including putting back a wrong pipe; no SKIP), the
+step of the walkthrough (including putting back a wrong pipe, and opening
+the accumulator, static pipe and slow pipe hatches; no SKIP), the
 solver climbing 25 rows by itself at under 4 taps a second without stalling,
 rebuilding its route after a pipe on it is broken, holding to speed up, and
 not setting a best score, and a 165-row run through seven zones.

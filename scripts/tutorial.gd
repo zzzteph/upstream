@@ -3,18 +3,20 @@
 ## ============================================================================
 ## The first game is played on a prepared board (LevelGenerator.tutorial_start):
 ## the hatch above the pump hides an empty slot and the hatch next to it hides
-## the straight pipe that slot needs; above them (every game) stand an
-## accumulator and a brass one-way pipe. So every instruction here is true:
+## the straight pipe that slot needs; above them, under hatches, wait an
+## accumulator and a brass one-way pipe (every game has those) and a slow
+## (narrow) pipe. So every instruction here is true:
 ##
 ##   1. open the hatch above the pump     (it's empty)
 ##   2. open the hatch next to it         (a straight pipe)
 ##   3. pick the pipe up
 ##   4. put it in the slot above the pump (now the water has a way up)
 ##   5. how the water flows               (OK)
-##   6. the accumulator                   (OK)
-##   7. the one-way (static) pipe         (OK)
-##   8. hold the speed gauge to speed up  (hold it, or OK)
-##   9. Freeze and Reveal                 (LET'S GO)
+##   6. open a hatch: the accumulator     (open it, then OK)
+##   7. open a hatch: the static pipe     (open it, then OK)
+##   8. open a hatch: a slow pipe         (open it, then OK)
+##   9. hold the speed gauge to speed up  (hold it, or OK)
+##  10. Freeze and Reveal                 (LET'S GO)
 ##
 ## Steps 1-4 follow the board itself, so they stay right whatever the player
 ## taps in between (a wrong pipe picked up is put back first). A coach panel at
@@ -25,7 +27,7 @@
 class_name Tutorial
 extends Control
 
-enum Step { FIRST_PIPE, FLOW, ACCUM, ONEWAY, SPEED, POWERS }
+enum Step { FIRST_PIPE, FLOW, ACCUM, ONEWAY, SLOW, SPEED, POWERS }
 
 const HAZARD := Color("ffc928")
 const SHADE := Color(0.0, 0.01, 0.02, 0.66)   ## The dimmed background around the spotlight.
@@ -101,6 +103,8 @@ func _next() -> void:
 		Step.ACCUM:
 			_go(Step.ONEWAY)
 		Step.ONEWAY:
+			_go(Step.SLOW)
+		Step.SLOW:
 			_go(Step.SPEED)
 		Step.SPEED:
 			_go(Step.POWERS)
@@ -114,10 +118,13 @@ func _go(s: int) -> void:
 	if s == Step.ACCUM and game.gen.first_accum.x < 0:
 		s = Step.ONEWAY
 	if s == Step.ONEWAY and game.gen.first_oneway.x < 0:
+		s = Step.SLOW
+	if s == Step.SLOW and _slow_cell().x < 0:
 		s = Step.SPEED
 	step = s
 	_held_for = 0.0
-	_ok.visible = s != Step.FIRST_PIPE
+	# Doing-steps have no button; the hatch steps show theirs once it's open.
+	_ok.visible = not s in [Step.FIRST_PIPE, Step.ACCUM, Step.ONEWAY, Step.SLOW]
 	_ok.text = "LET'S GO" if s == Step.POWERS else "OK"
 
 
@@ -168,6 +175,37 @@ func _first_pipe() -> void:
 	_target = game.renderer.tile_rect(cell.x, cell.y) if cell.x >= 0 else Rect2()
 
 
+## A step about one tile: while its hatch is closed, ask to open it (no OK
+## button); once it's open, explain what's there (OK to go on).
+func _explain(cell: Vector2i, open_txt: String, about: String) -> void:
+	var t: Tile = game.grid.get_tile(cell.x, cell.y)
+	var closed := t != null and t.hidden
+	if closed:
+		var tap := "Tap" if game.touch_ui() else "Click"
+		_set_text(open_txt % tap if open_txt.contains("%s") else open_txt)
+	else:
+		_set_text(about)
+	if _ok.visible == closed:
+		_ok.visible = not closed
+	_target = game.renderer.tile_rect(cell.x, cell.y)
+
+
+## The slow pipe to show: the one the board hid beside the accumulator, or,
+## if the player has moved it, the nearest slow pipe on screen.
+func _slow_cell() -> Vector2i:
+	var sc: Vector2i = game.gen.first_slow
+	if sc.x < 0:
+		return sc
+	var t: Tile = game.grid.get_tile(sc.x, sc.y)
+	if t != null and (t.hidden or (t.piece >= 0 and t.narrow)):
+		return sc
+	return _nearest(func(x: Tile): return x.piece >= 0 and x.narrow and not x.hidden)
+
+
+static func _num(v: float) -> String:
+	return "%d" % int(v) if is_equal_approx(v, roundf(v)) else "%.1f" % v
+
+
 func _set_text(txt: String) -> void:
 	if _text.text != txt:
 		_text.text = txt
@@ -192,11 +230,19 @@ func _process(dt: float) -> void:
 			_set_text("That's it! The water flows up through connected pipes. Keep building a way up: if the water reaches a closed hatch, a rock or an open pipe end, the run is over.")
 			_target = game.renderer.tile_rect(SLOT.x, SLOT.y).merge(game.renderer.tile_rect(SLOT.x, 0))
 		Step.ACCUM:
-			_set_text("This big tank is an ACCUMULATOR. It's fixed in place, and the water takes %d times longer to fill it, so it buys you time." % int(Tuning.RESERVOIR_FILL_FACTOR))
-			_target = game.renderer.tile_rect(game.gen.first_accum.x, game.gen.first_accum.y)
+			# Open its hatch first, then what it is.
+			_explain(game.gen.first_accum, "Every hatch hides something. %s this one to see what's under it.",
+					"This big tank is an ACCUMULATOR. It's fixed in place, and the water takes %d times longer to fill it, so it buys you time." % int(Tuning.RESERVOIR_FILL_FACTOR))
 		Step.ONEWAY:
-			_set_text("This brass pipe is STATIC: you can't move it, and the water only goes through it the way its arrows point. Build your way to it.")
-			_target = game.renderer.tile_rect(game.gen.first_oneway.x, game.gen.first_oneway.y)
+			_explain(game.gen.first_oneway, "%s this hatch too.",
+					"This brass pipe is STATIC: you can't move it, and the water only goes through it the way its arrows point. Build your way to it.")
+		Step.SLOW:
+			var sc := _slow_cell()
+			if sc.x < 0:
+				_go(Step.SPEED)
+			else:
+				_explain(sc, "And this one.",
+						"A thin pipe is a SLOW pipe: the water takes %s times longer to get through it. Swap one onto the water's path when you need time." % _num(Tuning.NARROW_FILL_FACTOR))
 		Step.SPEED:
 			# The F key is mentioned only once this player has used the keyboard.
 			var hold := "Press and hold the speed gauge"

@@ -306,16 +306,11 @@ func _run() -> void:
 	await frames(1)
 	check(game.state == S.COUNTDOWN, "unlock mode starts")
 	var hidden_ok := true
-	var face_up := 0
 	for r in range(1, 5):
 		for c in Tuning.COLS:
-			var ht: Tile = game.grid.get_tile(c, r)
-			if ht.fixed and (r == LevelGenerator.FIRST_ACCUM_ROW or r == LevelGenerator.FIRST_ONEWAY_ROW):
-				face_up += 1  # The accumulator and the static pipe the walkthrough shows.
-			elif not ht.hidden:
+			if not game.grid.get_tile(c, r).hidden:
 				hidden_ok = false
-	check(hidden_ok, "unlock mode: tiles start locked")
-	check(face_up == 2, "except the first screen's accumulator and static pipe (%d face-up)" % face_up)
+	check(hidden_ok, "unlock mode: tiles start locked (the first screen's accumulator and static pipe too)")
 	click(tile_center(3, 1))
 	await frames(1)
 	check(not game.grid.get_tile(3, 1).hidden and game.flips == 1, "clicking a locked tile unlocks it")
@@ -542,8 +537,11 @@ func _run() -> void:
 	check(game.speed_held() and is_equal_approx(game.effective_speed(), game.height_speed() * Tuning.HOLD_SPEED_MULT),
 			"pressing the gauge speeds the water up x%d straight away" % int(Tuning.HOLD_SPEED_MULT))
 	check(game.ui.speed_badge.visible, "a FAST badge shows while holding")
-	await frames(30)
-	check(gauge._shown > needle0 + 0.2, "the needle swings up while you hold (%.2f -> %.2f)" % [needle0, gauge._shown])
+	var needle_top := 0.0
+	for i in 30:  # (The water may leak meanwhile; then the needle drops back.)
+		await frames(1)
+		needle_top = maxf(needle_top, gauge._shown)
+	check(needle_top > needle0 + 0.2, "the needle swings up while you hold (%.2f -> %.2f)" % [needle0, needle_top])
 	press_at(spot, false)
 	await frames(1)
 	check(not game.speed_held() and is_equal_approx(game.effective_speed(), game.height_speed()), "letting go slows it back down")
@@ -636,19 +634,28 @@ func _run() -> void:
 	check(slot_t.piece == P.V and tut.step == tut.Step.FLOW, "walkthrough 5: the pipe is above the pump")
 	click(tut._ok.get_global_rect().get_center())
 	await frames(1)
-	var acc: Vector2i = game.gen.first_accum
-	var acc_t: Tile = game.grid.get_tile(acc.x, acc.y)
-	check(tut.step == tut.Step.ACCUM and acc_t.special == Tile.SP_RESERVOIR and not acc_t.hidden and tut.target_rect() == game.renderer.tile_rect(acc.x, acc.y)
-			and tut._text.text.contains("ACCUMULATOR"), "walkthrough 6: it points at the accumulator on the first screen")
-	click(tut._ok.get_global_rect().get_center())
-	await frames(1)
-	var ow: Vector2i = game.gen.first_oneway
-	var ow_t: Tile = game.grid.get_tile(ow.x, ow.y)
-	check(tut.step == tut.Step.ONEWAY and ow_t.special == Tile.SP_ONEWAY and ow_t.fixed and not ow_t.hidden and tut.target_rect() == game.renderer.tile_rect(ow.x, ow.y)
-			and tut._text.text.contains("STATIC"), "walkthrough 7: it points at the static (one-way) pipe")
-	click(tut._ok.get_global_rect().get_center())
-	await frames(1)
-	check(tut.step == tut.Step.SPEED and tut.target_rect() == game.ui.speed_gauge.get_global_rect(), "walkthrough 8: how to speed up, pointing at the gauge")
+	# Steps 6-8: open a hatch, then what's under it (the accumulator, the
+	# static pipe, a slow pipe).
+	var specs := [[tut.Step.ACCUM, game.gen.first_accum, "ACCUMULATOR", "the accumulator"],
+			[tut.Step.ONEWAY, game.gen.first_oneway, "STATIC", "the static (one-way) pipe"],
+			[tut.Step.SLOW, game.gen.first_slow, "SLOW", "a slow (narrow) pipe"]]
+	for k in specs.size():
+		var spec: Array = specs[k]
+		var cell: Vector2i = spec[1]
+		var ct: Tile = game.grid.get_tile(cell.x, cell.y)
+		check(tut.step == spec[0] and ct.hidden and not tut._ok.visible and tut.target_rect() == game.renderer.tile_rect(cell.x, cell.y),
+				"walkthrough %d: it points at a closed hatch on the first screen, no OK yet" % (6 + k))
+		click(tut.target_rect().get_center())
+		await frames(1)
+		check(not ct.hidden and tut._ok.visible and tut._text.text.contains(spec[2]), "opened, it explains %s" % spec[3])
+		click(tut._ok.get_global_rect().get_center())
+		await frames(1)
+	var acc_t: Tile = game.grid.get_tile(game.gen.first_accum.x, game.gen.first_accum.y)
+	var ow_t: Tile = game.grid.get_tile(game.gen.first_oneway.x, game.gen.first_oneway.y)
+	var slow_t: Tile = game.grid.get_tile(game.gen.first_slow.x, game.gen.first_slow.y)
+	check(acc_t.special == Tile.SP_RESERVOIR and ow_t.special == Tile.SP_ONEWAY and ow_t.fixed and slow_t.narrow and slow_t.piece >= 0,
+			"under them: an accumulator, a static one-way pipe and a slow pipe")
+	check(tut.step == tut.Step.SPEED and tut.target_rect() == game.ui.speed_gauge.get_global_rect(), "walkthrough 9: how to speed up, pointing at the gauge")
 	var keys_were: bool = game.used_keys
 	game.pointer_kind = "mouse"
 	game.used_keys = false
@@ -672,7 +679,7 @@ func _run() -> void:
 	await frames(60)
 	press_at(tut.target_rect().get_center(), false)
 	await frames(1)
-	check(tut.step == tut.Step.POWERS, "walkthrough 9: holding the gauge moves on")
+	check(tut.step == tut.Step.POWERS, "walkthrough 10: holding the gauge moves on")
 	check(tut._text.text.contains("%d seconds" % int(Tuning.FREEZE_TIME)) and tut._text.text.contains("every %d rows" % Tuning.FREEZE_AWARD_ROWS)
 			and tut._text.text.contains("every %d points" % Tuning.REVEAL_AWARD_POINTS), "the powers text gives the real numbers")
 	check(tut._ok.text == "LET'S GO", "the powers are the last step")
@@ -700,6 +707,8 @@ func _run() -> void:
 	await leak_at_rock()
 	check(game.state == S.GAMEOVER and game.offer_time > 0.0 and game.ui.offer_screen.visible and not game.ui.over_screen.visible,
 			"after a leak, a second chance is offered (a rewarded ad is ready)")
+	check(game.ui.speed_gauge.visible and game.ui.btn_freeze.visible and game.ui.btn_reveal.visible and game.ui.btn_pause.visible,
+			"the panel's buttons stay on screen after a leak")
 	var sc_leak: int = game.score
 	click(game.ui.offer_watch.get_global_rect().get_center())
 	await frames(20)

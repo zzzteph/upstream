@@ -25,12 +25,15 @@ var tutorial_start := false
 const TUTORIAL_SLOT := Vector2i(Tuning.SOURCE_COL, 1)
 const TUTORIAL_PIPE := Vector2i(Tuning.SOURCE_COL - 1, 1)
 ## Every run's first screen has the two fixed pipes the walkthrough explains,
-## face-up on the guaranteed path: an accumulator (reservoir) going straight
-## up in row FIRST_ACCUM_ROW, and a brass one-way pipe in row FIRST_ONEWAY_ROW.
+## under hatches on the guaranteed path: an accumulator (reservoir) going
+## straight up in row FIRST_ACCUM_ROW, and a brass one-way pipe in row
+## FIRST_ONEWAY_ROW. The walkthrough's board also hides a slow (narrow) pipe
+## beside the accumulator (first_slow).
 const FIRST_ACCUM_ROW := 2
 const FIRST_ONEWAY_ROW := 3
 var first_accum := Vector2i(-1, -1)
 var first_oneway := Vector2i(-1, -1)
+var first_slow := Vector2i(-1, -1)
 
 
 func reset(seed_value: int) -> void:
@@ -41,6 +44,7 @@ func reset(seed_value: int) -> void:
 	next_row = 0
 	first_accum = Vector2i(-1, -1)
 	first_oneway = Vector2i(-1, -1)
+	first_slow = Vector2i(-1, -1)
 
 
 func generate_until(grid: Grid, target_row: int) -> void:
@@ -182,10 +186,17 @@ func _make_row(r: int) -> Array:
 				var pipe: Tile = tiles[TUTORIAL_PIPE.x]
 				pipe.piece = P.V
 				pipe.narrow = false
-		# The first screen's fixed pipes are face-up from the start.
-		for c in Tuning.COLS:
-			if (tiles[c] as Tile).fixed and (r == FIRST_ACCUM_ROW or r == FIRST_ONEWAY_ROW):
-				(tiles[c] as Tile).hidden = false
+			if tutorial_start and r == FIRST_ACCUM_ROW:
+				# A slow (narrow) straight pipe beside the accumulator, for the
+				# walkthrough to show. Row 2 needs no loose pipes (the
+				# accumulator is its whole path), so this takes nothing away.
+				var sc := a + 1 if a + 1 < Tuning.COLS else a - 1
+				var slow: Tile = tiles[sc]
+				slow.kind = Tile.EMPTY
+				slow.clear_pipe()
+				slow.piece = P.V
+				slow.narrow = true
+				first_slow = Vector2i(sc, r)
 		return tiles
 
 	var zone := Zones.theme_for_row(r)

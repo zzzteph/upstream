@@ -388,7 +388,7 @@ func test_unlock_generator_solvable() -> void:
 			for c in Tuning.COLS:
 				var t := g.get_tile(c, r)
 				# (The first screen's accumulator and one-way pipe are face-up.)
-				if not t.hidden and not (t.fixed and (r == LevelGenerator.FIRST_ACCUM_ROW or r == LevelGenerator.FIRST_ONEWAY_ROW)):
+				if not t.hidden:
 					bad_hidden += 1
 				if t.narrow:
 					narrows += 1
@@ -434,8 +434,8 @@ func test_unlock_generator_solvable() -> void:
 		if top < rows:
 			bad_run += 1
 	check(bad_hidden == 0, "unlock mode: every tile above the pump starts locked (%d not)" % bad_hidden)
-	# Every run's first screen has a face-up accumulator going straight up the
-	# path, and a face-up one-way pipe on the path, matching it.
+	# Every run's first screen has an accumulator going straight up the path,
+	# and a one-way pipe on the path matching it, both under hatches.
 	var bad_first := 0
 	for s2 in 50:
 		var g2 := Grid.new()
@@ -446,13 +446,13 @@ func test_unlock_generator_solvable() -> void:
 		var acc := g2.get_tile(gen2.first_accum.x, gen2.first_accum.y)
 		var ow := g2.get_tile(gen2.first_oneway.x, gen2.first_oneway.y)
 		var need_ow: Array = gen2.spine_needs[LevelGenerator.FIRST_ONEWAY_ROW].get(gen2.first_oneway.x, [])
-		if acc == null or acc.special != Tile.SP_RESERVOIR or acc.hidden or acc.piece != P.V \
+		if acc == null or acc.special != Tile.SP_RESERVOIR or not acc.hidden or acc.piece != P.V \
 				or not gen2.spine_needs[LevelGenerator.FIRST_ACCUM_ROW].has(gen2.first_accum.x):
 			bad_first += 1
-		elif ow == null or ow.special != Tile.SP_ONEWAY or ow.hidden or need_ow.is_empty() or ow.oneway_entry != need_ow[0] \
+		elif ow == null or ow.special != Tile.SP_ONEWAY or not ow.hidden or need_ow.is_empty() or ow.oneway_entry != need_ow[0] \
 				or P.exit_dir(ow.piece, ow.oneway_entry) != need_ow[1]:
 			bad_first += 1
-	check(bad_first == 0, "the first screen always has an accumulator and a one-way pipe on the way up, face-up (%d boards without)" % bad_first)
+	check(bad_first == 0, "the first screen always has an accumulator and a one-way pipe on the way up, under hatches (%d boards without)" % bad_first)
 	check(bad_stock == 0, "unlock mode: each row hides the pipes its path needs (%d short)" % bad_stock)
 	check(not "alarm" in Tile.new(), "unlock mode: no alarm traps under the hatches")
 	check(bad_run == 0, "unlock mode: swapping within each row gets the goo to row %d on every seed (%d failed)" % [rows, bad_run])
