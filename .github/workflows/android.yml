@@ -79,6 +79,17 @@ jobs:
           touch android/build/.gdignore
           cat "$tpl/version.txt" | tr -d '\n' > android/.build_version
 
+      # The Android build's libraries (Gradle downloads), kept between runs so
+      # Maven Central isn't asked for all of them (and rate-limited) every push.
+      - name: Cache Gradle downloads
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ env.GODOT_VERSION }}-${{ hashFiles('android/build/*.gradle') }}
+          restore-keys: gradle-${{ env.GODOT_VERSION }}-
+
       - name: Add the AdMob plugin
         env:
           GH_TOKEN: ${{ github.token }}
@@ -126,7 +137,12 @@ jobs:
       - name: Export test APK
         run: |
           mkdir -p build/android
-          godot --headless --export-debug "Android APK" build/android/upstream-debug.apk 2>&1 | tee /tmp/export.log
+          # One retry: a download can fail now and then (e.g. rate limited).
+          for attempt in 1 2; do
+            godot --headless --export-debug "Android APK" build/android/upstream-debug.apk 2>&1 | tee /tmp/export.log
+            test -f build/android/upstream-debug.apk && break
+            if [ "$attempt" = 1 ]; then echo "Export failed; retrying in 60 s"; sleep 60; fi
+          done
           test -f build/android/upstream-debug.apk
           if grep -q "SCRIPT ERROR" /tmp/export.log; then echo "Script errors during export (see above)"; exit 1; fi
           # The AdMob SDK must be in: its app ID is in the manifest.
