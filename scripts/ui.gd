@@ -14,6 +14,58 @@ static func smooth_poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> 
 	ci.draw_polyline(closed, col, 1.2, true)
 
 
+## The gauge with a face (the speed gauge in the panel, and Valvy on the
+## menu): a dark ring, a pale dial with ticks and a red zone, a face, and a red
+## needle at `value` (0..1 round the dial). mood: "normal" (eyes and a smile),
+## "happy" (^ ^ and a grin) or "frozen" (icy dial, a wobbly mouth).
+static func draw_dial(ci: CanvasItem, c: Vector2, r: float, value: float, mood := "normal") -> void:
+	const INK := Color("141c21")
+	ci.draw_circle(c + Vector2(r * 0.05, r * 0.08), r * 1.02, Color(0, 0, 0, 0.4), true, -1.0, true)
+	ci.draw_circle(c, r, INK, true, -1.0, true)
+	ci.draw_circle(c, r * 0.86, Color("cfeeff") if mood == "frozen" else Color("dfe6e8"), true, -1.0, true)
+	var a0 := PI * 0.75
+	var a1 := PI * 2.25
+	ci.draw_arc(c, r * 0.64, lerpf(a0, a1, 0.78), a1, 24, Color("e0402a"), maxf(2.0, r * 0.1), true)
+	for i in 11:
+		var a := lerpf(a0, a1, i / 10.0)
+		var tin := 0.6 if i % 5 == 0 else 0.68
+		ci.draw_line(c + Vector2.from_angle(a) * r * tin, c + Vector2.from_angle(a) * r * 0.78, INK,
+				maxf(1.0, r * (0.06 if i % 5 == 0 else 0.035)), true)
+	# The face.
+	var ey := c.y - r * 0.2
+	var ex := r * 0.27
+	var w := maxf(1.5, r * 0.07)
+	match mood:
+		"happy":
+			for sx in [-1.0, 1.0]:
+				var e := Vector2(c.x + sx * ex, ey)
+				ci.draw_polyline(PackedVector2Array([e + Vector2(-r * 0.1, r * 0.05), e + Vector2(0, -r * 0.06), e + Vector2(r * 0.1, r * 0.05)]), INK, w, true)
+				ci.draw_circle(Vector2(c.x + sx * r * 0.46, c.y + r * 0.1), r * 0.09, Color(0.88, 0.25, 0.16, 0.35), true, -1.0, true)
+			ci.draw_arc(Vector2(c.x, c.y + r * 0.2), r * 0.2, 0.1 * PI, 0.9 * PI, 16, INK, w, true)
+		"frozen":
+			for sx in [-1.0, 1.0]:
+				ci.draw_circle(Vector2(c.x + sx * ex, ey), r * 0.06, INK, true, -1.0, true)
+			var m := PackedVector2Array()
+			for k in 7:
+				m.append(Vector2(c.x - r * 0.18 + k * r * 0.06, c.y + r * 0.32 + (r * 0.03 if k % 2 == 0 else -r * 0.03)))
+			ci.draw_polyline(m, INK, w * 0.8, true)
+		_:
+			for sx in [-1.0, 1.0]:
+				var e := Vector2(c.x + sx * ex, ey)
+				var eye := PackedVector2Array()
+				for k in 16:
+					var a := k * TAU / 16.0
+					eye.append(e + Vector2(cos(a) * r * 0.0825, sin(a) * r * 0.11))
+				GameUI.smooth_poly(ci, eye, INK)
+				ci.draw_circle(e + Vector2(-r * 0.03, -r * 0.04), r * 0.035, Color.WHITE, true, -1.0, true)
+			ci.draw_arc(Vector2(c.x, c.y + r * 0.16), r * 0.16, 0.2 * PI, 0.8 * PI, 12, INK, w, true)
+	# The needle.
+	var na := lerpf(a0, a1, clampf(value, 0.0, 1.0))
+	ci.draw_line(c, c + Vector2.from_angle(na) * r * 0.66, Color("c0201a"), maxf(2.0, r * 0.075), true)
+	ci.draw_circle(c, r * 0.1, INK, true, -1.0, true)
+	ci.draw_circle(c - Vector2(r, r) * 0.025, r * 0.04, Color("4a5a66"), true, -1.0, true)
+
+
 ## A HUD button in the same chunky style as the menu buttons: a rounded face
 ## on a darker base that it sinks onto when pressed. Freeze (ice blue, a
 ## snowflake) and Reveal (gold, an eye) show their icon in a round porthole
@@ -228,48 +280,7 @@ class SpeedGauge:
 		var dial := inner.grow(-5.0)
 		var c := dial.get_center()
 		var r := minf(dial.size.x, dial.size.y) * 0.5
-		# The dial.
-		draw_circle(c + Vector2(r * 0.05, r * 0.08), r * 1.02, Color(0, 0, 0, 0.4), true, -1.0, true)
-		draw_circle(c, r, INK, true, -1.0, true)
-		draw_circle(c, r * 0.86, Color("cfeeff") if frozen else Color("dfe6e8"), true, -1.0, true)
-		var a0 := PI * 0.75
-		var a1 := PI * 2.25
-		draw_arc(c, r * 0.64, lerpf(a0, a1, 0.78), a1, 24, Color("e0402a"), maxf(2.0, r * 0.1), true)
-		for i in 11:
-			var a := lerpf(a0, a1, i / 10.0)
-			var tin := 0.6 if i % 5 == 0 else 0.68
-			draw_line(c + Vector2.from_angle(a) * r * tin, c + Vector2.from_angle(a) * r * 0.78, INK,
-					maxf(1.0, r * (0.06 if i % 5 == 0 else 0.035)), true)
-		# The face.
-		var ey := c.y - r * 0.2
-		var ex := r * 0.27
-		var w := maxf(1.5, r * 0.07)
-		if held:
-			for sx in [-1.0, 1.0]:
-				var e := Vector2(c.x + sx * ex, ey)
-				draw_polyline(PackedVector2Array([e + Vector2(-r * 0.1, r * 0.05), e + Vector2(0, -r * 0.06), e + Vector2(r * 0.1, r * 0.05)]), INK, w, true)
-				draw_circle(Vector2(c.x + sx * r * 0.46, c.y + r * 0.1), r * 0.09, Color(0.88, 0.25, 0.16, 0.35), true, -1.0, true)
-			draw_arc(Vector2(c.x, c.y + r * 0.2), r * 0.2, 0.1 * PI, 0.9 * PI, 16, INK, w, true)
-		elif frozen:
-			for sx in [-1.0, 1.0]:
-				draw_circle(Vector2(c.x + sx * ex, ey), r * 0.06, INK, true, -1.0, true)
-			var m := PackedVector2Array()
-			for k in 7:
-				m.append(Vector2(c.x - r * 0.18 + k * r * 0.06, c.y + r * 0.32 + (r * 0.03 if k % 2 == 0 else -r * 0.03)))
-			draw_polyline(m, INK, w * 0.8, true)
-		else:
-			for sx in [-1.0, 1.0]:
-				var e := Vector2(c.x + sx * ex, ey)
-				draw_set_transform(e, 0.0, Vector2(0.75, 1.0))
-				draw_circle(Vector2.ZERO, r * 0.11, INK, true, -1.0, true)
-				draw_set_transform(Vector2.ZERO)
-				draw_circle(e + Vector2(-r * 0.03, -r * 0.04), r * 0.035, Color.WHITE, true, -1.0, true)
-			draw_arc(Vector2(c.x, c.y + r * 0.16), r * 0.16, 0.2 * PI, 0.8 * PI, 12, INK, w, true)
-		# The needle: how fast the water runs.
-		var na := lerpf(a0, a1, _shown)
-		draw_line(c, c + Vector2.from_angle(na) * r * 0.66, Color("c0201a"), maxf(2.0, r * 0.075), true)
-		draw_circle(c, r * 0.1, INK, true, -1.0, true)
-		draw_circle(c - Vector2(r, r) * 0.025, r * 0.04, Color("4a5a66"), true, -1.0, true)
+		GameUI.draw_dial(self, c, r, _shown, "happy" if held else ("frozen" if frozen else "normal"))
 
 
 ## A game counter for HEIGHT or SCORE: a rounded steel plate with a coloured

@@ -110,12 +110,13 @@ so the game is heard with the silent switch on.
 
 The main menu shows the best score above the nameplate and a big NEW GAME
 button. In the bottom-left corner sits Valvy, the mascot (`scripts/pump_bot.gd`):
-the pump at the bottom of the left pipe, with a face. It pumps: on every
-stroke it squashes down (eyes squeezed, cheeks puffed, a puff of droplets out
-of its top) and the water in the pipe above surges up
-(`TitleBackdrop.pumped_time`), then it springs back with a smile. Tapping it
-starts a game the solver plays (see below); a speech bubble ("WATCH ME
-PLAY!") says so now and then, and it looks happy while the mouse is over it.
+the same gauge with a face as the speed gauge (`GameUI.draw_dial` draws
+both), in a bolted bezel on a short branch off the bottom of the left pipe,
+above a pump collar. On every stroke of the pump its needle swings up and it
+bobs, and the water in the pipe above surges up
+(`TitleBackdrop.pumped_time`). Tapping it starts a game the solver plays (see
+below); a speech bubble ("WATCH ME PLAY!") says so now and then, and it
+smiles wider while the mouse is over it.
 On a cramped screen it shrinks to stay below NEW GAME. At the bottom right a
 globe button shows the language; it opens the list of languages (see
 Languages below). There are no
@@ -510,7 +511,7 @@ Each zone also scales the obstacle mix (`rock_mult`, `oneway_mult`, ...) in
 | `input_handler.gd` | Mouse, touch and keyboard |
 | `ui.gd` | The score, pause / speed gauge / power buttons, FAST badge, banners, title / pause / game-over screens |
 | `title_backdrop.gd` | The menu's background: pump-station wall and flowing pipes |
-| `pump_bot.gd` | Valvy, the mascot: the pump with a face on the menu (the way into a solver game) |
+| `pump_bot.gd` | Valvy, the mascot: the gauge with a face on the menu's pipe (the way into a solver game) |
 | `lang.gd` | The languages: translation tables, system default, the saved choice |
 | `station_logo.gd` | The UPSTREAM nameplate: steel plate, gauge, stencil letters |
 | `sfx.gd` | Synthesised sound effects |
