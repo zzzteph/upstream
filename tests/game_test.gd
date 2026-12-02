@@ -125,18 +125,34 @@ func _run() -> void:
 	# --- the menu: best score, NEW GAME and Valvy pumping water; clicking elsewhere does nothing ---
 	var screen := Rect2(Vector2.ZERO, game.view_size)
 	var ng: Button = game.ui.new_game_button
-	var bot: PumpBot = game.ui.mascot
+	var bot: Mascot = game.ui.mascot
 	await frames(2)
 	check(ng.is_visible_in_tree() and screen.encloses(ng.get_global_rect()) and ng.text == "NEW GAME", "the menu shows NEW GAME on screen")
-	check(bot.is_visible_in_tree() and screen.encloses(bot.drawn_rect()) and not bot.drawn_rect().intersects(ng.get_global_rect())
-			and not bot.drawn_rect().intersects(game.ui.logo.get_global_rect()), "Valvy the mascot stands in a corner of the menu, clear of the buttons (%s)" % bot.drawn_rect())
+	var logo: StationLogo = game.ui.logo
+	var gauge_at: Vector2 = logo.get_global_rect().position + logo.gauge_center()
+	check(bot.is_visible_in_tree() and bot.drawn_rect().has_point(gauge_at) and not bot.drawn_rect().intersects(ng.get_global_rect()),
+			"Valvy, the mascot, is the gauge on the UPSTREAM nameplate (and its tap target sits on it)")
 	check(not "solver_button" in game.ui, "no SOLVER button: Valvy is the way in")
-	var p0: float = bot.push()
-	await frames(20)
-	check(absf(bot.push() - p0) > 0.05, "Valvy works the pump (the handle moves)")
 	var bd = game.ui.title_screen.get_child(0)
-	var left_run: Array = bd._paths[0]
-	check(absf(bd.pump_anchor().x - (bd._cell_center(left_run[1]["c"]) as Vector2).x) < 1.0, "its pump stands on the left pipe")
+	var lv0: float = bd.fill_level()
+	check(is_equal_approx(logo.level, lv0) or absf(logo.level - lv0) < 0.02, "its needle shows how full the menu's pipes are")
+	var even := true
+	var rising := 0
+	var last := lv0
+	for i in 40:
+		await frames(1)
+		var f0: float = bd.filled_cells(0) / float((bd._paths[0] as Array).size())
+		var f1: float = bd.filled_cells(1) / float((bd._paths[1] as Array).size())
+		even = even and absf(f0 - f1) < 0.001
+		if bd.fill_level() > last + 0.0001:
+			rising += 1
+		last = bd.fill_level()
+	check(even, "the water climbs both pipes together (the same share of each)")
+	check(rising >= 20 or bd._cycle().y < 1.0, "the needle rises steadily with the water, no twitching (%d of 40 frames up)" % rising)
+	bd.time = bd._fill_time() - 0.001
+	check(bd.fill_level() > 0.99, "it reaches the top of the dial as the water reaches the top of both pipes")
+	bd.time = bd._fill_time() + bd._pause_time() * 0.99
+	check(bd.fill_level() < 0.05, "and eases back down as they drain")
 
 	# --- languages: the system's to start; a globe button on the menu lists them all ---
 	check(Lang.current == Lang.system_language() and Lang.current == "en", "the game starts in the system's language (here English)")

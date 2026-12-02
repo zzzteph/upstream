@@ -404,7 +404,7 @@ var banner: Label
 var toast: Label
 var title_screen: Control
 var new_game_button: Button
-var mascot: PumpBot           ## Valvy pumping water on the menu: tap it for a game the solver plays.
+var mascot: Mascot            ## Valvy, the gauge on the nameplate: tap it for a game the solver plays.
 var lang_button: LangButton    ## On the menu: the language (opens lang_screen).
 var lang_screen: Control       ## The list of languages.
 var _lang_grid: GridContainer
@@ -757,10 +757,10 @@ func _build_title() -> void:
 	privacy_link.custom_minimum_size = Vector2(120, 28)
 	privacy_link.visible = false
 	vb.add_child(privacy_link)
-	# Valvy, pumping water up the left pipe: tap it and it plays a game.
-	mascot = PumpBot.new()
+	# Valvy, the gauge on the nameplate: tap it and it plays a game.
+	mascot = Mascot.new()
+	mascot.logo = logo
 	mascot.backdrop = backdrop
-	mascot.avoid = [new_game_button, privacy_link]
 	mascot.pressed.connect(func(): game.start_run(true))
 	title_screen.add_child(mascot)
 	# The language, at the foot of the menu (bottom right).
@@ -853,14 +853,14 @@ func show_languages() -> void:
 
 
 ## The language button sits at the foot of the menu, left of the right-hand
-## pipes; if Valvy or NEW GAME is in the way (a cramped screen), top right.
+## pipes; if NEW GAME is in the way (a cramped screen), top right.
 func _place_lang_button() -> void:
 	var bd = title_screen.get_child(0)
 	if not (bd is TitleBackdrop) or lang_button.size.x <= 0.0:
 		return
 	var sz := lang_button.size
 	var x: float = bd.right_pipes_x() - 10.0 - sz.x
-	var r := Rect2(Vector2(x, bd.pump_anchor().y - 12.0 - sz.y), sz)
+	var r := Rect2(Vector2(x, bd.floor_y() - 12.0 - sz.y), sz)
 	if r.intersects(mascot.drawn_rect().grow(6.0)) or r.intersects(new_game_button.get_global_rect().grow(6.0)) or r.position.x < 8.0:
 		r.position = Vector2(game.view_size.x - 12.0 - sz.x, 12.0)
 	if lang_button.position != r.position:
@@ -1110,8 +1110,7 @@ func _apply_layout() -> void:
 		var l: Label = e[0]
 		l.add_theme_font_size_override("font_size", maxi(12, int(e[1] * k)))
 		l.add_theme_constant_override("outline_size", maxi(2, int(e[2] * k)))
-	# Menu: best score, nameplate and NEW GAME must fit (Valvy stands below,
-	# in the corner).
+	# Menu: best score, nameplate (with Valvy on it) and NEW GAME must fit.
 	var short := vs.y < 600.0
 	var bh := 56.0 if short else 74.0
 	var bw := minf(320.0, vs.x - 64.0)

@@ -2,10 +2,11 @@
 ##  TITLE BACKDROP - the main screen's own background.
 ## ============================================================================
 ## A pump-station wall (steel plates, seams, rivets, a hazard strip on the
-## floor) and two pipe runs climbing the screen edges with water surging
-## through them on a loop. The pipes are drawn once per screen size; only the
-## water is redrawn each frame. The left pipe's water comes in surges, pushed
-## by Valvy the mascot (PumpBot) working a hand pump on it.
+## floor) and two pipe runs climbing the screen edges, with water rising
+## through both together on a loop: it reaches the top of both at the same
+## moment, waits, drains and starts again. fill_level() tells the mascot's
+## gauge on the nameplate how full they are. The pipes are drawn once per
+## screen size; only the water is redrawn each frame.
 class_name TitleBackdrop
 extends Control
 
@@ -18,9 +19,8 @@ class DrawLayer:
 		draw_cb.call(self)
 
 
-const FLOW_SPEED := 3.0        ## Cells per second the goo advances.
-const PAUSE_CELLS := 5.0       ## Pause at the top before the run drains and refills.
-const PUMP_PERIOD := 1.1       ## Seconds per stroke of the mascot's pump.
+const FLOW_SPEED := 3.0        ## Cells per second the water climbs (in the longer run).
+const PAUSE_CELLS := 5.0       ## Pause at the top before the runs drain and refill.
 
 var time := 0.0
 var _cell := 64.0
@@ -95,9 +95,7 @@ func _build_paths() -> void:
 		var since_turn := 3
 		while r <= rows:
 			var exit := Pieces.N
-			# (The left run goes straight up from the floor first: the pump and
-			# the mascot stand there.)
-			if lanes > 1 and since_turn >= 2 and r >= (2 if side == 0 else 0) and rng.randf() < 0.45:
+			if lanes > 1 and since_turn >= 2 and r >= 0 and rng.randf() < 0.45:
 				var dir := Pieces.E if c == lo else Pieces.W
 				if (dir == Pieces.E and c < hi) or (dir == Pieces.W and c > lo):
 					exit = dir
@@ -112,13 +110,9 @@ func _build_paths() -> void:
 		_paths.append(path)
 
 
-## Where the mascot's pump stands: x is the left pipe's centre, y the floor.
-func pump_anchor() -> Vector2:
-	return Vector2(_x0 + 0.5 * _cell, size.y - maxf(14.0, _cell * 0.3))
-
-
-func cell_size() -> float:
-	return _cell
+## The top of the hazard strip along the floor.
+func floor_y() -> float:
+	return size.y - maxf(14.0, _cell * 0.3)
 
 
 ## The left edge of the right-hand pipe run(s).
@@ -126,17 +120,40 @@ func right_pipes_x() -> float:
 	return _x0 + (_cols - _lanes) * _cell
 
 
-## 0..1 through the current stroke of the pump.
-func pump_phase() -> float:
-	return fposmod(time / PUMP_PERIOD, 1.0)
+## Seconds the water takes to climb to the top (both runs arrive together),
+## and the pause up there while it drains.
+func _fill_time() -> float:
+	var n := 1.0
+	for path in _paths:
+		n = maxf(n, float((path as Array).size()))
+	return n / FLOW_SPEED
 
 
-## The clock the left pipe's water runs on: it moves on while the handle goes
-## down and waits while it comes up, so the water surges with each push (on
-## average as fast as the right pipe's).
-func pumped_time() -> float:
-	var n := floorf(time / PUMP_PERIOD)
-	return (n + smoothstep(0.0, 1.0, minf(1.0, pump_phase() / 0.45))) * PUMP_PERIOD
+func _pause_time() -> float:
+	return PAUSE_CELLS / FLOW_SPEED
+
+
+## Where the loop is: [how far up both runs the water is (0..1), how much of
+## it is left as it drains (1..0)].
+func _cycle() -> Vector2:
+	var tf := _fill_time()
+	var tp := _pause_time()
+	var tc := fposmod(time, tf + tp)
+	if tc < tf:
+		return Vector2(tc / tf, 1.0)
+	return Vector2(1.0, 1.0 - (tc - tf) / tp)
+
+
+## For the gauge on the nameplate: 0..1 as the water climbs both pipes, at the
+## top the moment it reaches the top of both, easing back down as they drain.
+func fill_level() -> float:
+	var cy := _cycle()
+	return cy.x * smoothstep(0.0, 1.0, cy.y)
+
+
+## How many cells of run `k` the water has filled.
+func filled_cells(k: int) -> float:
+	return _cycle().x * float((_paths[k] as Array).size())
 
 
 func _cell_center(cell: Vector2i) -> Vector2:
@@ -197,11 +214,9 @@ func _draw_goo(ci: CanvasItem) -> void:
 	var goo: Color = pal["goo"]
 	for k in _paths.size():
 		var path: Array = _paths[k]
-		var n := float(path.size())
-		var cycle := n + PAUSE_CELLS
-		var t := pumped_time() if k == 0 else time
-		var p := fposmod(t * FLOW_SPEED + k * cycle * 0.5, cycle)
-		var alpha := 1.0 if p <= n else clampf(1.0 - (p - n) / PAUSE_CELLS, 0.0, 1.0)
+		var cy := _cycle()
+		var p := cy.x * float(path.size())
+		var alpha := clampf(cy.y, 0.0, 1.0)
 		for i in path.size():
 			var f := clampf(p - i, 0.0, 1.0)
 			if f <= 0.0:

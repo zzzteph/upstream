@@ -109,14 +109,15 @@ so the game is heard with the silent switch on.
 ## Menu and modes
 
 The main menu shows the best score above the nameplate and a big NEW GAME
-button. In the bottom-left corner sits Valvy, the mascot (`scripts/pump_bot.gd`):
-the same gauge with a face as the speed gauge (`GameUI.draw_dial` draws
-both), in a bolted bezel on a short branch off the bottom of the left pipe,
-above a pump collar. On every stroke of the pump its needle swings up and it
-bobs, and the water in the pipe above surges up
-(`TitleBackdrop.pumped_time`). Tapping it starts a game the solver plays (see
+button. The nameplate's gauge is Valvy, the mascot: the same gauge with a
+face as the speed gauge (`GameUI.draw_dial` draws both). The water climbs the
+menu's two pipes together and smoothly (`TitleBackdrop.fill_level`), and the
+needle climbs with it: it reaches the red just as the water reaches the top
+of both, then eases back while they drain (no twitching). `scripts/mascot.gd`
+is the tap target over it: tapping it starts a game the solver plays (see
 below); a speech bubble ("WATCH ME PLAY!") says so now and then, and it
-smiles wider while the mouse is over it.
+smiles wider while the mouse is over it and when the water tops out. The
+loading screen's nameplate has the same face.
 On a cramped screen it shrinks to stay below NEW GAME. At the bottom right a
 globe button shows the language; it opens the list of languages (see
 Languages below). There are no
@@ -511,9 +512,9 @@ Each zone also scales the obstacle mix (`rock_mult`, `oneway_mult`, ...) in
 | `input_handler.gd` | Mouse, touch and keyboard |
 | `ui.gd` | The score, pause / speed gauge / power buttons, FAST badge, banners, title / pause / game-over screens |
 | `title_backdrop.gd` | The menu's background: pump-station wall and flowing pipes |
-| `pump_bot.gd` | Valvy, the mascot: the gauge with a face on the menu's pipe (the way into a solver game) |
+| `mascot.gd` | Valvy, the mascot: the face gauge on the nameplate, its needle and taps (the way into a solver game) |
 | `lang.gd` | The languages: translation tables, system default, the saved choice |
-| `station_logo.gd` | The UPSTREAM nameplate: steel plate, gauge, stencil letters |
+| `station_logo.gd` | The UPSTREAM nameplate: steel plate, the mascot's gauge, stencil letters |
 | `sfx.gd` | Synthesised sound effects |
 | `save_data.gd` | Best score and one-time flags (localStorage on the web, a config file elsewhere) |
 
@@ -530,8 +531,9 @@ godot --headless --fixed-fps 60 --script res://tests/game_test.gd
 `run_tests.gd` checks every piece from every entry side, the cross both ways,
 every way the water can be stopped, and generates 250 seeds x 420 rows to prove
 each one solvable. `game_test.gd` drives the real scene with input events:
-the menu (best score, NEW GAME, Valvy pumping on the left pipe and starting a
-solver game, the language button and list: Russian picked, saved and shown on
+the menu (best score, NEW GAME, Valvy on the nameplate starting a solver game,
+the water climbing both pipes together with Valvy's needle following it to
+the top, the language button and list: Russian picked, saved and shown on
 the menu, closing by tapping outside), the speed curve, the starting powers,
 the score (only) in the panel, a Freeze every 25 rows and a Reveal every 50
 points, the first screen's hidden accumulator and static pipe, the panel's

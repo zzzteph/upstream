@@ -2,8 +2,11 @@
 ##  STATION LOGO - the "UPSTREAM" nameplate on the main menu.
 ## ============================================================================
 ## A riveted steel plate like the ones bolted to pump-station machinery: a
-## pressure gauge, the name in stencil letters (the bridges cut across them),
-## and a hazard-striped strip along the bottom. No subtitle.
+## pressure gauge with a face (Valvy, the mascot: GameUI.draw_dial, the same
+## as the speed gauge in the game), the name in stencil letters (the bridges
+## cut across them), and a hazard-striped strip along the bottom. No subtitle.
+## The menu sets the needle (`level`, how full the menu's pipes are) and the
+## face (`mood`); Mascot handles taps on it.
 class_name StationLogo
 extends Control
 
@@ -17,7 +20,8 @@ const WATER := Color("3ab4ff")
 const HAZARD := Color("ffc928")
 
 var scale_k := 1.0
-var time := 0.0
+var level := 0.66         ## The needle, 0..1 round the dial.
+var mood := "normal"      ## The face: "normal" or "happy".
 var _sb := StyleBoxFlat.new()
 
 
@@ -27,9 +31,11 @@ func _ready() -> void:
 	_update_size()
 
 
-func _process(dt: float) -> void:
-	if is_visible_in_tree():
-		time += dt
+## Move the needle / change the face (redraws only on a change).
+func set_gauge(v: float, m: String) -> void:
+	if absf(v - level) > 0.002 or m != mood:
+		level = v
+		mood = m
 		queue_redraw()
 
 
@@ -85,11 +91,11 @@ func _draw() -> void:
 		var p: Vector2 = plate.position + c * k
 		draw_circle(p, 5.0 * k, STEEL_DARK, true, -1.0, true)
 		draw_circle(p - Vector2(1, 1) * k, 3.0 * k, STEEL_LIGHT.lightened(0.3), true, -1.0, true)
-	# Pressure gauge.
+	# The gauge with a face.
 	var top := plate.position.y + 12.0 * k
 	var inner_h := band.position.y - top
-	var gc := Vector2(plate.position.x + 40.0 * k + 38.0 * k, top + inner_h * 0.5)
-	_gauge(gc, 36.0 * k, k)
+	var gc := gauge_center()
+	GameUI.draw_dial(self, gc, gauge_radius(), level, mood)
 	# Name in stencil letters.
 	var tx := gc.x + 38.0 * k + 24.0 * k
 	var baseline := top + inner_h * 0.5 + fs * 0.36
@@ -116,21 +122,14 @@ func _hazard(band: Rect2, k: float) -> void:
 	draw_rect(band, STEEL_DARK, false, maxf(1.0, 2.0 * k))
 
 
-func _gauge(c: Vector2, r: float, k: float) -> void:
-	draw_circle(c + Vector2(3, 3) * k, r, Color(0, 0, 0, 0.5), true, -1.0, true)
-	draw_circle(c, r, STEEL_DARK, true, -1.0, true)
-	draw_circle(c, r * 0.86, Color("dfe6e8"), true, -1.0, true)
-	# Red zone and ticks on a 270-degree dial.
-	var a0 := PI * 0.75
-	var a1 := PI * 2.25
-	draw_arc(c, r * 0.68, lerpf(a0, a1, 0.78), a1, 24, Color("e0402a"), maxf(2.0, r * 0.12), true)
-	for i in 11:
-		var a := lerpf(a0, a1, i / 10.0)
-		var inner := 0.56 if i % 5 == 0 else 0.64
-		draw_line(c + Vector2.from_angle(a) * r * inner, c + Vector2.from_angle(a) * r * 0.76, STEEL_DARK, maxf(1.0, r * (0.06 if i % 5 == 0 else 0.035)), true)
-	# The needle hovers near the red, twitching with the pump.
-	var v := 0.66 + 0.06 * sin(time * 2.3) + 0.02 * sin(time * 17.0)
-	var na := lerpf(a0, a1, v)
-	draw_line(c, c + Vector2.from_angle(na) * r * 0.7, Color("c0201a"), maxf(2.0, r * 0.08), true)
-	draw_circle(c, r * 0.12, STEEL_DARK, true, -1.0, true)
-	draw_circle(c - Vector2(r, r) * 0.03, r * 0.05, STEEL_LIGHT, true, -1.0, true)
+## Where the gauge is, in local coordinates.
+func gauge_center() -> Vector2:
+	var k := scale_k
+	var plate := Rect2(Vector2((size.x - _plate_size(k).x) * 0.5, 0), _plate_size(k))
+	var top := plate.position.y + 12.0 * k
+	var band_y := plate.end.y - 22.0 * k
+	return Vector2(plate.position.x + 78.0 * k, top + (band_y - top) * 0.5)
+
+
+func gauge_radius() -> float:
+	return 36.0 * scale_k
