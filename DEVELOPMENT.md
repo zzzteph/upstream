@@ -108,8 +108,13 @@ so the game is heard with the silent switch on.
 
 ## Menu and modes
 
-The main menu shows the best score above the nameplate, a big NEW GAME button
-and a small SOLVER button (a game the AI plays, see below). There are no
+The main menu shows the best score above the nameplate and a big NEW GAME
+button. In the bottom-left corner Valvy, the mascot (`scripts/pump_bot.gd`: a
+porthole face, a valve-wheel hat, a water window in its belly), works a hand
+pump on the left pipe, and the water in that pipe surges up with each push
+(`TitleBackdrop.pumped_time`). Tapping Valvy starts a game the solver plays
+(see below); a speech bubble says so now and then, and it waves while the
+mouse is over it. On a cramped screen it shrinks to stay below NEW GAME. There are no
 difficulty levels: the water starts at one speed and rises evenly to 8x by row
 800 (`SPEED_MAX`, `SPEED_MAX_ROW`: about +0.9% of the starting speed per row),
 flat after that. The best score is stored under
@@ -163,7 +168,7 @@ onto the water's path to buy time.
 | Place the next piece (classic mode) | Click / tap an empty tile | Same |
 | Replace a dry pipe (classic, 1 s lock) | Click / tap it | Same |
 | Speed up (x4 water and countdown, 2x points per tube, both +10% per tube held through, up to x8 / 4x) | Press and hold the SPEED gauge | Hold F |
-| Watch the solver play a game | SOLVER on the menu | |
+| Watch the solver play a game | Tap Valvy, the mascot, on the menu | |
 | Flow-freeze / Reveal | FREEZE / REVEAL buttons in the panel | Q / E |
 | Pause | The pause button beside the score (also pauses by itself when you switch apps) | P / Esc |
 | Mute | | M |
@@ -298,7 +303,7 @@ third-party images, sounds or fonts to license:
 
 ## SOLVER
 
-The small SOLVER button on the menu starts a game played by
+Tapping Valvy on the menu starts a game played by
 `scripts/ai_player.gd`, a bot that solves the puzzle the way a person would. A visible finger moves to
 every tap at a human pace (`AI_MOVE_SPEED`, `AI_THINK_MIN` / `AI_THINK_MAX`:
 about three taps a second, like a quick player, a little faster when it's in
@@ -484,6 +489,7 @@ Each zone also scales the obstacle mix (`rock_mult`, `oneway_mult`, ...) in
 | `input_handler.gd` | Mouse, touch and keyboard |
 | `ui.gd` | The score, pause / speed gauge / power buttons, FAST badge, banners, title / pause / game-over screens |
 | `title_backdrop.gd` | The menu's background: pump-station wall and flowing pipes |
+| `pump_bot.gd` | Valvy, the mascot, pumping water on the menu (the way into a solver game) |
 | `station_logo.gd` | The UPSTREAM nameplate: steel plate, gauge, stencil letters |
 | `sfx.gd` | Synthesised sound effects |
 | `save_data.gd` | Best score and one-time flags (localStorage on the web, a config file elsewhere) |
@@ -501,7 +507,8 @@ godot --headless --fixed-fps 60 --script res://tests/game_test.gd
 `run_tests.gd` checks every piece from every entry side, the cross both ways,
 every way the water can be stopped, and generates 250 seeds x 420 rows to prove
 each one solvable. `game_test.gd` drives the real scene with input events:
-the menu (best score, NEW GAME, SOLVER), the speed curve, the starting powers,
+the menu (best score, NEW GAME, Valvy pumping on the left pipe and starting a
+solver game), the speed curve, the starting powers,
 the score (only) in the panel, a Freeze every 25 rows and a Reveal every 50
 points, the first screen's hidden accumulator and static pipe, the panel's
 buttons staying after a leak, placing,

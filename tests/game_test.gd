@@ -122,13 +122,21 @@ func _run() -> void:
 	check(game.state == S.TITLE, "starts on the title screen")
 	check(game.ui.title_screen.visible, "title overlay visible")
 
-	# --- the menu: best score, NEW GAME and a small SOLVER; clicking elsewhere does nothing ---
+	# --- the menu: best score, NEW GAME and Valvy pumping water; clicking elsewhere does nothing ---
 	var screen := Rect2(Vector2.ZERO, game.view_size)
 	var ng: Button = game.ui.new_game_button
-	var wa: Button = game.ui.solver_button
+	var bot: PumpBot = game.ui.mascot
+	await frames(2)
 	check(ng.is_visible_in_tree() and screen.encloses(ng.get_global_rect()) and ng.text == "NEW GAME", "the menu shows NEW GAME on screen")
-	check(wa.is_visible_in_tree() and screen.encloses(wa.get_global_rect()) and wa.get_global_rect().position.y >= ng.get_global_rect().end.y
-			and wa.size.x < ng.size.x and wa.text == "SOLVER", "a smaller SOLVER button sits under it")
+	check(bot.is_visible_in_tree() and screen.encloses(bot.drawn_rect()) and not bot.drawn_rect().intersects(ng.get_global_rect())
+			and not bot.drawn_rect().intersects(game.ui.logo.get_global_rect()), "Valvy the mascot stands in a corner of the menu, clear of the buttons (%s)" % bot.drawn_rect())
+	check(not "solver_button" in game.ui, "no SOLVER button: Valvy is the way in")
+	var p0: float = bot.push()
+	await frames(20)
+	check(absf(bot.push() - p0) > 0.05, "Valvy works the pump (the handle moves)")
+	var bd = game.ui.title_screen.get_child(0)
+	var left_run: Array = bd._paths[0]
+	check(absf(bd.pump_anchor().x - (bd._cell_center(left_run[1]["c"]) as Vector2).x) < 1.0, "its pump stands on the left pipe")
 	check(not "difficulty_buttons" in game.ui and not "difficulty" in game, "no difficulty levels")
 	check(not (load("res://scripts/station_logo.gd") as Script).get_script_constant_map().has("SUBTITLE"), "the nameplate has no subtitle")
 	var logo_top: float = game.ui.logo.get_global_rect().position.y
@@ -752,10 +760,10 @@ func _run() -> void:
 	game.go_to_title()
 	await frames(1)
 	var best_before := SaveData.load_best()
-	click(game.ui.solver_button.get_global_rect().get_center())
+	click(game.ui.mascot.get_global_rect().get_center())
 	await frames(2)
 	check(game.state == S.COUNTDOWN and game.ai.enabled and not game.tutorial.active and not game.gen.tutorial_start,
-			"SOLVER starts a game the AI plays (no walkthrough, normal board)")
+			"tapping Valvy starts a game the solver plays (no walkthrough, normal board)")
 	game.tutorial_pending = false
 	var hc := 0 if game.gen.first_accum.x != 0 else 1
 	click(tile_center(hc, 2))

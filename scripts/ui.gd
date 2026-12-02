@@ -393,7 +393,7 @@ var banner: Label
 var toast: Label
 var title_screen: Control
 var new_game_button: Button
-var solver_button: Button      ## Small: starts a game the solver (the AI player) plays.
+var mascot: PumpBot           ## Valvy pumping water on the menu: tap it for a game the solver plays.
 var best_label: Label         ## The best score on the menu, above the nameplate.
 var _title_box: VBoxContainer
 var _best_caption: Label
@@ -688,10 +688,6 @@ func _build_title() -> void:
 	new_game_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_style_button(new_game_button, STEEL, HAZARD)
 	vb.add_child(new_game_button)
-	solver_button = _button("SOLVER", func(): game.start_run(true), 200)
-	solver_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_style_button(solver_button, Color("1d3a1f"), Color("5fbf55"))
-	vb.add_child(solver_button)
 	privacy_link = _button("Privacy policy", func(): OS.shell_open(PRIVACY_URL), 120)
 	privacy_link.flat = true
 	privacy_link.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -701,6 +697,12 @@ func _build_title() -> void:
 	privacy_link.custom_minimum_size = Vector2(120, 28)
 	privacy_link.visible = false
 	vb.add_child(privacy_link)
+	# Valvy, pumping water up the left pipe: tap it and it plays a game.
+	mascot = PumpBot.new()
+	mascot.backdrop = backdrop
+	mascot.avoid = [new_game_button, privacy_link]
+	mascot.pressed.connect(func(): game.start_run(true))
+	title_screen.add_child(mascot)
 
 
 func _build_pause() -> void:
@@ -983,7 +985,8 @@ func _apply_layout() -> void:
 		var l: Label = e[0]
 		l.add_theme_font_size_override("font_size", maxi(12, int(e[1] * k)))
 		l.add_theme_constant_override("outline_size", maxi(2, int(e[2] * k)))
-	# Menu: best score, nameplate, NEW GAME and the small SOLVER must fit.
+	# Menu: best score, nameplate and NEW GAME must fit (Valvy stands below,
+	# in the corner).
 	var short := vs.y < 600.0
 	var bh := 56.0 if short else 74.0
 	var bw := minf(320.0, vs.x - 64.0)
@@ -992,11 +995,8 @@ func _apply_layout() -> void:
 	_best_caption.add_theme_font_size_override("font_size", 13 if short else 17)
 	best_label.add_theme_font_size_override("font_size", 26 if short else 36)
 	var best_h := 48.0 if short else 64.0
-	var ai_h := 40.0 if short else 46.0
-	var used := bh + ai_h + 3.0 * sep + best_h + 60.0 + (28.0 + sep if privacy_link.visible else 0.0)
+	var used := bh + 2.0 * sep + best_h + 60.0 + (28.0 + sep if privacy_link.visible else 0.0)
 	logo.fit_width(vs.x - 24.0, maxf(60.0, minf(vs.y * (0.3 if short else 0.36), vs.y - used)))
-	solver_button.custom_minimum_size = Vector2(minf(220.0, bw * 0.7), ai_h)
-	solver_button.add_theme_font_size_override("font_size", 18 if short else 20)
 	_stats_key = []
 	new_game_button.custom_minimum_size = Vector2(bw, bh)
 	new_game_button.add_theme_font_size_override("font_size", 28 if short else 34)
