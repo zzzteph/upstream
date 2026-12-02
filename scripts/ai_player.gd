@@ -51,19 +51,19 @@ var _layer: CanvasLayer
 var _view: Control
 
 
-## The solver's "finger": a mechanical tapper. A steel piston reaches in from
-## the upper right with a brass tip on the spot it taps; on each tap the rod
-## slides into the cylinder and a ring spreads from the tip. Riding on top
-## is a little Valvy - the gauge with a face (GameUI.draw_dial) - since it's
-## Valvy playing; it grins while the tapper presses.
+## The solver's "finger": a mechanical hand. A steel gauntlet points with its
+## index finger (two jointed segments, a rubber fingertip on the spot it
+## taps), the other fingers curled, a thumb, rivets and a wrist cuff with a
+## blue light. On each tap it pushes in a little and a ring spreads from the
+## fingertip.
 class PointerView:
 	extends Control
 	const OUT := Color("141c21")
 	const MET := Color("8fa3ab")
 	const MET_D := Color("5d7079")
 	const LIGHT := Color("dce8ec")
-	const BRASS := Color("c9973a")
 	var ai
+	var _sb := StyleBoxFlat.new()
 
 	func _draw() -> void:
 		if ai == null or not ai.enabled or not ai.pointer_visible:
@@ -74,31 +74,64 @@ class PointerView:
 		if ai.ripple_age < 0.45:
 			var k: float = ai.ripple_age / 0.45
 			draw_arc(p, (10.0 + 30.0 * k) * s, 0.0, TAU, 40, Color(1.0, 0.82, 0.25, 1.0 - k), 3.0, true)
-		var d := Vector2(0.55, -0.835)  # Up and to the right, away from the tile it taps.
-		var rod_end := p + d * (24.0 - 10.0 * press) * s
-		var cyl_end := rod_end + d * 28.0 * s
-		var head := cyl_end + d * 15.0 * s
-		# A soft shadow of the whole tool.
-		var sh := Vector2(4, 7) * s
-		draw_line(p + sh, cyl_end + sh, Color(0, 0, 0, 0.28), 14.0 * s, true)
-		draw_circle(head + sh, 16.0 * s, Color(0, 0, 0, 0.28), true, -1.0, true)
-		# The rod and its brass tip.
-		draw_line(p, rod_end, OUT, 7.0 * s, true)
-		draw_line(p, rod_end, LIGHT, 3.5 * s, true)
-		draw_circle(p, 5.0 * s, OUT, true, -1.0, true)
-		draw_circle(p, 3.4 * s, BRASS, true, -1.0, true)
-		# The cylinder: steel, a highlight, two ribs.
-		var n := Vector2(-d.y, d.x)
-		draw_line(rod_end, cyl_end, OUT, 16.0 * s, true)
-		draw_line(rod_end, cyl_end, MET, 12.0 * s, true)
-		draw_line(rod_end - n * 3.0 * s, cyl_end - n * 3.0 * s, Color(LIGHT, 0.7), 2.5 * s, true)
-		for t in [0.2, 0.8]:
-			var c := rod_end.lerp(cyl_end, t)
-			draw_line(c - n * 7.5 * s, c + n * 7.5 * s, MET_D, 3.0 * s, true)
-		# Valvy on top, in a little steel rim.
-		draw_circle(head, 16.0 * s, OUT, true, -1.0, true)
-		draw_circle(head, 14.5 * s, MET, true, -1.0, true)
-		GameUI.draw_dial(self, head, 12.0 * s, 0.25 + 0.6 * press, "happy" if press > 0.3 else "normal")
+		# Drawn with the fingertip at the origin and the hand below it, then
+		# turned so the finger points up and to the left (the hand sits below
+		# and to the right of the spot it taps). Pressing pushes it in a bit.
+		var sc := s * (1.0 - 0.1 * press)
+		draw_set_transform(p + Vector2(4, 6) * s, -0.5, Vector2(sc, sc))
+		_hand(true)
+		draw_set_transform(p, -0.5, Vector2(sc, sc))
+		_hand(false)
+		draw_set_transform(Vector2.ZERO)
+
+	func _hand(shadow: bool) -> void:
+		var sh := Color(0, 0, 0, 0.3)
+		_sb.anti_aliasing = true
+		# The curled fingers, behind the palm.
+		for i in 3:
+			_rr(Rect2(5.0 + i * 6.0, 23.0, 6.5, 12.0), 3.0, sh if shadow else MET_D, shadow)
+		# The thumb.
+		_seg(Vector2(-4, 44), Vector2(-11, 33), 8.0, sh if shadow else MET, shadow)
+		# The palm.
+		_rr(Rect2(-6, 28, 30, 24), 7.0, sh if shadow else MET, shadow)
+		# The pointing finger: two segments and their joints.
+		_seg(Vector2(0, 30), Vector2(0, 15), 10.0, sh if shadow else MET, shadow)
+		_seg(Vector2(0, 15), Vector2(0, 2), 9.0, sh if shadow else MET, shadow)
+		# The wrist cuff.
+		_rr(Rect2(-5, 51, 28, 9), 3.0, sh if shadow else MET_D, shadow)
+		if shadow:
+			return
+		draw_line(Vector2(-2.5, 3), Vector2(-2.5, 27), Color(LIGHT, 0.75), 1.6, true)
+		draw_line(Vector2(-3, 31), Vector2(-3, 48), Color(LIGHT, 0.6), 1.6, true)
+		for j in [Vector2(0, 15), Vector2(0, 29)]:
+			draw_circle(j, 3.2, OUT, true, -1.0, true)
+			draw_circle(j, 2.0, MET_D, true, -1.0, true)
+		# A rubber fingertip.
+		draw_circle(Vector2(0, 2.5), 4.0, OUT, true, -1.0, true)
+		draw_circle(Vector2(0, 2.5), 2.6, Color("2b3238"), true, -1.0, true)
+		for rv in [Vector2(18, 33), Vector2(18, 46), Vector2(7, 46)]:
+			draw_circle(rv, 1.4, OUT, true, -1.0, true)
+		# A blue light on the cuff.
+		draw_circle(Vector2(16, 55.5), 2.4, OUT, true, -1.0, true)
+		draw_circle(Vector2(16, 55.5), 1.6, Color("3ab4ff"), true, -1.0, true)
+
+	## A rounded box with an outline.
+	func _rr(r: Rect2, rad: float, fill: Color, shadow: bool) -> void:
+		_sb.bg_color = fill
+		_sb.border_color = OUT
+		_sb.set_border_width_all(0 if shadow else 2)
+		_sb.set_corner_radius_all(int(rad))
+		draw_style_box(_sb, r)
+
+	## A rounded bar (a finger segment) with an outline.
+	func _seg(a: Vector2, b: Vector2, w: float, fill: Color, shadow: bool) -> void:
+		if not shadow:
+			draw_line(a, b, OUT, w + 3.0, true)
+			draw_circle(a, (w + 3.0) * 0.5, OUT, true, -1.0, true)
+			draw_circle(b, (w + 3.0) * 0.5, OUT, true, -1.0, true)
+		draw_line(a, b, fill, w, true)
+		draw_circle(a, w * 0.5, fill, true, -1.0, true)
+		draw_circle(b, w * 0.5, fill, true, -1.0, true)
 
 
 func _ready() -> void:
