@@ -20,7 +20,7 @@ static func smooth_poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> 
 ## "happy" (^ ^ and a grin) or "frozen" (icy dial, a wobbly mouth).
 static func draw_dial(ci: CanvasItem, c: Vector2, r: float, value: float, mood := "normal") -> void:
 	const INK := Color("141c21")
-	ci.draw_circle(c + Vector2(r * 0.05, r * 0.08), r * 1.02, Color(0, 0, 0, 0.4), true, -1.0, true)
+	ci.draw_circle(c, r * 1.07, Color(0, 0, 0, 0.3), true, -1.0, true)  # An even shadow all round: it stays a circle.
 	ci.draw_circle(c, r, INK, true, -1.0, true)
 	ci.draw_circle(c, r * 0.86, Color("cfeeff") if mood == "frozen" else Color("dfe6e8"), true, -1.0, true)
 	var a0 := PI * 0.75
@@ -148,9 +148,9 @@ class HudButton:
 		# seconds left while a freeze runs - in a badge in the corner.
 		var dial := inner.grow(-5.0)
 		var dc := dial.get_center()
-		var r := minf(dial.size.x, dial.size.y) * 0.5
+		var r := minf(dial.size.x, dial.size.y) * 0.46
 		var ink := Color("141c21")
-		draw_circle(dc + Vector2(r * 0.05, r * 0.08), r * 1.02, Color(0, 0, 0, 0.4), true, -1.0, true)
+		draw_circle(dc, r * 1.07, Color(0, 0, 0, 0.3), true, -1.0, true)
 		draw_circle(dc, r, ink, true, -1.0, true)
 		if kind == "freeze":
 			draw_circle(dc, r * 0.86, Color("d6f4ff"), true, -1.0, true)
@@ -164,7 +164,8 @@ class HudButton:
 		var bfs := int(clampf(minf(face.size.y * 0.2, face.size.x * 0.17), 13.0, 22.0))
 		var tw := f.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, bfs).x
 		var bsz := Vector2(tw + bfs * 0.9, bfs * 1.35)
-		var br := Rect2(face.end - bsz - Vector2(5.0, 5.0), bsz)
+		# In the top-right corner, off the porthole as far as the button allows.
+		var br := Rect2(Vector2(face.end.x - bsz.x - 5.0, face.position.y + 5.0), bsz)
 		_sb.set_corner_radius_all(int(bsz.y * 0.5))
 		_sb.bg_color = ink
 		_sb.border_color = trim
@@ -279,7 +280,7 @@ class SpeedGauge:
 		# Just the dial, as big as the button allows (no name: it's obvious).
 		var dial := inner.grow(-5.0)
 		var c := dial.get_center()
-		var r := minf(dial.size.x, dial.size.y) * 0.5
+		var r := minf(dial.size.x, dial.size.y) * 0.46
 		GameUI.draw_dial(self, c, r, _shown, "happy" if held else ("frozen" if frozen else "normal"))
 
 
@@ -395,6 +396,7 @@ var stat_plates := {}     ## "HEIGHT" / "SCORE" -> StatPlate behind them.
 var _stats_key: Array = []
 var _shown_score := -1
 var _score_box := Rect2()       ## Where the score digits go (see _place_stats).
+var _score_big := false         ## The score has a big area to itself: large and centred.
 var btn_freeze: HudButton
 var btn_reveal: HudButton
 var btn_pause: HudButton
@@ -1021,11 +1023,12 @@ func _place_stats() -> void:
 	var plate: StatPlate = stat_plates["SCORE"]
 	cap.visible = false
 	plate.bare = true
-	var h := minf(r.size.y, 64.0)
+	_score_big = r.size.y >= 56.0
+	var h := minf(r.size.y, 110.0 if _score_big else 64.0)
 	var cell := Rect2(r.position.x, r.get_center().y - h * 0.5, r.size.x, h)
 	plate.position = cell.position
 	plate.size = cell.size
-	plate.icon_r = clampf(h * 0.3, 8.0, 16.0)
+	plate.icon_r = clampf(h * (0.22 if _score_big else 0.3), 8.0, 20.0)
 	plate.icon_at = Vector2(plate.icon_r + 2.0, h * 0.5)
 	plate.queue_redraw()
 	var gap := plate.icon_r * 2.0 + 10.0
@@ -1040,7 +1043,7 @@ func _fit_score() -> void:
 	if box.size.x <= 0.0:
 		return
 	var per_px := PipeArt.font().get_string_size(val.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x / 100.0
-	var fs := int(clampf(minf(box.size.y * 0.82, (box.size.x - 4.0) / maxf(per_px, 0.01)), 12.0, 44.0))
+	var fs := int(clampf(minf(box.size.y * 0.82, (box.size.x - 4.0) / maxf(per_px, 0.01)), 12.0, 72.0 if _score_big else 44.0))
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	# The font size first: a Label never shrinks below its text's height.
 	val.add_theme_font_size_override("font_size", fs)
@@ -1048,6 +1051,16 @@ func _fit_score() -> void:
 	val.position = box.position
 	val.size = box.size
 	val.position.y = box.get_center().y - val.size.y * 0.5
+	if _score_big:
+		# The star and the number together, centred.
+		var plate: StatPlate = stat_plates["SCORE"]
+		var tw := per_px * fs
+		var gap := plate.icon_r * 2.0 + 10.0
+		var x0 := maxf(0.0, (plate.size.x - gap - tw) * 0.5)
+		plate.icon_at = Vector2(x0 + plate.icon_r, plate.size.y * 0.5)
+		plate.queue_redraw()
+		val.position.x = plate.position.x + x0 + gap
+		val.size.x = tw + 8.0
 
 
 func _refresh_powers() -> void:

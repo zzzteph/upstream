@@ -1231,10 +1231,16 @@ func _compute_layout() -> void:
 			reveal_rect = Rect2(ix, bottom - bh, iw, bh)
 			freeze_rect = Rect2(ix, reveal_rect.position.y - 12.0 - bh, iw, bh)
 			_slots.append(Rect2(ix, freeze_rect.position.y - 12.0 - bh, iw, bh))
-			# With room to spare (a big screen) the score grows taller.
-			var score_h := clampf((_slots[0] as Rect2).position.y - 14.0 - y0, strip_h, 64.0)
-			stats_rect = Rect2(ix + 2.0, y0, iw - strip_h - 12.0, score_h)
-			pause_rect = Rect2(ix + iw - strip_h, y0 + (score_h - strip_h) * 0.5, strip_h, strip_h)
+			pause_rect = Rect2(ix + iw - strip_h, y0, strip_h, strip_h)
+			# With room to spare (a big screen), the score goes big and centred
+			# in the space between the pause button and the speed gauge;
+			# otherwise beside the pause button.
+			var free_top := y0 + strip_h + 8.0
+			var free_h := (_slots[0] as Rect2).position.y - 12.0 - free_top
+			if free_h >= 56.0:
+				stats_rect = Rect2(ix, free_top, iw, free_h)
+			else:
+				stats_rect = Rect2(ix + 2.0, y0, iw - strip_h - 12.0, strip_h)
 		else:
 			_layout_classic_panel(panel_w, tall, n)
 	cam.visible_rows = board_rect.size.y / T

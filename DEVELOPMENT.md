@@ -14,11 +14,15 @@ rivets, hazard stripes, a pressure gauge on the nameplate) and stay sharp so
 they read well on phones. Buttons are chunky, rounded game buttons that stand
 on a darker base and sink onto it when pressed (`_btn_box` in `ui.gd`). There
 is no top bar: the panel (a bar along the bottom in portrait) has the score
-(big digits beside a star) with the pause button at its right end, and below
-them three matching buttons with no names on them: the speed gauge (orange),
-Flow-freeze (ice blue, a snowflake) and Reveal (gold, an eye). Each icon sits
-in a round porthole like the gauge's dial, and the charges left show in a
-badge in the corner. So the board gets the full height of the screen.
+(big digits beside a star) and the pause button, and below them three matching
+buttons. In the side panel of a big screen the score sits large and centred
+in the space above the speed gauge, the pause button at the top; on a phone
+the score and pause share the strip along the top of the bar. The buttons
+have no names on them: the speed gauge (orange), Flow-freeze (ice blue, a
+snowflake) and Reveal (gold, an eye). Each icon sits in a round porthole like
+the gauge's dial (an even shadow all round, so it reads as a circle), and the
+charges left show in a badge in the top-right corner. So the board gets the
+full height of the screen.
 
 ## Deployment
 
