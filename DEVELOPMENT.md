@@ -329,7 +329,9 @@ third-party images, sounds or fonts to license:
 ## SOLVER
 
 Tapping Valvy on the menu starts a game played by
-`scripts/ai_player.gd`, a bot that solves the puzzle the way a person would. A visible finger moves to
+`scripts/ai_player.gd`, a bot that solves the puzzle the way a person would. A
+mechanical tapper (a steel piston with a brass tip and a little Valvy riding
+on top, grinning as it presses; a ring spreads from each tap) moves to
 every tap at a human pace (`AI_MOVE_SPEED`, `AI_THINK_MIN` / `AI_THINK_MAX`:
 about three taps a second, like a quick player, a little faster when it's in
 a hurry), and every tap
@@ -498,7 +500,7 @@ Each zone also scales the obstacle mix (`rock_mult`, `oneway_mult`, ...) in
 | Script | Role |
 | --- | --- |
 | `main.gd` | Game controller: states, rules, scoring, layout, the speed-gauge hold |
-| `ai_player.gd` | The SOLVER bot: reads the visible board, plans, taps with a moving finger |
+| `ai_player.gd` | The SOLVER bot: reads the visible board, plans, taps with a mechanical tapper |
 | `tutorial.gd` | The first-run walkthrough |
 | `tuning.gd` | Tunable constants |
 | `pieces.gd` | Piece types, openings, water path geometry |

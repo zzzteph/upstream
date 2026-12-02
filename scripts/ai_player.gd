@@ -51,22 +51,54 @@ var _layer: CanvasLayer
 var _view: Control
 
 
+## The solver's "finger": a mechanical tapper. A steel piston reaches in from
+## the upper right with a brass tip on the spot it taps; on each tap the rod
+## slides into the cylinder and a ring spreads from the tip. Riding on top
+## is a little Valvy - the gauge with a face (GameUI.draw_dial) - since it's
+## Valvy playing; it grins while the tapper presses.
 class PointerView:
 	extends Control
+	const OUT := Color("141c21")
+	const MET := Color("8fa3ab")
+	const MET_D := Color("5d7079")
+	const LIGHT := Color("dce8ec")
+	const BRASS := Color("c9973a")
 	var ai
 
 	func _draw() -> void:
 		if ai == null or not ai.enabled or not ai.pointer_visible:
 			return
 		var p: Vector2 = ai.pointer
+		var press: float = ai.press
+		var s := clampf(float(ai.game.T) / 44.0, 0.9, 1.6)
 		if ai.ripple_age < 0.45:
 			var k: float = ai.ripple_age / 0.45
-			draw_arc(p, 16.0 + 30.0 * k, 0.0, TAU, 40, Color(0.6, 1.0, 0.55, 1.0 - k), 3.0, true)
-		var r := 16.0 - 4.0 * float(ai.press)
-		draw_circle(p + Vector2(3, 5), r + 1.0, Color(0, 0, 0, 0.35))
-		draw_circle(p, r, Color(1, 1, 1, 0.82))
-		draw_arc(p, r, 0.0, TAU, 40, Color("7dff6a"), 3.0, true)
-		draw_circle(p, r * 0.28, Color("2e9b3a"))
+			draw_arc(p, (10.0 + 30.0 * k) * s, 0.0, TAU, 40, Color(1.0, 0.82, 0.25, 1.0 - k), 3.0, true)
+		var d := Vector2(0.55, -0.835)  # Up and to the right, away from the tile it taps.
+		var rod_end := p + d * (24.0 - 10.0 * press) * s
+		var cyl_end := rod_end + d * 28.0 * s
+		var head := cyl_end + d * 15.0 * s
+		# A soft shadow of the whole tool.
+		var sh := Vector2(4, 7) * s
+		draw_line(p + sh, cyl_end + sh, Color(0, 0, 0, 0.28), 14.0 * s, true)
+		draw_circle(head + sh, 16.0 * s, Color(0, 0, 0, 0.28), true, -1.0, true)
+		# The rod and its brass tip.
+		draw_line(p, rod_end, OUT, 7.0 * s, true)
+		draw_line(p, rod_end, LIGHT, 3.5 * s, true)
+		draw_circle(p, 5.0 * s, OUT, true, -1.0, true)
+		draw_circle(p, 3.4 * s, BRASS, true, -1.0, true)
+		# The cylinder: steel, a highlight, two ribs.
+		var n := Vector2(-d.y, d.x)
+		draw_line(rod_end, cyl_end, OUT, 16.0 * s, true)
+		draw_line(rod_end, cyl_end, MET, 12.0 * s, true)
+		draw_line(rod_end - n * 3.0 * s, cyl_end - n * 3.0 * s, Color(LIGHT, 0.7), 2.5 * s, true)
+		for t in [0.2, 0.8]:
+			var c := rod_end.lerp(cyl_end, t)
+			draw_line(c - n * 7.5 * s, c + n * 7.5 * s, MET_D, 3.0 * s, true)
+		# Valvy on top, in a little steel rim.
+		draw_circle(head, 16.0 * s, OUT, true, -1.0, true)
+		draw_circle(head, 14.5 * s, MET, true, -1.0, true)
+		GameUI.draw_dial(self, head, 12.0 * s, 0.25 + 0.6 * press, "happy" if press > 0.3 else "normal")
 
 
 func _ready() -> void:
