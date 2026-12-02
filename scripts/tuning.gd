@@ -66,6 +66,7 @@ const SECOND_CHANCE_OFFER := 6.0     ## Seconds to take the second-chance offer 
 # --- Scoring ----------------------------------------------------------------
 ## Points only for tubes filled (more while holding to speed up): no bonuses or penalties.
 const SCORE_TUBE := 1                ## Per tube the water fills (a cross filled both ways counts twice).
+const SCORE_ONEWAY_MULT := 5         ## A brass (one-way, static) pipe is worth this many tubes.
 
 # --- Camera / memory --------------------------------------------------------
 const CAMERA_LEAD_FRACTION := 0.33   ## Goo head is kept this far up from the bottom.

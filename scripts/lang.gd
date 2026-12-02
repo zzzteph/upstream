@@ -78,6 +78,7 @@ static func messages() -> Array:
 
 const STRINGS := {
 	"ru": {
+		"It scores %dx points.": "Она приносит %dx очков.",
 		"BEST SCORE": "ЛУЧШИЙ СЧЁТ",
 		"NEW GAME": "НОВАЯ ИГРА",
 		"Privacy policy": "Политика конфиденциальности",
@@ -139,6 +140,7 @@ const STRINGS := {
 		"The snowflake FREEZES the water for %d seconds; you get another every %d rows. The eye REVEALS every hatch on screen; you get another every %d points. You start with one of each.": "Снежинка ЗАМОРАЖИВАЕТ воду на %d секунд; ещё одну дают каждые %d рядов. Глаз ОТКРЫВАЕТ все люки на экране; ещё один дают каждые %d очков. Сначала у вас по одному заряду каждого.",
 	},
 	"uk": {
+		"It scores %dx points.": "Вона приносить %dx очок.",
 		"BEST SCORE": "НАЙКРАЩИЙ РАХУНОК",
 		"NEW GAME": "НОВА ГРА",
 		"Privacy policy": "Політика конфіденційності",
@@ -200,6 +202,7 @@ const STRINGS := {
 		"The snowflake FREEZES the water for %d seconds; you get another every %d rows. The eye REVEALS every hatch on screen; you get another every %d points. You start with one of each.": "Сніжинка ЗАМОРОЖУЄ воду на %d секунд; ще одну дають кожні %d рядів. Око ВІДКРИВАЄ всі люки на екрані; ще одне дають кожні %d очок. Спочатку у вас по одному заряду кожного.",
 	},
 	"es": {
+		"It scores %dx points.": "Da %dx puntos.",
 		"BEST SCORE": "MEJOR PUNTUACIÓN",
 		"NEW GAME": "NUEVA PARTIDA",
 		"Privacy policy": "Política de privacidad",
@@ -261,6 +264,7 @@ const STRINGS := {
 		"The snowflake FREEZES the water for %d seconds; you get another every %d rows. The eye REVEALS every hatch on screen; you get another every %d points. You start with one of each.": "El copo de nieve CONGELA el agua %d segundos; consigues otro cada %d filas. El ojo REVELA todas las escotillas de la pantalla; consigues otro cada %d puntos. Empiezas con uno de cada.",
 	},
 	"pt": {
+		"It scores %dx points.": "Ele vale %dx pontos.",
 		"BEST SCORE": "MELHOR PONTUAÇÃO",
 		"NEW GAME": "NOVO JOGO",
 		"Privacy policy": "Política de privacidade",
@@ -322,6 +326,7 @@ const STRINGS := {
 		"The snowflake FREEZES the water for %d seconds; you get another every %d rows. The eye REVEALS every hatch on screen; you get another every %d points. You start with one of each.": "O floco de neve CONGELA a água por %d segundos; você ganha outro a cada %d linhas. O olho REVELA todas as escotilhas da tela; você ganha outro a cada %d pontos. Você começa com um de cada.",
 	},
 	"de": {
+		"It scores %dx points.": "Es bringt %dx Punkte.",
 		"BEST SCORE": "HIGHSCORE",
 		"NEW GAME": "NEUES SPIEL",
 		"Privacy policy": "Datenschutzerklärung",
@@ -383,6 +388,7 @@ const STRINGS := {
 		"The snowflake FREEZES the water for %d seconds; you get another every %d rows. The eye REVEALS every hatch on screen; you get another every %d points. You start with one of each.": "Die Schneeflocke FRIERT das Wasser %d Sekunden lang EIN; alle %d Reihen bekommst du eine neue. Das Auge DECKT alle Luken auf dem Bildschirm AUF; alle %d Punkte bekommst du ein neues. Zu Beginn hast du je eins.",
 	},
 	"fr": {
+		"It scores %dx points.": "Il rapporte %dx points.",
 		"BEST SCORE": "MEILLEUR SCORE",
 		"NEW GAME": "NOUVELLE PARTIE",
 		"Privacy policy": "Politique de confidentialité",
@@ -444,6 +450,7 @@ const STRINGS := {
 		"The snowflake FREEZES the water for %d seconds; you get another every %d rows. The eye REVEALS every hatch on screen; you get another every %d points. You start with one of each.": "Le flocon GÈLE l'eau pendant %d secondes ; tu en gagnes un autre toutes les %d rangées. L'œil RÉVÈLE toutes les trappes de l'écran ; tu en gagnes un autre tous les %d points. Tu commences avec un de chaque.",
 	},
 	"it": {
+		"It scores %dx points.": "Vale %dx punti.",
 		"BEST SCORE": "MIGLIOR PUNTEGGIO",
 		"NEW GAME": "NUOVA PARTITA",
 		"Privacy policy": "Informativa sulla privacy",
@@ -505,6 +512,7 @@ const STRINGS := {
 		"The snowflake FREEZES the water for %d seconds; you get another every %d rows. The eye REVEALS every hatch on screen; you get another every %d points. You start with one of each.": "Il fiocco di neve CONGELA l'acqua per %d secondi; ne ottieni un altro ogni %d file. L'occhio RIVELA tutti i portelli sullo schermo; ne ottieni un altro ogni %d punti. Inizi con uno di ciascuno.",
 	},
 	"pl": {
+		"It scores %dx points.": "Daje %dx punktów.",
 		"BEST SCORE": "NAJLEPSZY WYNIK",
 		"NEW GAME": "NOWA GRA",
 		"Privacy policy": "Polityka prywatności",
@@ -566,6 +574,7 @@ const STRINGS := {
 		"The snowflake FREEZES the water for %d seconds; you get another every %d rows. The eye REVEALS every hatch on screen; you get another every %d points. You start with one of each.": "Płatek śniegu ZAMRAŻA wodę na %d sekund; kolejny dostajesz co %d rzędów. Oko ODKRYWA wszystkie włazy na ekranie; kolejne dostajesz co %d punktów. Na start masz po jednym.",
 	},
 	"tr": {
+		"It scores %dx points.": "%dx puan kazandırır.",
 		"BEST SCORE": "EN İYİ SKOR",
 		"NEW GAME": "YENİ OYUN",
 		"Privacy policy": "Gizlilik politikası",

@@ -332,8 +332,10 @@ func _run() -> void:
 	check(top_z > 0 and top_z < game.renderer.live_base.z_index,
 			"high up, the board rows still draw under the water's tile and the effects (row z %d < %d)" % [top_z, game.renderer.live_base.z_index])
 	check(Zones.title(1) == "ZONE 2" and Zones.title(300) == "ZONE 255", "zone banners are just numbers, up to ZONE 255")
-	# flow.segments also counts the pump itself, which scores nothing.
-	check(game.score == (game.flow.segments - 1) * Tuning.SCORE_TUBE, "score is exactly the tubes filled, nothing per row (height %d, score %d, tubes %d)" % [game.height, game.score, game.flow.segments - 1])
+	# flow.segments also counts the pump itself, which scores nothing; brass
+	# (one-way) pipes count five times.
+	var tubes: int = game.flow.segments - 1 + game.brass_tubes * (Tuning.SCORE_ONEWAY_MULT - 1)
+	check(game.brass_tubes > 0 and game.score == tubes * Tuning.SCORE_TUBE, "score is exactly the tubes filled, brass ones x5, nothing per row (height %d, score %d, tubes %d, brass %d)" % [game.height, game.score, game.flow.segments - 1, game.brass_tubes])
 	check(game.height_speed() > 2.0, "flow speeds up with height (%.2fx)" % game.height_speed())
 	var h_was: int = game.height
 	for spec in [[0, 1.0], [400, 4.5], [800, 8.0], [1200, 8.0]]:
@@ -611,6 +613,14 @@ func _run() -> void:
 	var sc0: int = game.score
 	game._handle_event({"type": "filled", "tile": tube, "col": 0, "row": 1, "channel": 0})
 	check(game.score - sc0 == Tuning.SCORE_TUBE, "a tube scores +1 normally")
+	var brass := Tile.new()
+	brass.piece = P.V
+	brass.fixed = true
+	brass.special = Tile.SP_ONEWAY
+	brass.oneway_entry = P.S
+	sc0 = game.score
+	game._handle_event({"type": "filled", "tile": brass, "col": 0, "row": 1, "channel": 0})
+	check(Tuning.SCORE_ONEWAY_MULT == 5 and game.score - sc0 == Tuning.SCORE_TUBE * 5, "a brass (one-way) pipe scores x5")
 	# A fresh run: holding at x4 above has nearly brought the water to a hatch.
 	game.start_run()
 	await frames(1)

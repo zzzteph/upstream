@@ -66,6 +66,7 @@ var hold_gauge := false
 var hold_key := false
 var ai_hold := false               ## The AI player is "holding" the screen.
 var hold_tubes := 0                ## Tubes filled during the current hold: it speeds up (and pays more) with each.
+var brass_tubes := 0               ## Brass (one-way) pipes filled this run (x5 points each).
 var _score_frac := 0.0             ## Fractions of a point (from the hold multiplier) not yet added to the score.
 # AI player and first-run walkthrough
 var ai: AIPlayer
@@ -236,6 +237,7 @@ func new_board(seed_value: int) -> void:
 	hold_key = false
 	ai_hold = false
 	hold_tubes = 0
+	brass_tubes = 0
 	_score_frac = 0.0
 	flow.reset()
 	if renderer:
@@ -682,13 +684,19 @@ func _handle_event(e: Dictionary) -> void:
 			var t: Tile = e["tile"]
 			if t.kind == Tile.SOURCE:
 				return
-			# Holding to speed up pays more for every tube - and more again for
-			# each tube you keep holding through.
+			# A brass (one-way) pipe is worth x5. Holding to speed up pays more
+			# for every tube - and more again for each tube you keep holding
+			# through.
+			var base := Tuning.SCORE_TUBE
+			if t.special == Tile.SP_ONEWAY:
+				base *= Tuning.SCORE_ONEWAY_MULT
+				brass_tubes += 1
+				renderer.float_text(Vector2(e["col"] + 0.5, e["row"] + 0.5), "x%d" % Tuning.SCORE_ONEWAY_MULT, Color("ffc928"), 0.34, 1.0)
 			if speed_held():
-				add_points(Tuning.SCORE_TUBE * hold_score_mult())
+				add_points(base * hold_score_mult())
 				hold_tubes += 1
 			else:
-				add_points(Tuning.SCORE_TUBE)
+				add_points(base)
 			sfx.play("tick", 0.92 + randf() * 0.16 + minf(0.5, height * 0.004), -5.0)
 		"blocked":
 			_game_over(e)

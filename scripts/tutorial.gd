@@ -242,7 +242,8 @@ func _process(dt: float) -> void:
 					tr("This big tank is an ACCUMULATOR. It's fixed in place, and the water takes %d times longer to fill it, so it buys you time.") % int(Tuning.RESERVOIR_FILL_FACTOR))
 		Step.ONEWAY:
 			_explain(game.gen.first_oneway, _by_device("Tap this hatch too.", "Click this hatch too."),
-					tr("This brass pipe is STATIC: you can't move it, and the water only goes through it the way its arrows point. Build your way to it."))
+					tr("This brass pipe is STATIC: you can't move it, and the water only goes through it the way its arrows point. Build your way to it.")
+					+ " " + tr("It scores %dx points.") % Tuning.SCORE_ONEWAY_MULT)
 		Step.SLOW:
 			var sc := _slow_cell()
 			if sc.x < 0:

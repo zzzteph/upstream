@@ -437,7 +437,9 @@ of the one pipe the only way up needs, with no Freeze or Reveal left.
   a pipe that is already full, or a one-way pipe from the wrong side.
 - Pieces: straight horizontal and vertical, four corners and a cross. A cross can
   be filled twice, once each way.
-- Scoring: +1 per tube the water fills (a cross filled both ways is two tubes).
+- Scoring: +1 per tube the water fills (a cross filled both ways is two tubes);
+  a brass one-way pipe is worth x5 (`SCORE_ONEWAY_MULT`, with "x5" floating
+  up from it).
   Holding to speed up makes the water x4 as fast and every tube worth 2x; each
   tube filled while you keep holding adds 10% of that to both, up to x8 speed
   and 4x points (after 10 tubes). Letting go resets it. Fractions of a point
@@ -480,6 +482,7 @@ Every knob is in [`scripts/tuning.gd`](scripts/tuning.gd):
 | `AI_MOVE_SPEED` / `AI_THINK_MIN` / `AI_THINK_MAX` | 1400 px/s / 0.06 s / 0.18 s | Solver finger speed and pause between taps |
 | `FREEZE_AWARD_ROWS` / `REVEAL_AWARD_POINTS` / `FREEZE_TIME` | 25 rows / 50 points / 8 s | An extra Flow-freeze every 25 rows, an extra Reveal every 50 points; freeze length |
 | `SCORE_TUBE` | 1 | Points per tube filled (times the hold multiplier while holding) |
+| `SCORE_ONEWAY_MULT` | 5 | A brass (one-way) pipe is worth this many tubes |
 | `SAFE_ROWS` | 5 | Obstacle-free rows at the start |
 | `ROCK_BASE` / `ROCK_PER_ROW` / `ROCK_MAX` | 0.10 / 0.0025 / 0.40 | Rock density and growth |
 | `MAX_ROCKS_PER_ROW` | 4 | Hard cap per row |
