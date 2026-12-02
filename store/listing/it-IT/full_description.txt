@@ -1,0 +1,27 @@
+L'acqua sta salendo. I tuoi tubi reggeranno?
+
+Upstream è un puzzle di tubi infinito che sale sempre più in alto. La pompa parte tra 10 secondi: apri i portelli d'acciaio, trova i tubi nascosti sotto e mettili al posto giusto perché l'acqua continui a salire. Se arriva a un portello chiuso, a una roccia o all'estremità aperta di un tubo, la partita è finita.
+
+COME SI GIOCA
+• Tocca un portello per vedere cosa nasconde: un tubo, una roccia o uno spazio vuoto.
+• Tocca un tubo per prenderlo, poi tocca dove deve andare.
+• L'acqua accelera mentre sali, e ogni 25 file inizia una nuova zona.
+• Tieni premuto l'indicatore di velocità per far correre l'acqua e fare fino a 4x punti.
+
+COSA TROVERAI
+• Accumulatori: grandi serbatoi che si riempiono piano e ti fanno guadagnare tempo.
+• Tubi di ottone: fissi, a senso unico - e valgono 5x punti.
+• Tubi lenti: tubi sottili in cui l'acqua striscia.
+• Rocce: costruisci la strada intorno a loro.
+
+POTERI
+• Congela ferma l'acqua per 8 secondi. Ne ottieni un altro ogni 25 file.
+• Rivela apre tutti i portelli sullo schermo. Ne ottieni un altro ogni 50 punti.
+
+ECCO VALVY
+Valvy, l'indicatore con la faccia, sa giocare anche lui: toccalo nel menu e guarda una partita risolta un tocco alla volta.
+
+• Un breve tutorial nella prima partita spiega tutto.
+• In English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski e Türkçe.
+• Fatto per girare fluido anche su telefoni semplici.
+• Niente account, niente registrazione. Gratis con pubblicità; guarda una pubblicità facoltativa per una seconda possibilità dopo una perdita.

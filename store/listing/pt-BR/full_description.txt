@@ -1,0 +1,27 @@
+A água está subindo. Seus canos vão aguentar?
+
+Upstream é um puzzle de canos infinito que só sobe. A bomba liga em 10 segundos: abra as escotilhas de aço, encontre os canos escondidos embaixo delas e coloque-os no lugar para a água continuar subindo. Se ela chegar a uma escotilha fechada, a uma pedra ou a uma ponta de cano aberta, o jogo acaba.
+
+COMO JOGAR
+• Toque numa escotilha para ver o que tem embaixo: um cano, uma pedra ou um espaço vazio.
+• Toque num cano para pegá-lo e depois toque onde ele deve ficar.
+• A água acelera conforme você sobe, e a cada 25 linhas começa uma nova zona.
+• Segure o medidor de velocidade para apressar a água e ganhar até 4x pontos.
+
+O QUE VOCÊ VAI ENCONTRAR
+• Acumuladores: tanques grandes que enchem devagar e te dão tempo.
+• Canos de latão: fixos, de mão única - e valem 5x pontos.
+• Canos lentos: canos finos por onde a água rasteja.
+• Pedras: construa o caminho em volta delas.
+
+PODERES
+• Congelar para a água por 8 segundos. Você ganha outro a cada 25 linhas.
+• Revelar abre todas as escotilhas da tela. Você ganha outro a cada 50 pontos.
+
+CONHEÇA O VALVY
+Valvy, o medidor com rosto, também sabe jogar: toque nele no menu e veja uma partida resolvida toque a toque.
+
+• Um tutorial curto na primeira partida ensina tudo.
+• Em English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski e Türkçe.
+• Feito para rodar liso até em celulares simples.
+• Sem conta, sem cadastro. Grátis com anúncios; assista a um anúncio opcional para ter uma segunda chance após um vazamento.

@@ -1,0 +1,27 @@
+El agua está subiendo. ¿Aguantarán tus tuberías?
+
+Upstream es un puzle de tuberías infinito que sube y sube. La bomba arranca en 10 segundos: abre las escotillas de acero, encuentra las tuberías que esconden y colócalas en su sitio para que el agua siga subiendo. Si llega a una escotilla cerrada, a una roca o a un extremo abierto, se acabó la partida.
+
+CÓMO SE JUEGA
+• Toca una escotilla para ver qué hay debajo: una tubería, una roca o un hueco.
+• Toca una tubería para cogerla y luego toca donde debe ir.
+• El agua acelera a medida que subes, y cada 25 filas empieza una zona nueva.
+• Mantén pulsado el indicador de velocidad para acelerar el agua y ganar hasta 4x puntos.
+
+LO QUE ENCONTRARÁS
+• Acumuladores: grandes depósitos que se llenan despacio y te dan tiempo.
+• Tuberías de latón: fijas, de un solo sentido... y valen 5x puntos.
+• Tuberías lentas: tuberías finas por las que el agua avanza despacio.
+• Rocas: rodéalas con tu camino.
+
+PODERES
+• Congelar detiene el agua 8 segundos. Ganas otro cada 25 filas.
+• Revelar abre todas las escotillas de la pantalla. Ganas otro cada 50 puntos.
+
+CONOCE A VALVY
+Valvy, el indicador con cara, también sabe jugar: tócalo en el menú y mira cómo resuelve una partida toque a toque.
+
+• Un breve tutorial en tu primera partida lo explica todo.
+• En English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski y Türkçe.
+• Hecho para ir fluido incluso en móviles sencillos.
+• Sin cuenta ni registro. Gratis con anuncios; mira un anuncio opcional para tener una segunda oportunidad tras una fuga.
