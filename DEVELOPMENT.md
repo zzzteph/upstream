@@ -297,8 +297,9 @@ during play, none in solver games):
   load once consent is sorted.
 - The test APK always shows Google's test ads. The Play bundle shows real
   ones once all three AdMob IDs are known: the app
-  (`ca-app-pub-5608256652020683~3097540157`), a Rewarded unit and an
-  Interstitial unit - the defaults in the workflow's "Ad settings" step, or
+  (`ca-app-pub-5608256652020683~3097540157`), the Rewarded unit
+  (`ca-app-pub-5608256652020683/7184958979`, the second chance) and an
+  Interstitial unit (between games; still to come) - the defaults in the workflow's "Ad settings" step, or
   the repository variables `ADMOB_APP_ID`, `ADMOB_REWARDED_ID` and
   `ADMOB_INTERSTITIAL_ID`, which override them. (They aren't secret: they
   ship inside the app.)
