@@ -131,6 +131,13 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
 
+      # Google Play needs a higher version code on every upload: use the
+      # workflow's run number (and show it in the version name).
+      - name: Version
+        run: |
+          sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/; s/^version\/name=.*/version\/name=\"1.0.${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
+          grep -n "^version/" export_presets.cfg
+
       - name: Import project
         run: godot --headless --import
 

@@ -307,9 +307,36 @@ https://zzzteph.github.io/upstream/privacy.html), linked from a small
 Play wants it inside the app too; the web menu doesn't show it); and Godot's
 licence with the third-party notices, printed to the device log when the
 Android app starts (Godot's guidelines accept that on phones).
-Still to do outside the code: an `app-ads.txt` on the developer website's
-root (AdMob checks it), the store listing, the content rating, the Data
-safety form (the ads SDK collects the advertising ID) and the closed test.
+**Version.** The Android build sets the version code to the workflow's run
+number and the version name to `1.0.<run>` (Google Play needs a higher code
+on every upload), so every build from `main` can be uploaded.
+
+**Publishing checklist** (outside the code):
+
+1. A Google Play developer account (one-time fee, identity check). New
+   personal accounts must run a closed test with at least 12 testers for 14
+   days before they can publish to production.
+2. AdMob: add the app (Android), create a Rewarded and an Interstitial ad
+   unit, and set the repository variables `ADMOB_APP_ID`,
+   `ADMOB_REWARDED_ID`, `ADMOB_INTERSTITIAL_ID`. Put an `app-ads.txt` (AdMob
+   shows its one line) at the root of the website given as the developer
+   website on the store listing.
+3. The upload key (see Signing) and the three `ANDROID_KEYSTORE_*` secrets;
+   the next build's `upstream-android` artifact then has `upstream.aab`.
+4. Play Console, Create app: "Upstream", game, free, contains ads. App
+   content: privacy policy URL (above), app access (all features available
+   without an account), ads (yes), content rating questionnaire, target
+   audience 13+ (not designed for children), Data safety (the AdMob SDK
+   collects the device's advertising ID, approximate location from the IP and
+   app interactions, shared with Google for advertising, encrypted in
+   transit; nothing collected by the game itself), advertising ID (used, for
+   ads).
+5. Store listing: name, short description (80 characters), full description,
+   the 512 x 512 icon, a 1024 x 500 feature graphic and 2-8 phone
+   screenshots.
+6. Testing > Internal testing: create a release, upload `upstream.aab`
+   (accept Play App Signing), try it on a phone; then Closed testing with the
+   testers; then apply for Production.
 
 ## Assets and licences
 
