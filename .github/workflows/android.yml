@@ -123,7 +123,7 @@ jobs:
         env:
           ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-5608256652020683~3097540157' }}
           ADMOB_REWARDED_ID: ${{ vars.ADMOB_REWARDED_ID || 'ca-app-pub-5608256652020683/7184958979' }}
-          ADMOB_INTERSTITIAL_ID: ${{ vars.ADMOB_INTERSTITIAL_ID || '' }}
+          ADMOB_INTERSTITIAL_ID: ${{ vars.ADMOB_INTERSTITIAL_ID || 'ca-app-pub-5608256652020683/4046378482' }}
         run: |
           test_app="ca-app-pub-3940256099942544~3347511713"
           real=false
