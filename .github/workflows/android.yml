@@ -2,6 +2,9 @@
 #   - upstream-debug.apk: install it on a phone to try the game (test ads).
 #   - upstream.aab: the signed App Bundle for Google Play, built when the
 #     release signing secrets are set (see DEVELOPMENT.md, "Android").
+#   - with the PLAY_SERVICE_ACCOUNT_JSON secret set, the bundle goes straight
+#     to Google Play: a new release on the internal testing track (or the
+#     PLAY_TRACK variable's track), the commit message as its release notes.
 # Real ads instead of test ads: set the repository variables ADMOB_APP_ID,
 # ADMOB_REWARDED_ID and ADMOB_INTERSTITIAL_ID (Settings > Secrets and
 # variables > Actions > Variables).
@@ -26,8 +29,12 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      HAS_PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # The whole history: the version counts the commits.
 
       - uses: actions/setup-java@v5
         with:
@@ -131,12 +138,10 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
 
-      # Google Play needs a higher version code on every upload: use the
-      # workflow's run number (and show it in the version name).
+      # Every commit is a new version (0.0.9 -> 0.1.0 ...); the version code
+      # (the commit count) grows with every upload, as Google Play needs.
       - name: Version
-        run: |
-          sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/; s/^version\/name=.*/version\/name=\"1.0.${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
-          grep -n "^version/" export_presets.cfg
+        run: bash tools/version.sh
 
       - name: Import project
         run: godot --headless --import
@@ -173,6 +178,28 @@ jobs:
           godot --headless --export-release "Android" build/android/upstream.aab
           test -f build/android/upstream.aab
           rm -f /tmp/release.keystore
+
+      # Google Play: the new bundle as a release on the testing track. (The
+      # very first bundle has to be uploaded by hand in the Play Console;
+      # after that every build goes up by itself. See DEVELOPMENT.md.)
+      - name: Release notes for Google Play
+        if: env.HAS_PLAY_KEY == 'true' && hashFiles('build/android/upstream.aab') != ''
+        run: |
+          mkdir -p build/whatsnew
+          v=$(grep -m1 '^version/name=' export_presets.cfg | cut -d'"' -f2)
+          printf '%s\n%s\n' "Version $v" "$(git log -1 --format=%s | cut -c1-400)" > build/whatsnew/whatsnew-en-US
+          cat build/whatsnew/whatsnew-en-US
+
+      - name: Upload to Google Play
+        if: env.HAS_PLAY_KEY == 'true' && hashFiles('build/android/upstream.aab') != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.thenakedcat.upstream
+          releaseFiles: build/android/upstream.aab
+          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
+          whatsNewDirectory: build/whatsnew
 
       - uses: actions/upload-artifact@v5
         with:

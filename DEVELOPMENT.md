@@ -307,9 +307,33 @@ https://zzzteph.github.io/upstream/privacy.html), linked from a small
 Play wants it inside the app too; the web menu doesn't show it); and Godot's
 licence with the third-party notices, printed to the device log when the
 Android app starts (Godot's guidelines accept that on phones).
-**Version.** The Android build sets the version code to the workflow's run
-number and the version name to `1.0.<run>` (Google Play needs a higher code
-on every upload), so every build from `main` can be uploaded.
+**Version.** Every commit is a new version: `tools/version.sh` counts the
+commits on `main` and turns the count into digits that carry like a counter,
+1 -> 0.0.1, 9 -> 0.0.9, 10 -> 0.1.0, 99 -> 0.9.9, 100 -> 1.0.0. Both
+workflows run it before building (they check out the whole history for it):
+it goes into `project.godot` (`application/config/version`, shown small at
+the bottom left of the menu and printed to the log at start) and into the
+Android presets (the version name, and the commit count as the version code,
+which Google Play needs to grow with every upload). Local builds say "dev".
+
+**Automatic upload to Google Play.** With the `PLAY_SERVICE_ACCOUNT_JSON`
+secret set, the Android build uploads every new bundle to Google Play as a
+release on the internal testing track (another track: the `PLAY_TRACK`
+variable, e.g. `alpha` for the closed test), with "Version x.y.z" and the
+commit message as its release notes. To set it up, once:
+
+1. In Google Cloud (console.cloud.google.com), in a project of yours, enable
+   the "Google Play Android Developer API" and create a service account with
+   a JSON key.
+2. In the Play Console, Users and permissions: invite the service account's
+   email with the release permissions for the app.
+3. Add the JSON key's contents as the repository secret
+   `PLAY_SERVICE_ACCOUNT_JSON`.
+4. Upload the very first bundle by hand (Google requires that for a new app)
+   and roll it out on internal testing; from then on each push to `main`
+   uploads the next version by itself. (While the app has never had a release,
+   Google only accepts draft releases: set the `PLAY_RELEASE_STATUS` variable
+   to `draft` for that time if you want the uploads anyway.)
 
 **Publishing checklist** (outside the code):
 
@@ -337,6 +361,8 @@ on every upload), so every build from `main` can be uploaded.
 6. Testing > Internal testing: create a release, upload `upstream.aab`
    (accept Play App Signing), try it on a phone; then Closed testing with the
    testers; then apply for Production.
+7. Optional: the automatic upload above, so every push to `main` lands on
+   the testing track by itself.
 
 ## Assets and licences
 

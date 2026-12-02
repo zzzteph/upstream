@@ -408,6 +408,7 @@ var title_screen: Control
 var new_game_button: Button
 var mascot: Mascot            ## Valvy, the gauge on the nameplate: tap it for a game the solver plays.
 var lang_button: LangButton    ## On the menu: the language (opens lang_screen).
+var version_label: Label       ## On the menu, bottom left: the game's version (tools/version.sh).
 var lang_screen: Control       ## The list of languages.
 var _lang_grid: GridContainer
 var best_label: Label         ## The best score on the menu, above the nameplate.
@@ -775,6 +776,11 @@ func _build_title() -> void:
 		show_languages())
 	title_screen.add_child(lang_button)
 	lang_button.fit()
+	# The version, small, at the foot of the menu (bottom left).
+	version_label = _label(version_text(), 14, Color(1, 1, 1, 0.45), 3)
+	version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	version_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	title_screen.add_child(version_label)
 
 
 func _build_pause() -> void:
@@ -854,8 +860,15 @@ func show_languages() -> void:
 	lang_screen.visible = true
 
 
+## The game's version as the menu shows it ("v0.3.7"; "dev" when built locally).
+static func version_text() -> String:
+	var v := str(ProjectSettings.get_setting("application/config/version", "dev"))
+	return "dev" if v == "" or v == "dev" else "v" + v
+
+
 ## The language button sits at the foot of the menu, left of the right-hand
-## pipes; if NEW GAME is in the way (a cramped screen), top right.
+## pipes; if NEW GAME is in the way (a cramped screen), top right. The version
+## sits at the foot too, right of the left-hand pipes.
 func _place_lang_button() -> void:
 	var bd = title_screen.get_child(0)
 	if not (bd is TitleBackdrop) or lang_button.size.x <= 0.0:
@@ -867,6 +880,11 @@ func _place_lang_button() -> void:
 		r.position = Vector2(game.view_size.x - 12.0 - sz.x, 12.0)
 	if lang_button.position != r.position:
 		lang_button.position = r.position
+	var vs: Vector2 = version_label.get_combined_minimum_size()
+	var vp := Vector2(bd.left_pipes_end() + 10.0, bd.floor_y() - 10.0 - vs.y)
+	if version_label.position != vp:
+		version_label.position = vp
+		version_label.size = vs
 
 
 func _build_offer() -> void:

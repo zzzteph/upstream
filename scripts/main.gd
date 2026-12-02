@@ -156,6 +156,7 @@ func _ready() -> void:
 	ads = Ads.new()
 	add_child(ads)
 	ads.setup(debug_fake_ads)
+	print("Upstream %s" % GameUI.version_text())
 	if OS.get_name() == "Android":
 		_print_licences()
 	get_tree().root.size_changed.connect(func(): _layout_dirty = true)

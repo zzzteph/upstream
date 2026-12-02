@@ -133,6 +133,10 @@ func _run() -> void:
 	check(bot.is_visible_in_tree() and bot.drawn_rect().has_point(gauge_at) and not bot.drawn_rect().intersects(ng.get_global_rect()),
 			"Valvy, the mascot, is the gauge on the UPSTREAM nameplate (and its tap target sits on it)")
 	check(not "solver_button" in game.ui, "no SOLVER button: Valvy is the way in")
+	var ver: Label = game.ui.version_label
+	var want_ver := str(ProjectSettings.get_setting("application/config/version", "dev"))
+	check(ver.is_visible_in_tree() and ver.text == ("dev" if want_ver == "dev" else "v" + want_ver) and screen.encloses(ver.get_global_rect())
+			and not ver.get_global_rect().intersects(ng.get_global_rect()), "the menu shows the version (%s)" % ver.text)
 	var bd = game.ui.title_screen.get_child(0)
 	var lv0: float = bd.fill_level()
 	check(is_equal_approx(logo.level, lv0) or absf(logo.level - lv0) < 0.02, "its needle shows how full the menu's pipes are")

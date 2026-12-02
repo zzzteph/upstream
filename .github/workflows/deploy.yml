@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # The whole history: the version counts the commits.
 
       - name: Cache Godot and web templates
         id: godot-cache
@@ -53,6 +55,10 @@ jobs:
           mkdir -p ~/bin
           ln -sf ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/bin/godot
           echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      # Every commit is a new version (0.0.9 -> 0.1.0 ...), shown on the menu.
+      - name: Version
+        run: bash tools/version.sh
 
       - name: Import project
         run: godot --headless --import

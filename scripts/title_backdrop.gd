@@ -115,6 +115,11 @@ func floor_y() -> float:
 	return size.y - maxf(14.0, _cell * 0.3)
 
 
+## The right edge of the left-hand pipe run(s).
+func left_pipes_end() -> float:
+	return _x0 + _lanes * _cell
+
+
 ## The left edge of the right-hand pipe run(s).
 func right_pipes_x() -> float:
 	return _x0 + (_cols - _lanes) * _cell
