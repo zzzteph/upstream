@@ -295,14 +295,19 @@ during play, none in solver games):
   within 3 minutes of the last ad.
 - Google's consent form (UMP) is shown on start where the law needs it; ads
   load once consent is sorted.
-- Test ads until the repository variables `ADMOB_APP_ID`,
-  `ADMOB_REWARDED_ID` and `ADMOB_INTERSTITIAL_ID` are set (from the AdMob
-  console: the app, a Rewarded unit and an Interstitial unit).
+- The test APK always shows Google's test ads. The Play bundle shows real
+  ones once all three AdMob IDs are known: the app
+  (`ca-app-pub-5608256652020683~3097540157`), a Rewarded unit and an
+  Interstitial unit - the defaults in the workflow's "Ad settings" step, or
+  the repository variables `ADMOB_APP_ID`, `ADMOB_REWARDED_ID` and
+  `ADMOB_INTERSTITIAL_ID`, which override them. (They aren't secret: they
+  ship inside the app.)
 - `?fakeads` (web) or `--fakeads` pretends to show ads, to try the flow.
 
-**Store requirements already covered:** the privacy policy
-(`web/privacy.html`, published at
-https://zzzteph.github.io/upstream/privacy.html), linked from a small
+**Store requirements already covered:** the privacy policy, on The Naked
+Cat's website (the zzzteph/thenakedcat repository, GitHub Pages at
+https://thenakedcat.games): https://thenakedcat.games/games/upstream/policy.html
+(a copy of `web/privacy.html`), linked from a small
 "Privacy policy" link at the foot of the menu wherever there are ads (Google
 Play wants it inside the app too; the web menu doesn't show it); and Godot's
 licence with the third-party notices, printed to the device log when the
@@ -340,11 +345,10 @@ commit message as its release notes. To set it up, once:
 1. A Google Play developer account (one-time fee, identity check). New
    personal accounts must run a closed test with at least 12 testers for 14
    days before they can publish to production.
-2. AdMob: add the app (Android), create a Rewarded and an Interstitial ad
-   unit, and set the repository variables `ADMOB_APP_ID`,
-   `ADMOB_REWARDED_ID`, `ADMOB_INTERSTITIAL_ID`. Put an `app-ads.txt` (AdMob
-   shows its one line) at the root of the website given as the developer
-   website on the store listing.
+2. AdMob: the app (done) with a Rewarded and an Interstitial ad unit, their
+   IDs in the workflow (or the repository variables). `app-ads.txt` is at
+   https://thenakedcat.games/app-ads.txt (the thenakedcat repository): give
+   https://thenakedcat.games as the developer website on the store listing.
 3. The upload key (see Signing) and the three `ANDROID_KEYSTORE_*` secrets;
    the next build's `upstream-android` artifact then has `upstream.aab`.
 4. Play Console, Create app: "Upstream", game, free, contains ads. App

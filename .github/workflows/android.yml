@@ -5,9 +5,10 @@
 #   - with the PLAY_SERVICE_ACCOUNT_JSON secret set, the bundle goes straight
 #     to Google Play: a new release on the internal testing track (or the
 #     PLAY_TRACK variable's track), the commit message as its release notes.
-# Real ads instead of test ads: set the repository variables ADMOB_APP_ID,
-# ADMOB_REWARDED_ID and ADMOB_INTERSTITIAL_ID (Settings > Secrets and
-# variables > Actions > Variables).
+# Real ads (in the Play bundle only): the AdMob IDs in the "Ad settings"
+# step below, or the repository variables ADMOB_APP_ID, ADMOB_REWARDED_ID and
+# ADMOB_INTERSTITIAL_ID (Settings > Secrets and variables > Actions >
+# Variables), which override them.
 name: Android build
 
 on:
@@ -114,19 +115,27 @@ jobs:
           cp -r "$root/addons/." addons/
           printf '\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/AdmobPlugin/plugin.cfg")\n' >> project.godot
 
-      - name: Ad settings (test ads unless the ADMOB_* variables are set)
+      # AdMob. The IDs aren't secret (they ship inside the app): the defaults
+      # are The Naked Cat's, and repository variables override them. The test
+      # APK always shows Google's test ads; the Play bundle shows real ones
+      # once all three are known (the app, a rewarded unit, an interstitial).
+      - name: Ad settings
         env:
-          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
-          ADMOB_REWARDED_ID: ${{ vars.ADMOB_REWARDED_ID }}
-          ADMOB_INTERSTITIAL_ID: ${{ vars.ADMOB_INTERSTITIAL_ID }}
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-5608256652020683~3097540157' }}
+          ADMOB_REWARDED_ID: ${{ vars.ADMOB_REWARDED_ID || '' }}
+          ADMOB_INTERSTITIAL_ID: ${{ vars.ADMOB_INTERSTITIAL_ID || '' }}
         run: |
           test_app="ca-app-pub-3940256099942544~3347511713"
-          if [ -n "$ADMOB_APP_ID" ]; then real=true; app="$ADMOB_APP_ID"; else real=false; app="$test_app"; fi
+          real=false
+          app="$test_app"
+          if [ -n "$ADMOB_APP_ID" ] && [ -n "$ADMOB_REWARDED_ID" ] && [ -n "$ADMOB_INTERSTITIAL_ID" ]; then real=true; app="$ADMOB_APP_ID"; fi
           printf '[General]\nis_real = %s\n\n[Debug]\napp_id = "%s"\n\n[Release]\napp_id = "%s"\n' "$real" "$test_app" "$app" > addons/AdmobPlugin/android_export.cfg
+          rm -f ad_units.cfg
           if [ "$real" = true ]; then
-            printf '[ads]\nis_real=true\nrewarded="%s"\ninterstitial="%s"\n' "$ADMOB_REWARDED_ID" "$ADMOB_INTERSTITIAL_ID" > ad_units.cfg
+            # Kept aside: only the Play bundle gets the real ad units.
+            printf '[ads]\nis_real=true\nrewarded="%s"\ninterstitial="%s"\n' "$ADMOB_REWARDED_ID" "$ADMOB_INTERSTITIAL_ID" > /tmp/ad_units.cfg
           fi
-          echo "real ads: $real"
+          echo "real ads in the Play bundle: $real"
 
       - name: Editor settings and debug key
         run: |
@@ -175,7 +184,9 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/tmp/release.keystore
           export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$KEYSTORE_USER"
           export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$KEYSTORE_PASSWORD"
+          if [ -f /tmp/ad_units.cfg ]; then cp /tmp/ad_units.cfg ad_units.cfg; fi
           godot --headless --export-release "Android" build/android/upstream.aab
+          rm -f ad_units.cfg
           test -f build/android/upstream.aab
           rm -f /tmp/release.keystore
 

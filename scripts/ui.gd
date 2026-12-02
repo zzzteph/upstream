@@ -419,7 +419,7 @@ var pause_screen: Control
 var over_screen: Control
 var offer_screen: Control     ## Second chance (rewarded ad): WATCH AD / NO THANKS, with a countdown bar.
 var privacy_link: Button      ## Small, at the foot of the menu: only where there are ads (Google Play needs it in the app).
-const PRIVACY_URL := "https://zzzteph.github.io/upstream/privacy.html"
+const PRIVACY_URL := "https://thenakedcat.games/games/upstream/policy.html"
 var offer_watch: Button
 var offer_track: ColorRect
 var offer_fill: ColorRect
