@@ -15,8 +15,10 @@ static func smooth_poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> 
 
 
 ## A HUD button in the same chunky style as the menu buttons: a rounded face
-## on a darker base that it sinks onto when pressed. Freeze (ice blue) and
-## Reveal (gold) show only the charges left, no name. While a freeze runs, ice fills
+## on a darker base that it sinks onto when pressed. Freeze (ice blue, a
+## snowflake) and Reveal (gold, an eye) show their icon in a round porthole
+## like the speed gauge's dial, and the charges left in a badge, no name.
+## While a freeze runs, ice fills
 ## the Freeze button and drains away as the seconds run out (with the seconds
 ## left on it), so you can see when the water starts again. Pause shows two
 ## bars (and PAUSE when there's room).
@@ -89,13 +91,79 @@ class HudButton:
 			if show_text:
 				_text(f, Vector2(x + bw * 2.0 + gap + 10.0, c.y + fs * 0.36), "PAUSE", fs, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, tw + 4.0)
 			return
-		# No name (the colour says which is which): just the charges left, or
-		# the seconds left while a freeze runs.
+		# The icon in a round porthole like the speed gauge's dial (a snowflake
+		# for Freeze, an eye for Reveal), and the charges left - or the
+		# seconds left while a freeze runs - in a badge in the corner.
+		var dial := inner.grow(-5.0)
+		var dc := dial.get_center()
+		var r := minf(dial.size.x, dial.size.y) * 0.5
+		var ink := Color("141c21")
+		draw_circle(dc + Vector2(r * 0.05, r * 0.08), r * 1.02, Color(0, 0, 0, 0.4), true, -1.0, true)
+		draw_circle(dc, r, ink, true, -1.0, true)
+		if kind == "freeze":
+			draw_circle(dc, r * 0.86, Color("d6f4ff"), true, -1.0, true)
+			draw_freeze_icon(self, dc, r * 0.66)
+		else:
+			draw_circle(dc, r * 0.86, Color("fff3d2"), true, -1.0, true)
+			draw_reveal_icon(self, dc, r * 0.66)
 		var value := "x%d" % count
 		if progress > 0.0:
 			value = "%.1fs" % seconds
-		var val_fs := int(clampf(minf(face.size.x * (0.3 if progress <= 0.0 else 0.24), face.size.y * 0.42), 16.0, 48.0))
-		_text(f, Vector2(face.position.x, c.y + val_fs * 0.36), value, val_fs, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, face.size.x)
+		var bfs := int(clampf(minf(face.size.y * 0.2, face.size.x * 0.17), 13.0, 22.0))
+		var tw := f.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, bfs).x
+		var bsz := Vector2(tw + bfs * 0.9, bfs * 1.35)
+		var br := Rect2(face.end - bsz - Vector2(5.0, 5.0), bsz)
+		_sb.set_corner_radius_all(int(bsz.y * 0.5))
+		_sb.bg_color = ink
+		_sb.border_color = trim
+		_sb.set_border_width_all(2)
+		draw_style_box(_sb, br)
+		_sb.set_border_width_all(0)
+		_text(f, Vector2(br.position.x, br.get_center().y + bfs * 0.36), value, bfs, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, br.size.x)
+
+	## Flow-freeze: a six-armed snowflake (smooth edges).
+	static func draw_freeze_icon(ci: CanvasItem, c: Vector2, r: float) -> void:
+		for layer in 2:
+			var o := c + (Vector2(r * 0.04, r * 0.06) if layer == 0 else Vector2.ZERO)
+			var col := Color(0.05, 0.2, 0.32, 0.35) if layer == 0 else Color("1f86c9")
+			var w := maxf(2.0, r * 0.13)
+			for k in 6:
+				var d := Vector2.from_angle(k * PI / 3.0 - PI / 2.0)
+				var pp := Vector2(-d.y, d.x)
+				ci.draw_line(o, o + d * r * 0.86, col, w, true)
+				for spec in [[0.4, 0.28], [0.64, 0.2]]:
+					var m: Vector2 = o + d * r * spec[0]
+					var L: float = r * spec[1]
+					ci.draw_line(m, m + (d + pp).normalized() * L, col, w * 0.85, true)
+					ci.draw_line(m, m + (d - pp).normalized() * L, col, w * 0.85, true)
+				ci.draw_circle(o + d * r * 0.88, w * 0.62, col, true, -1.0, true)
+			ci.draw_circle(o, r * 0.17, col, true, -1.0, true)
+		ci.draw_circle(c, r * 0.07, Color("d6f4ff"), true, -1.0, true)
+
+	## Reveal: an open eye with a few rays above it (smooth edges).
+	static func draw_reveal_icon(ci: CanvasItem, c: Vector2, r: float) -> void:
+		var ink := Color("141c21")
+		var ec := c + Vector2(0, r * 0.16)
+		var ew := r * 0.92
+		var eh := r * 0.52
+		var pts := PackedVector2Array()
+		for i in 25:
+			var t := i / 24.0
+			pts.append(ec + Vector2(lerpf(-ew, ew, t), -eh * sin(t * PI)))
+		for i in range(1, 24):
+			var t := 1.0 - i / 24.0
+			pts.append(ec + Vector2(lerpf(-ew, ew, t), eh * sin(t * PI)))
+		GameUI.smooth_poly(ci, pts, Color.WHITE)
+		ci.draw_circle(ec, eh * 0.84, Color("155e96"), true, -1.0, true)
+		ci.draw_circle(ec, eh * 0.68, Color("3ab4ff"), true, -1.0, true)
+		ci.draw_circle(ec, eh * 0.36, ink, true, -1.0, true)
+		ci.draw_circle(ec + Vector2(-eh * 0.28, -eh * 0.28), eh * 0.15, Color.WHITE, true, -1.0, true)
+		var closed := pts.duplicate()
+		closed.append(pts[0])
+		ci.draw_polyline(closed, ink, maxf(2.0, r * 0.1), true)
+		for a in [-0.65, 0.0, 0.65]:
+			var d := Vector2.from_angle(-PI / 2.0 + a)
+			ci.draw_line(ec + d * r * 0.72, ec + d * r * 0.98, Color("c98a1a"), maxf(2.0, r * 0.11), true)
 
 	func _text(f: Font, pos: Vector2, s: String, fs: int, col: Color, align: int, w: float) -> void:
 		draw_string_outline(f, pos, s, align, w, fs, maxi(2, fs / 6), Color(0, 0, 0, 0.8))

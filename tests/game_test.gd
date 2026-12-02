@@ -462,8 +462,9 @@ func _run() -> void:
 	await frames(30)
 	check(game.ui.btn_freeze.progress > 0.8 and game.ui.btn_freeze.progress < 1.0 and is_equal_approx(game.ui.btn_freeze.progress, game.freeze_timer / Tuning.FREEZE_TIME),
 			"the Freeze button fills with ice that drains as the freeze runs out (%.2f)" % game.ui.btn_freeze.progress)
-	check(game.ui.btn_freeze.text == "" and game.ui.btn_reveal.text == "" and not "draw_freeze_icon" in game.ui.btn_freeze,
-			"Freeze and Reveal are plain text buttons")
+	check(game.ui.btn_freeze.text == "" and game.ui.btn_reveal.text == "" and "draw_freeze_icon" in game.ui.btn_freeze
+			and "draw_reveal_icon" in game.ui.btn_reveal and not "label" in game.ui.btn_freeze,
+			"Freeze and Reveal show their icons (a snowflake, an eye), no names")
 	var frozen_at := [game.flow.row, game.flow.col, game.flow.progress]
 	await frames(60)
 	check([game.flow.row, game.flow.col, game.flow.progress] == frozen_at and game.effective_speed() == 0.0, "the water stands still while frozen")

@@ -16,8 +16,9 @@ on a darker base and sink onto it when pressed (`_btn_box` in `ui.gd`). There
 is no top bar: the panel (a bar along the bottom in portrait) has the score
 (big digits beside a star) with the pause button at its right end, and below
 them three matching buttons with no names on them: the speed gauge (orange),
-Flow-freeze (ice blue, its charges) and Reveal (gold, its charges). So the
-board gets the full height of the screen.
+Flow-freeze (ice blue, a snowflake) and Reveal (gold, an eye). Each icon sits
+in a round porthole like the gauge's dial, and the charges left show in a
+badge in the corner. So the board gets the full height of the screen.
 
 ## Deployment
 
@@ -132,9 +133,9 @@ The game plays in unlock mode; set `DEFAULT_MODE` in `scripts/tuning.gd` to
 every 50 points a Reveal (`REVEAL_AWARD_POINTS`).
 Flow-freeze stops the water for 8 seconds while every pipe frosts over. Reveal
 opens every block on screen in one wave; rows above
-the screen stay closed. They are buttons in the panel (ice blue for Freeze,
-brass for Reveal) that stay for the whole run and dim when empty (Q and E on a
-keyboard).
+the screen stay closed. They are buttons in the panel (ice blue with a
+snowflake for Freeze, gold with an eye for Reveal) that stay for the whole run
+and dim when empty (Q and E on a keyboard).
 
 **The speed gauge** (the orange button) is a pressure gauge with a face, like the
 one on the nameplate. Press and hold it to speed the water up; its needle shows
@@ -198,14 +199,14 @@ phones and tablets, a mouse on a laptop even with a touch screen).
   (bubbles, embers, gears, grid streaks) move at the same pace, and a glass
   channel in each side wall of the board shows it too (on a phone the board
   covers most of the backdrop).
-- **Freeze countdown.** While a freeze runs, the Freeze button shows the
-  seconds left, and ice fills it and drains away as time runs out.
+- **Freeze countdown.** While a freeze runs, the Freeze button's badge shows
+  the seconds left, and ice fills the button and drains away as time runs out.
 - **FAST badge.** While you hold, a badge at the top of the board shows the
   current speed and points multipliers, with a bar that fills as the hold
   ramps up to its maximum.
 - The speed gauge, Freeze and Reveal are three equal buttons in the same
-  rounded style as the menu buttons, with no names (the gauge, and the charges
-  left); the score's star is drawn with smoothed edges.
+  rounded style as the menu buttons, with no names: the gauge, a snowflake and
+  an eye, all drawn with smoothed edges, like the score's star.
 - **Actions per second.** The game-over screen shows the run's average: taps
   that did something (open a hatch, pick up or put down a pipe, Freeze,
   Reveal) per second played, pauses not counted (`actions`, `play_time` in

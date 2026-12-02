@@ -210,7 +210,7 @@ func _process(dt: float) -> void:
 				if _held_for > 0.6:
 					_go(Step.POWERS)
 		Step.POWERS:
-			_set_text("The blue button FREEZES the water for %d seconds; you get another every %d rows. The gold one REVEALS every hatch on screen; you get another every %d points. You start with one of each." % [
+			_set_text("The snowflake FREEZES the water for %d seconds; you get another every %d rows. The eye REVEALS every hatch on screen; you get another every %d points. You start with one of each." % [
 					int(Tuning.FREEZE_TIME), Tuning.FREEZE_AWARD_ROWS, Tuning.REVEAL_AWARD_POINTS])
 			_target = game.freeze_rect.merge(game.reveal_rect)
 	_place_panel()
