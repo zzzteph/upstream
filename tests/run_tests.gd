@@ -294,7 +294,7 @@ func test_generator_solvable() -> void:
 			for c in need:
 				var t := g.get_tile(c, r)
 				var ok := t.is_free()
-				if t.fixed and t.kind == Tile.EMPTY:
+				if (t.fixed or t.special == Tile.SP_RESERVOIR) and t.kind == Tile.EMPTY:
 					ok = t.piece == P.piece_for(need[c][0], need[c][1])
 					if t.special == Tile.SP_ONEWAY:
 						ok = ok and t.oneway_entry == need[c][0]

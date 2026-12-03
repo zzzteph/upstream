@@ -25,6 +25,7 @@ const NAMES := ["─", "│", "┌", "┐", "└", "┘", "┼"]
 ## A pipe "item" (what the queue and the hand hold) is a piece id plus
 ## NARROW_BIT for the narrow, slow variant. Crosses are never narrow.
 const NARROW_BIT := 8
+const RESERVOIR_BIT := 16   ## An accumulator tank (it moves like any loose pipe).
 const ICON_COUNT := 13    ## Icons: the 7 pieces, then narrow versions of the first 6.
 const OPENINGS := [[E, W], [N, S], [S, E], [S, W], [N, E], [N, W], [N, E, S, W]]
 ## Grid step per direction as (col, row), row up.
@@ -43,6 +44,10 @@ static func item_piece(it: int) -> int:
 
 static func item_narrow(it: int) -> bool:
 	return (it & NARROW_BIT) != 0
+
+
+static func item_reservoir(it: int) -> bool:
+	return (it & RESERVOIR_BIT) != 0
 
 
 static func icon_index(it: int) -> int:

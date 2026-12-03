@@ -159,6 +159,8 @@ func icon_region(it: int) -> Rect2:
 
 ## Tile-atlas cell showing a dry pipe item (for hover ghosts).
 static func item_cell(it: int) -> int:
+	if Pieces.item_reservoir(it):
+		return RES + (0 if Pieces.item_piece(it) == Pieces.V else 1)
 	return (NARROW if Pieces.item_narrow(it) else EMPTY) + Pieces.item_piece(it)
 
 

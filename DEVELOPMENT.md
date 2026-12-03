@@ -17,7 +17,8 @@ is no top bar: the panel (a bar along the bottom in portrait) has the score
 (big digits beside a star) and the pause button, and below them three matching
 buttons. In the side panel of a big screen the score sits large and centred
 in the space above the speed gauge, the pause button at the top; on a phone
-the score and pause share the strip along the top of the bar. The buttons
+(portrait) the score runs along the top of the bar and the pause button sits
+in the screen's top-right corner, below any camera cutout. The buttons
 have no names on them: the speed gauge (orange), Flow-freeze (ice blue, a
 snowflake) and Reveal (gold, an eye). Each icon sits in a round porthole like
 the gauge's dial (an even shadow all round, so it reads as a circle), and the
@@ -54,9 +55,16 @@ One-time setup: in the repository's **Settings > Pages**, set **Source** to
 
 ## Frame rate
 
-The game has no frame cap: it runs at the display's refresh rate (120 Hz or
-more on high-refresh screens; browsers follow the display too). The aim is
-that play feels instant even on a cheap phone, so every frame is kept small:
+Play runs at up to 60 frames a second, and the menu, pause and game-over
+screens (slow animations only) at 30 (`_cap_frame_rate` in `main.gd`):
+phones with 120 Hz screens would otherwise draw twice as often and burn the
+battery. Behind the menu (it covers the whole screen) and while paused the
+board isn't drawn at all: it is drawn once more and its viewport stops
+updating until play resumes. The menu's wall, pipes and floor are drawn once
+per layout; only the water in its loops is redrawn each frame, and Valvy's
+speech bubble only while it fades. Headless runs (the tests) are never
+capped. The aim is that play feels instant even on a cheap phone, so every
+frame is kept small:
 
 - Nothing is redone that hasn't changed: static art is rasterised once into
   sprite atlases; board rows are cached and only redrawn when they change,
@@ -175,9 +183,11 @@ the hold maxed - at the end of the red zone). The face grins while you hold it
 and turns icy while the flow is frozen. Pressing the board never speeds
 anything up, so a slow tap can't be mistaken for a hold.
 
-**The first screen** of every run has two fixed pipes on the guaranteed path,
+**The first screen** of every run has two special pipes on the guaranteed path,
 under hatches like everything else: an accumulator (a reservoir going straight
-up, row 2) and a static brass one-way pipe (row 3). The walkthrough's board
+up, row 2) and a static brass one-way pipe (row 3). Accumulators can be picked
+up and moved like any loose pipe (the item carries `Pieces.RESERVOIR_BIT`);
+the brass one-way pipes stay where they are. The walkthrough's board
 also hides a slow (narrow) pipe beside the accumulator; the walkthrough has
 the player open all three and explains each.
 
@@ -214,7 +224,7 @@ text in the code has translations.
 | Speed up (x4 water and countdown, 2x points per tube, both +10% per tube held through, up to x8 / 4x) | Press and hold the SPEED gauge | Hold F |
 | Watch the solver play a game | Tap Valvy, the mascot, on the menu | |
 | Flow-freeze / Reveal | FREEZE / REVEAL buttons in the panel | Q / E |
-| Pause | The pause button beside the score (also pauses by itself when you switch apps) | P / Esc |
+| Pause | The pause button (top of the side panel; top-right corner on a phone; also pauses by itself when you switch apps) | P / Esc |
 | Mute | | M |
 | Restart | Play again | R |
 
@@ -322,11 +332,11 @@ key.
 during play, none in solver games):
 
 - *Second chance*, a rewarded ad: after a leak, once per run, the game offers
-  to stop the water where it leaked (6 s to decide). Watching the ad brings
-  the water back, frozen for the length of a Flow-freeze, so the player can
-  fix the way on. If the tile ahead can't be changed (a rock, the wall, a full
-  or fixed pipe), the water first drains back a tile or more (one point per
-  tile) so the pipe it was in can be turned.
+  a second chance (6 s to decide). Watching the ad drains the water back down
+  its pipes to the start of the current screen (its lowest whole row; further
+  if the tile it heads into still can't be changed), one point per tile, and
+  freezes it for `SECOND_CHANCE_FREEZE` (10 s) so the player can rebuild the
+  way on.
 - A full-screen ad before PLAY AGAIN, at most every third game over and never
   within 3 minutes of the last ad.
 - Google's consent form (UMP) is shown on start where the law needs it; ads
@@ -346,7 +356,7 @@ during play, none in solver games):
 Cat's website (the zzzteph/thenakedcat repository, GitHub Pages at
 https://thenakedcat.games): https://thenakedcat.games/games/upstream/policy.html
 (a copy of `web/privacy.html`), linked from a small
-"Privacy policy" link at the foot of the menu wherever there are ads (Google
+"Privacy policy" link beside the version at the foot of the menu wherever there are ads (Google
 Play wants it inside the app too; the web menu doesn't show it); and Godot's
 licence with the third-party notices, printed to the device log when the
 Android app starts (Godot's guidelines accept that on phones).
@@ -541,8 +551,9 @@ of the one pipe the only way up needs, with no Freeze or Reveal left.
   carry over. Rows give no points of their own. Nothing else: no bonuses, no penalties, and the debug
   fast-forward doesn't change the points.
 - Obstacles grow with height: rocks, one-way pipes (brass, with arrows) and
-  reservoirs, also called accumulators (fixed pipes that swell into a wide
-  chamber and take 4x as long to fill, which buys you time). One of each
+  reservoirs, also called accumulators (pipes that swell into a wide
+  chamber and take 4x as long to fill, which buys you time; you can move
+  them like any pipe). One of each
   stands on the first screen of every run.
 - There are no bonus pickups on the board. The only things that help are the
   slow tubes (narrow pipes and reservoirs) and the Flow-freeze / Reveal powers.

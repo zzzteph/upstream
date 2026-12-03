@@ -43,6 +43,7 @@ var _plate := Rect2()          ## Local coordinates.
 var _gauge := Vector2.ZERO     ## Local coordinates.
 var _avoid: Array = []         ## Local Rect2s.
 var _cover: Array = []         ## Local Rect2s.
+var _foot := INF               ## Local y the loops stay above (the menu's footer: version, language).
 var _straight := {}            ## Cells beside text or the plate, or behind a button: 1 = a loop may pass up/down, 2 = across, 0 = not at all.
 var _beside := {}              ## Cells beside the plate (the same, before the stems are found).
 var _x0 := 0.0                 ## Offsets that centre the pipe grid.
@@ -89,8 +90,8 @@ func _process(dt: float) -> void:
 		queue_redraw()
 		_pipes.queue_redraw()
 		_floor.queue_redraw()
+	# Only the water moves; the wall, pipes and floor are drawn once per layout.
 	_goo.queue_redraw()
-	queue_redraw()
 
 
 ## Where the nameplate and the menu's buttons are now (local coordinates).
@@ -99,6 +100,7 @@ func _read_layout() -> Array:
 	_gauge = Vector2.ZERO
 	_avoid = []
 	_cover = []
+	_foot = INF
 	if layout_source.is_valid():
 		var inv := get_global_transform().affine_inverse()
 		var lay: Dictionary = layout_source.call()
@@ -113,7 +115,8 @@ func _read_layout() -> Array:
 		for r in lay.get("cover", []):
 			if (r as Rect2).has_area():
 				_cover.append((inv * (r as Rect2)).abs())
-	var key: Array = [size, _plate.position.round(), _plate.size.round(), _gauge.round()]
+		_foot = (inv * Vector2(0.0, float(lay.get("foot", INF)))).y if lay.has("foot") else INF
+	var key: Array = [size, _plate.position.round(), _plate.size.round(), _gauge.round(), roundf(minf(_foot, 1e6))]
 	for r in _avoid + _cover:
 		key.append((r as Rect2).position.round())
 		key.append((r as Rect2).size.round())
@@ -198,7 +201,7 @@ func _build_loops(plate: Rect2, gauge: Vector2, relaxed: bool) -> void:
 				inside[cell] = true
 			var vbar := Rect2(ctr.x - body, full.position.y, body * 2.0, _cell)
 			var hbar := Rect2(full.position.x, ctr.y - body, _cell, body * 2.0)
-			if ctr.y > floor_y() - _cell * 0.1 or ctr.y < 0.0:
+			if ctr.y > _pipe_floor() - _cell * 0.1 or ctr.y < 0.0:
 				taken[cell] = true
 			var pg := plate.grow(4.0)
 			if cr.intersects(pg):
@@ -259,7 +262,7 @@ func _build_loops(plate: Rect2, gauge: Vector2, relaxed: bool) -> void:
 			taken[cell] = true
 	var cx := plate.get_center().x
 	var top_y := _y0 + _cell * (0.5 if _y0 > -_cell * 0.2 else 1.5)
-	var bot_y := floor_y() - _cell * 0.7
+	var bot_y := _pipe_floor() - _cell * 0.7
 	var used := {}
 	for s: int in [-1, 1]:
 		# The innermost loop starts right above the gauge (its mirror image on
@@ -440,6 +443,11 @@ func _loop_options(cell: Vector2i, entry: int, run: int, wp: int, targets: Array
 ## The top of the hazard strip along the floor.
 func floor_y() -> float:
 	return size.y - maxf(14.0, _cell * 0.3)
+
+
+## How low the loops may go: above the floor and the menu's footer row.
+func _pipe_floor() -> float:
+	return minf(floor_y(), _foot - _cell * 0.2)
 
 
 ## Seconds the water takes to get round (every loop at once: the longest at

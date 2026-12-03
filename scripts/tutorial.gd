@@ -247,7 +247,7 @@ func _process(dt: float) -> void:
 			# Open its hatch first, then what it is.
 			_explain(game.gen.first_accum, _by_device("Every hatch hides something. Tap this one to see what's under it.",
 					"Every hatch hides something. Click this one to see what's under it."),
-					tr("This big tank is an ACCUMULATOR. It's fixed in place, and the water takes %d times longer to fill it, so it buys you time.") % int(Tuning.RESERVOIR_FILL_FACTOR))
+					tr("This big tank is an ACCUMULATOR. You can move it like any pipe, and the water takes %d times longer to fill it, so it buys you time.") % int(Tuning.RESERVOIR_FILL_FACTOR))
 		Step.ONEWAY:
 			_explain(game.gen.first_oneway, _by_device("Tap this hatch too.", "Click this hatch too."),
 					tr("This brass pipe is STATIC: you can't move it, and the water only goes through it the way its arrows point. Build your way to it.")

@@ -326,10 +326,6 @@ static func draw_source(ci: CanvasItem, center: Vector2, T: float, tile: Tile, p
 	sb.bg_color = goo_col.darkened(0.25)
 	sb.set_corner_radius_all(int(T * 0.1))
 	ci.draw_style_box(sb, inner)
-	for i in 4:
-		var bx := inner.position.x + inner.size.x * fposmod(i * 0.29 + time * 0.07, 1.0)
-		var by := inner.end.y - inner.size.y * fposmod(i * 0.37 + time * 0.6, 1.0)
-		ci.draw_circle(Vector2(bx, by), T * 0.03, goo_col.lightened(0.5))
 	ci.draw_line(inner.position + Vector2(T * 0.06, T * 0.05), Vector2(inner.end.x - T * 0.06, inner.position.y + T * 0.05),
 			fade(Color.WHITE, 0.35), maxf(2.0, T * 0.03), aa)
 	# Pressure gauge: fills as the countdown runs out.

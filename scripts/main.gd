@@ -54,6 +54,7 @@ var held_piece := -1               ## Pipe item in hand (see Pieces.item), -1 = 
 var freezes := 0                   ## Flow-freeze charges.
 var reveals := 0                   ## Reveal charges.
 var freeze_timer := 0.0            ## Time left on a running freeze.
+var freeze_total := Tuning.FREEZE_TIME  ## How long the running freeze lasts in all.
 var freeze_started := -100.0       ## Game time the current freeze began.
 var _next_freeze_row := Tuning.FREEZE_AWARD_ROWS
 var _next_reveal_score := Tuning.REVEAL_AWARD_POINTS
@@ -128,6 +129,8 @@ var quality := 0
 var _frame_avg := 0.0
 var _slow_for := 0.0
 var _fps_timer := 0.0
+var _still_frames := 0       ## Frames the board has been still (paused, or under the menu).
+var _headless := DisplayServer.get_name() == "headless"
 
 
 func _ready() -> void:
@@ -385,10 +388,34 @@ func _process(dt: float) -> void:
 					Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 					height, score, State.keys()[state], grid.row_count()])
 	_mark("rows+debug")
-	renderer.redraw()
+	# Nothing on the board moves while paused, and the menu covers it all:
+	# draw it once more, then stop re-rendering it until that ends.
+	var still: bool = paused or ui.title_screen.visible
+	if not still or _still_frames < 2:
+		renderer.redraw()
+	if world_vp != null:
+		var upd := SubViewport.UPDATE_ALWAYS if not still or _still_frames < 2 else SubViewport.UPDATE_DISABLED
+		if world_vp.render_target_update_mode != upd:
+			world_vp.render_target_update_mode = upd
+		if world_view.visible == ui.title_screen.visible:
+			world_view.visible = not ui.title_screen.visible
+	_still_frames = _still_frames + 1 if still else 0
+	_cap_frame_rate()
 	_mark("redraw")
 	ui.refresh()
 	_mark("ui")
+
+
+## Phones and fast monitors refresh at up to 120-144 Hz: play runs at 60
+## frames a second, and the menu, pause and game-over screens (slow
+## animations only) at 30, which saves a lot of battery. Not in headless
+## runs (the tests), which go as fast as they can.
+func _cap_frame_rate() -> void:
+	if _headless:
+		return
+	var fps := 60 if (state == State.COUNTDOWN or state == State.RUNNING or state == State.SPILL) and not paused else 30
+	if Engine.max_fps != fps:
+		Engine.max_fps = fps
 
 
 ## ?prof: add the time since the last mark to `key`.
@@ -539,23 +566,26 @@ func _final_game_over() -> void:
 	ui.show_game_over(score, height, best, new_best, actions_per_second())
 
 
-## Back into the run: the water waits at the leak, frozen, so the player can
-## fix the way on. If the tile it was going into can't be changed (a rock, the
-## wall, a full or fixed pipe), the water is drained back a tile or more first
-## so the pipe it was in can be turned another way.
+## Back into the run (after the rewarded ad): the water drains back down its
+## pipes to the start of the current screen and stays frozen for
+## SECOND_CHANCE_FREEZE seconds, so the player can rebuild the way on.
 func _revive() -> void:
 	second_chance_used = true
-	var drained := 0
-	while drained < 4 and not _next_fixable():
+	# The water goes back to where the current screen starts (its lowest
+	# whole row), or further if the tile it heads into still can't be fixed.
+	var start := maxi(grid.floor_row + 1, ceili(cam.y))
+	var guard := 0
+	while guard < 400 and (flow.row > start or not _next_fixable()):
 		if not _drain_back():
 			break
-		drained += 1
+		guard += 1
 	flow.resume()
 	state = State.RUNNING
 	spill = {}
 	spill_timer = 0.0
 	last_reason = ""
-	freeze_timer = Tuning.FREEZE_TIME
+	freeze_timer = Tuning.SECOND_CHANCE_FREEZE
+	freeze_total = freeze_timer
 	freeze_started = time
 	hold_gauge = false
 	hold_key = false
@@ -732,6 +762,7 @@ func use_freeze() -> bool:
 	freezes -= 1
 	actions += 1
 	freeze_timer = Tuning.FREEZE_TIME
+	freeze_total = freeze_timer
 	freeze_started = time
 	sfx.play("freeze")
 	cam.add_shake(0.2)
@@ -1146,6 +1177,7 @@ func _compute_layout() -> void:
 		_layout_dirty = false
 		return
 	_layout_cache = lkey
+	_still_frames = 0  # Redraw a still board at its new size.
 	if win != null and win.size.x > 0:
 		# Pick the virtual resolution from the screen's real (logical) size, so
 		# phones get a smaller base and therefore bigger text and buttons.
@@ -1191,9 +1223,9 @@ func _compute_layout() -> void:
 	var n := Tuning.QUEUE_SIZE
 	var unlock := mode == "unlock"
 	if portrait:
-		# Board on top, a control bar along the bottom:
-		# [pause | score over the speed gauge] [freeze] [reveal] (classic mode:
-		# [pause over the queue] [score] [freeze] [reveal])
+		# Board on top, a control bar along the bottom: [score over the speed
+		# gauge] [freeze] [reveal] (classic mode: [queue] [score] [freeze]
+		# [reveal]); pause in the screen's top-right corner.
 		var bottom_h := (clampf(view_size.y * 0.21, 172.0, 220.0) if unlock else clampf(view_size.y * 0.2, 164.0, 214.0)) + safe_bottom
 		var avail_w := view_size.x - 40.0 - safe_left - safe_right
 		var avail_h := view_size.y - bottom_h
@@ -1201,23 +1233,25 @@ func _compute_layout() -> void:
 		var bw := T * Tuning.COLS
 		board_rect = Rect2(_px(safe_left + (view_size.x - safe_left - safe_right - bw) * 0.5), 0.0, bw, _px(view_size.y - bottom_h))
 		queue_rect = Rect2(8.0 + safe_left, board_rect.end.y + 6.0, view_size.x - 16.0 - safe_left - safe_right, bottom_h - 14.0 - safe_bottom)
-		var pause_h := 38.0
-		var s0 := minf(queue_rect.size.y - 32.0 - pause_h, 88.0)
+		var s0 := minf(queue_rect.size.y - 32.0, 88.0)
 		# Power buttons: big thumb targets at the right end of the bar.
 		var bar_h := queue_rect.size.y - 24.0
 		var pw := minf(bar_h * 0.78, 120.0)
 		reveal_rect = Rect2(queue_rect.end.x - 12.0 - pw, queue_rect.position.y + 12.0, pw, bar_h)
 		freeze_rect = Rect2(reveal_rect.position.x - 14.0 - pw, reveal_rect.position.y, pw, bar_h)
 		var x := queue_rect.position.x + 14.0
+		# Pause: a round-cornered button in the screen's top-right corner,
+		# under any camera cutout or status bar.
+		var ps := 50.0
+		pause_rect = Rect2(view_size.x - 10.0 - safe_right - ps, 10.0 + safe_top, ps, ps)
 		if unlock:
-			# The score along the top (pause at its right end), and below it
-			# three equal buttons: the speed gauge (slot 0), Freeze and Reveal.
+			# The score along the top, and below it three equal buttons: the
+			# speed gauge (slot 0), Freeze and Reveal.
 			var ix := queue_rect.position.x + 12.0
 			var iw := queue_rect.size.x - 24.0
 			var y0 := queue_rect.position.y + 10.0
 			var strip_h := 44.0
-			pause_rect = Rect2(ix + iw - strip_h, y0, strip_h, strip_h)
-			stats_rect = Rect2(ix + 4.0, y0, iw - strip_h - 14.0, strip_h)
+			stats_rect = Rect2(ix + 4.0, y0, iw - 8.0, strip_h)
 			var y1 := y0 + strip_h + 10.0
 			var bh := queue_rect.end.y - 12.0 - y1
 			var bw3 := (iw - 24.0) / 3.0
@@ -1225,9 +1259,7 @@ func _compute_layout() -> void:
 			freeze_rect = Rect2(ix + bw3 + 12.0, y1, bw3, bh)
 			reveal_rect = Rect2(ix + 2.0 * (bw3 + 12.0), y1, bw3, bh)
 		else:
-			var y := queue_rect.position.y + maxf(10.0, (queue_rect.size.y - pause_h - 10.0 - s0) * 0.5)
-			pause_rect = Rect2(x, y, s0, pause_h)
-			y += pause_h + 10.0
+			var y := queue_rect.position.y + maxf(10.0, (queue_rect.size.y - s0) * 0.5)
 			_slots.append(Rect2(x, y, s0, s0))
 			x += s0 + 12.0
 			# Classic: the next pieces in a 2 x 2 block beside the first one.
@@ -1318,10 +1350,16 @@ func _layout_classic_panel(panel_w: float, tall: bool, n: int) -> void:
 	stats_rect = Rect2(queue_rect.position.x + 10.0, y, panel_w - 20.0, stats_h)
 
 
+## Phones: the least share of the screen height kept clear at the top in
+## portrait (a punch-hole camera), whatever the system reports.
+const MIN_SAFE_TOP := 0.035
+
+
 ## How much of each screen edge is hidden (camera cutout, rounded corners,
 ## system bars), as fractions of the window: [top, right, bottom, left]. On
 ## Android from the system's safe area; on the web from the page's
 ## safe-area insets (zero unless the page runs under a notch).
+
 func _safe_fractions() -> Array:
 	var none := [0.0, 0.0, 0.0, 0.0]
 	var win := get_window()
@@ -1342,8 +1380,13 @@ func _safe_fractions() -> Array:
 		return none
 	var wp := Vector2(win.position)
 	var ws := Vector2(win.size)
-	return [maxf(0.0, safe.position.y - wp.y) / ws.y, maxf(0.0, wp.x + ws.x - safe.end.x) / ws.x,
+	var out := [maxf(0.0, safe.position.y - wp.y) / ws.y, maxf(0.0, wp.x + ws.x - safe.end.x) / ws.x,
 			maxf(0.0, wp.y + ws.y - safe.end.y) / ws.y, maxf(0.0, safe.position.x - wp.x) / ws.x]
+	# Some phones report no inset for a punch-hole camera while the game runs
+	# full screen: keep a camera's height clear along the top in portrait.
+	if ws.y > ws.x:
+		out[0] = maxf(out[0], MIN_SAFE_TOP)
+	return out
 
 
 ## A tile size that is a whole number of physical pixels, so atlas sprites stay crisp.

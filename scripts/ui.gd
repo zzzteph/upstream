@@ -418,6 +418,10 @@ var _best_caption: Label
 var logo: StationLogo
 var pause_screen: Control
 var over_screen: Control
+var _panels: Array = []          ## The pause, leak and second-chance panels: one size for all.
+var _panel_buttons: Array = []   ## [Button, tier] in those panels.
+var _stat_lines: Array = []      ## The game-over numbers (height, best, actions per second).
+var _offer_note: Label
 var offer_screen: Control     ## Second chance (rewarded ad): WATCH AD / NO THANKS, with a countdown bar.
 var privacy_link: Button      ## Small, at the foot of the menu: only where there are ads (Google Play needs it in the app).
 const PRIVACY_URL := "https://thenakedcat.games/games/upstream/policy.html"
@@ -469,6 +473,7 @@ const STEEL_DARK := Color("161e24")
 const STEEL_EDGE := Color("5a6b75")
 const WATER := Color("3ab4ff")
 const HAZARD := Color("ffc928")
+const LEAK := Color("ff6a3a")
 
 
 ## A steel plate with a rivet in each corner.
@@ -752,15 +757,16 @@ func _build_title() -> void:
 	new_game_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_style_button(new_game_button, STEEL, HAZARD)
 	vb.add_child(new_game_button)
-	privacy_link = _button("Privacy policy", func(): OS.shell_open(PRIVACY_URL), 120)
+	# The privacy policy link sits beside the version, at the foot (see
+	# _place_lang_button).
+	privacy_link = _button("Privacy policy", func(): OS.shell_open(PRIVACY_URL), 0)
 	privacy_link.flat = true
-	privacy_link.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	privacy_link.add_theme_font_size_override("font_size", 14)
-	privacy_link.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
+	privacy_link.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
 	privacy_link.add_theme_constant_override("outline_size", 0)
-	privacy_link.custom_minimum_size = Vector2(120, 28)
+	privacy_link.custom_minimum_size = Vector2(0, 28)
 	privacy_link.visible = false
-	vb.add_child(privacy_link)
+	title_screen.add_child(privacy_link)
 	# Valvy, the gauge on the nameplate: tap it and it plays a game.
 	mascot = Mascot.new()
 	mascot.logo = logo
@@ -771,10 +777,18 @@ func _build_title() -> void:
 	# NEW GAME and keep clear of the text.
 	backdrop.layout_source = func() -> Dictionary:
 		var pr := logo.plate_rect()
-		var avoid: Array = [best_box.get_global_rect(), lang_button.get_global_rect(), version_label.get_global_rect()]
-		if privacy_link.visible:
-			avoid.append(privacy_link.get_global_rect())
-		return {"plate": Rect2(logo.get_global_rect().position + pr.position, pr.size), "avoid": avoid,
+		var avoid: Array = [best_box.get_global_rect()]
+		# The footer (version, privacy link, language) is a row the loops stay
+		# above; the language button may sit at the top instead.
+		var foot := version_label.get_global_rect().position.y
+		var footer: Array = [lang_button, privacy_link] if privacy_link.visible else [lang_button]
+		for f: Control in footer:
+			var fr := f.get_global_rect()
+			if fr.position.y > game.view_size.y * 0.6:
+				foot = minf(foot, fr.position.y)
+			else:
+				avoid.append(fr)
+		return {"plate": Rect2(logo.get_global_rect().position + pr.position, pr.size), "avoid": avoid, "foot": foot,
 				"gauge": logo.get_global_rect().position + logo.gauge_center(), "cover": [new_game_button.get_global_rect()]}
 	# The language, at the foot of the menu (bottom right).
 	lang_button = LangButton.new()
@@ -795,41 +809,143 @@ func _build_title() -> void:
 
 func _build_pause() -> void:
 	pause_screen = _overlay()
-	var panel := RivetPanel.new()
-	_center_of(pause_screen).add_child(panel)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
-	panel.add_child(vb)
-	vb.add_child(_slabel("PAUSED", 64, WATER.lightened(0.3), 14))
-	vb.add_child(_button("RESUME", func(): game.toggle_pause()))
-	vb.add_child(_button("RESTART", func(): game.play_again()))
-	vb.add_child(_button("MAIN MENU", func(): game.go_to_title()))
+	var vb := _panel_screen(pause_screen, "PAUSED", WATER.lightened(0.3))
+	vb.add_child(_gap(10))
+	vb.add_child(_panel_button("RESUME", func(): game.toggle_pause(), 0))
+	vb.add_child(_panel_button("RESTART", func(): game.play_again(), 1))
+	vb.add_child(_panel_button("MAIN MENU", func(): game.go_to_title(), 2))
 
 
 func _build_over() -> void:
 	over_screen = _overlay()
-	var panel := RivetPanel.new()
-	_center_of(over_screen).add_child(panel)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	panel.add_child(vb)
-	vb.add_child(_slabel("LEAK DETECTED", 64, Color("ff6a3a"), 14))
-	over_score = _slabel("", 54, Color.WHITE, 12)
+	var vb := _panel_screen(over_screen, "LEAK DETECTED", LEAK)
+	over_score = _slabel("", 80, Color.WHITE, 14)
 	vb.add_child(over_score)
-	over_height = _label("", 26, WATER.lightened(0.3), 6)
-	vb.add_child(over_height)
-	over_best = _label("", 26, Color("ffd23a"), 6)
-	vb.add_child(over_best)
-	over_speed = _label("", 22, Color("9dff8a"), 6)
-	vb.add_child(over_speed)
-	over_new = _label("NEW BEST!", 36, Color("ffd23a"), 10)
+	# The numbers: all alike (the same size, colour and outline).
+	for i in 3:
+		var l := _slabel("", 36, Color("d8e6ee"), 7)
+		_stat_lines.append(l)
+		vb.add_child(l)
+	over_height = _stat_lines[0]
+	over_best = _stat_lines[1]
+	over_speed = _stat_lines[2]
+	over_new = _slabel("NEW BEST!", 36, Color("ffd23a"), 10)
 	vb.add_child(over_new)
+	vb.add_child(_gap(10))
+	vb.add_child(_panel_button("PLAY AGAIN", func(): game.play_again(), 0))
+	vb.add_child(_panel_button("MAIN MENU", func(): game.go_to_title(), 2))
+
+
+## An overlay's steel panel (the pause, leak and second-chance panels are all
+## one size): the title at the top, then the box for the rest.
+func _panel_screen(o: Control, title: String, col: Color) -> VBoxContainer:
+	var panel := RivetPanel.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_center_of(o).add_child(panel)
+	_panels.append(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(vb)
+	var t := _slabel(title, 60, col, 14)
+	t.name = "Title"
+	vb.add_child(t)
+	return vb
+
+
+## The pause, leak and second-chance panels: one size for all, as wide as
+## the screen allows (up to 560) and as tall as the tallest needs; big,
+## well-spaced buttons.
+func _fit_panels() -> void:
+	var vs: Vector2 = game.view_size
+	var short := vs.y < 640.0
+	var w := clampf(vs.x - 32.0 - game.safe_left - game.safe_right, 280.0, 560.0)
+	for e in _panel_buttons:
+		var b: Button = e[0]
+		var tier: int = e[1]
+		var h: float = [84.0, 74.0, 64.0][tier] * (0.78 if short else 1.0)
+		b.custom_minimum_size = Vector2(0, h)
+		b.add_theme_font_size_override("font_size", int([36, 30, 26][tier] * (0.82 if short else 1.0)))
+	for p in _panels:
+		(p.get_child(0) as VBoxContainer).add_theme_constant_override("separation", 10 if short else 16)
+	# The note is broken into lines here, at the panel's width (an autowrapped
+	# label can measure as one letter per line before it's laid out).
+	var note := tr("Watch an ad: the water goes back to the start of the screen and freezes for %d seconds.") % int(Tuning.SECOND_CHANCE_FREEZE)
+	_offer_note.text = wrap_text(note, _offer_note.get_theme_font("font"), _offer_note.get_theme_font_size("font_size"), w - 60.0)
+	var was := over_new.visible
+	over_new.visible = true  # (Room for NEW BEST! whether or not it shows.)
+	var tall := 0.0
+	for p in _panels:
+		p.custom_minimum_size = Vector2(w, 0)
+		tall = maxf(tall, p.get_combined_minimum_size().y)
+	over_new.visible = was
+	for p in _panels:
+		p.custom_minimum_size = Vector2(w, minf(tall, vs.y - 24.0))
+
+
+## `text` with line breaks so no line is wider than `width` in `font` at `fs`.
+static func wrap_text(text: String, font: Font, fs: int, width: float) -> String:
+	var lines: Array = []
+	var line := ""
+	for word in text.split(" ", false):
+		var tryl := word if line == "" else line + " " + word
+		if line != "" and font.get_string_size(tryl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width:
+			lines.append(line)
+			line = word
+		else:
+			line = tryl
+	if line != "":
+		lines.append(line)
+	return "\n".join(lines)
+
+
+## A spacer (it must not swallow taps).
+func _gap(h: float) -> Control:
 	var sp := Control.new()
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Spacers must not swallow taps.
-	sp.custom_minimum_size = Vector2(0, 8)
-	vb.add_child(sp)
-	vb.add_child(_button("PLAY AGAIN", func(): game.play_again()))
-	vb.add_child(_button("MAIN MENU", func(): game.go_to_title()))
+	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sp.custom_minimum_size = Vector2(0, h)
+	return sp
+
+
+## A panel button, the full width of the panel. Tier 0: the main one (big,
+## hazard trim, like NEW GAME); 1: water-blue; 2: a quieter, smaller one.
+func _panel_button(text: String, cb: Callable, tier: int) -> Button:
+	var b := _button(text, cb, 0)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if tier == 0:
+		_style_button(b, STEEL, HAZARD)
+	elif tier == 2:
+		_style_button(b, STEEL_DARK, Color("6b7d89"))
+		b.add_theme_color_override("font_color", Color("c9d6dd"))
+	_panel_buttons.append([b, tier])
+	return b
+
+
+## Pops an overlay's panel in: a quick swell from small with a wobble (and,
+## for a leak, a red flash on the title and the score counting up).
+func _pop_in(o: Control, leak := false) -> void:
+	o.visible = true
+	o.modulate.a = 0.0
+	var panel: Control = _center_of(o).get_child(0)
+	panel.pivot_offset = panel.get_combined_minimum_size() * 0.5
+	panel.scale = Vector2(0.55, 0.55) if leak else Vector2(0.85, 0.85)
+	panel.rotation = -0.08 if leak else 0.0
+	var tw := create_tween().set_parallel()
+	tw.tween_property(o, "modulate:a", 1.0, 0.18)
+	tw.tween_property(panel, "scale", Vector2.ONE, 0.5 if leak else 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if leak:
+		tw.tween_property(panel, "rotation", 0.0, 0.7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		var title: Label = panel.find_child("Title", true, false)
+		if title != null:
+			title.pivot_offset = title.size * 0.5
+			var fl := create_tween()
+			for i in 3:
+				fl.tween_property(title, "modulate", Color(2.2, 2.2, 2.2), 0.08)
+				fl.tween_property(title, "modulate", Color.WHITE, 0.14)
+			var sh := create_tween()
+			for i in 6:
+				sh.tween_property(title, "rotation", 0.05 * (1.0 if i % 2 == 0 else -1.0) * (1.0 - i / 6.0), 0.05)
+			sh.tween_property(title, "rotation", 0.0, 0.05)
 
 
 ## The language list: every language by its own name; the current one
@@ -861,6 +977,7 @@ func show_languages() -> void:
 		var b := _button(e[1], func():
 			Lang.set_language(code, true)
 			lang_button.fit()
+			_last_view = Vector2.ZERO  # Re-fit the panels to the new words.
 			lang_screen.visible = false, 150 if narrow else 190)
 		b.custom_minimum_size.y = 48 if narrow else 54
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # Each in its own language.
@@ -894,19 +1011,21 @@ func _place_lang_button() -> void:
 	if version_label.position != vp:
 		version_label.position = vp
 		version_label.size = vs
+	if privacy_link.visible:
+		var ps := privacy_link.get_combined_minimum_size()
+		var pp := Vector2(vp.x + vs.x + 10.0, vp.y + (vs.y - ps.y) * 0.5)
+		if privacy_link.position != pp or privacy_link.size != ps:
+			privacy_link.position = pp
+			privacy_link.size = ps
 
 
 func _build_offer() -> void:
 	offer_screen = _overlay()
-	var panel := RivetPanel.new()
-	_center_of(offer_screen).add_child(panel)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 12)
-	panel.add_child(vb)
-	vb.add_child(_slabel("LEAK DETECTED", 64, Color("ff6a3a"), 14))
-	vb.add_child(_slabel("SECOND CHANCE?", 34, WATER.lightened(0.3), 8))
-	var note := _label("Watch an ad: the water stops at the leak\nand you get time to fix it.", 20, Color(1, 1, 1, 0.85), 5)
-	vb.add_child(note)
+	var vb := _panel_screen(offer_screen, "LEAK DETECTED", LEAK)
+	vb.add_child(_slabel("SECOND CHANCE?", 36, WATER.lightened(0.3), 8))
+	_offer_note = _slabel("", 24, Color(1, 1, 1, 0.85), 5)
+	_offer_note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # (Set, translated, in _fit_panels.)
+	vb.add_child(_offer_note)
 	# How long the offer lasts: a bar that drains.
 	offer_track = ColorRect.new()
 	offer_track.color = Color(1, 1, 1, 0.12)
@@ -917,10 +1036,11 @@ func _build_offer() -> void:
 	offer_fill.color = Color("9dff8a")
 	offer_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	offer_track.add_child(offer_fill)
-	offer_watch = _button("WATCH AD", func(): game.accept_second_chance())
+	vb.add_child(_gap(6))
+	offer_watch = _panel_button("WATCH AD", func(): game.accept_second_chance(), 0)
 	_style_button(offer_watch, Color("1d3a1f"), Color("5fbf55"))
 	vb.add_child(offer_watch)
-	vb.add_child(_button("NO THANKS", func(): game.decline_second_chance()))
+	vb.add_child(_panel_button("NO THANKS", func(): game.decline_second_chance(), 2))
 
 
 # --- screens --------------------------------------------------------------------------------
@@ -949,12 +1069,13 @@ func show_play() -> void:
 ## After a leak, when a rewarded ad is ready: the second-chance offer.
 func show_second_chance() -> void:
 	over_screen.visible = false
-	offer_screen.visible = true
-	offer_screen.modulate.a = 0.0
-	create_tween().tween_property(offer_screen, "modulate:a", 1.0, 0.25)
+	_pop_in(offer_screen, true)
+	game.sfx.play("click")
 
 
 func show_pause(p: bool) -> void:
+	if p and not pause_screen.visible:
+		_pop_in(pause_screen)
 	pause_screen.visible = p
 
 
@@ -966,9 +1087,16 @@ func show_game_over(score: int, height: int, best: int, is_new: bool, aps := 0.0
 	over_best.text = tr("BEST  %d") % best
 	over_speed.text = tr("%.1f ACTIONS PER SECOND") % aps
 	over_new.visible = is_new
-	over_screen.visible = true
-	over_screen.modulate.a = 0.0
-	create_tween().tween_property(over_screen, "modulate:a", 1.0, 0.35)
+	_fit_panels()
+	_pop_in(over_screen, not offer_screen.visible)
+	# The score counts up; the lines below come in one by one.
+	if score > 0:
+		create_tween().tween_method(func(v: float): over_score.text = "%d" % roundi(v), 0.0, float(score), 0.8) \
+				.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(0.15)
+	for i in _stat_lines.size() + 1:
+		var l: Label = over_new if i == _stat_lines.size() else _stat_lines[i]
+		l.modulate.a = 0.0
+		create_tween().tween_property(l, "modulate:a", 1.0, 0.25).set_delay(0.35 + 0.15 * i)
 
 
 func show_banner(text: String) -> void:
@@ -1112,7 +1240,7 @@ func _refresh_powers() -> void:
 			b.modulate.a = dim
 	# A running freeze: ice on the Freeze button, draining as it runs out.
 	var left: float = game.freeze_timer
-	var prog := clampf(left / Tuning.FREEZE_TIME, 0.0, 1.0) if left > 0.0 else 0.0
+	var prog := clampf(left / maxf(0.1, game.freeze_total), 0.0, 1.0) if left > 0.0 else 0.0
 	if btn_freeze.progress != prog:
 		btn_freeze.progress = prog
 		btn_freeze.seconds = left
@@ -1158,16 +1286,19 @@ func _apply_layout() -> void:
 	var bw := minf(320.0, vs.x - 2.0 * TitleBackdrop.side_gap(vs))  # (Room for the pipes beside it.)
 	var sep := 16.0 if short else 26.0
 	_title_box.add_theme_constant_override("separation", int(sep))
-	_best_caption.add_theme_font_size_override("font_size", 13 if short else 17)
-	best_label.add_theme_font_size_override("font_size", 26 if short else 36)
-	var best_h := 48.0 if short else 64.0
-	var used := bh + 2.0 * sep + best_h + 60.0 + (28.0 + sep if privacy_link.visible else 0.0)
+	_best_caption.add_theme_font_size_override("font_size", 18 if short else 26)
+	best_label.add_theme_font_size_override("font_size", 34 if short else 64)
+	best_label.add_theme_constant_override("outline_size", 7 if short else 12)
+	var best_h := 58.0 if short else 104.0
+	var used := bh + 2.0 * sep + best_h + 60.0
 	# (Leaving room at the sides for the menu's pipes to loop past it.)
 	logo.fit_width(vs.x - 2.0 * TitleBackdrop.side_gap(vs), maxf(60.0, minf(vs.y * (0.3 if short else 0.36), vs.y - used)))
 	_stats_key = []
 	new_game_button.custom_minimum_size = Vector2(bw, bh)
 	new_game_button.add_theme_font_size_override("font_size", 28 if short else 34)
+	_fit_panels()
 	banner.position = Vector2(0, -vs.y * 0.22)
 	banner.size = vs
-	toast.position = Vector2(20, -vs.y * 0.5 + game.hud_h + 40 + game.safe_top)
+	# Well below any camera cutout, over the top part of the board.
+	toast.position = Vector2(20, -vs.y * 0.5 + game.hud_h + maxf(vs.y * 0.12, game.safe_top + 70.0))
 	toast.size = Vector2(vs.x - 40, vs.y)

@@ -50,6 +50,35 @@ func leak_at_rock() -> void:
 		g += 1
 
 
+## A run with a straight pipe up column 3 from the pump to as high as the
+## board goes (up to row 16) and a rock above it; returns the top pipe's row
+## once the water has leaked (the offer is up).
+func leak_high() -> int:
+	game.start_run()
+	await frames(1)
+	var n := mini(16, game.grid.top_row - 1)
+	for r in range(1, n + 1):
+		var t: Tile = game.grid.get_tile(3, r)
+		t.hidden = false
+		t.kind = Tile.EMPTY
+		t.clear_pipe()
+		t.set_item(P.V)
+		game.grid.touch(r)
+	var rock: Tile = game.grid.get_tile(3, n + 1)
+	rock.hidden = false
+	rock.clear_pipe()
+	rock.kind = Tile.ROCK
+	rock.piece = -1
+	game.grid.touch(n + 1)
+	game._start_flow()
+	game.activate_fast_forward()
+	var g := 0
+	while game.state != game.State.GAMEOVER and g < 60 * 60:
+		await frames(1)
+		g += 1
+	return n
+
+
 func frames(n: int) -> void:
 	for i in n:
 		await process_frame
@@ -818,8 +847,9 @@ func _run() -> void:
 	var sc_leak: int = game.score
 	click(game.ui.offer_watch.get_global_rect().get_center())
 	await frames(20)
-	check(game.ads.shown_rewarded == 1 and game.state == S.RUNNING and game.flow.active and game.second_chance_used and game.freeze_timer > 0.0,
-			"watching the ad brings the water back, frozen so you can fix the leak")
+	check(game.ads.shown_rewarded == 1 and game.state == S.RUNNING and game.flow.active and game.second_chance_used
+			and game.freeze_timer > Tuning.FREEZE_TIME and game.freeze_timer <= Tuning.SECOND_CHANCE_FREEZE,
+			"watching the ad brings the water back, frozen for %d seconds so you can fix the leak" % int(Tuning.SECOND_CHANCE_FREEZE))
 	check(game.flow.row == 0 and not game.grid.get_tile(3, 1).has_goo() and game.score == sc_leak - Tuning.SCORE_TUBE,
 			"with a rock ahead, the water drains back a tile so that pipe can be turned another way")
 	guard = 0
@@ -830,6 +860,20 @@ func _run() -> void:
 	await leak_at_rock()
 	await frames(int(Tuning.SECOND_CHANCE_OFFER * 60.0) + 5)
 	check(game.offer_time == 0.0 and game.ui.over_screen.visible and not game.ui.offer_screen.visible, "the offer runs out by itself")
+	# A leak high up: the ad sends the water back down to the start of the screen.
+	var top_n := await leak_high()
+	var cam_at_leak: float = game.cam.y
+	var screen_start := maxi(game.grid.floor_row + 1, ceili(cam_at_leak))
+	var row_at_leak: int = game.flow.row
+	click(game.ui.offer_watch.get_global_rect().get_center())
+	await frames(20)
+	check(game.state == S.RUNNING and row_at_leak >= top_n - 1 and game.flow.row <= maxi(screen_start, 1) and game.flow.row < row_at_leak - 1
+			and game.freeze_timer > Tuning.FREEZE_TIME,
+			"after the ad, a leak at row %d drains back to the start of the screen (row %d, screen from %d), frozen" % [row_at_leak, game.flow.row, screen_start])
+	guard = 0
+	while game.state != S.GAMEOVER and guard < 60 * 60:
+		await frames(1)
+		guard += 1
 	# A full-screen ad between runs: every few game overs, never on top of a run.
 	game.ads._runs_since = Ads.INTERSTITIAL_EVERY
 	game.ads._last_ad = -1.0e9

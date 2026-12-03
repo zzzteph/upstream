@@ -119,8 +119,7 @@ func _make_oneway(t: Tile, entry: int, exit: int) -> void:
 
 func _make_reservoir(t: Tile, piece: int) -> void:
 	t.piece = piece
-	t.fixed = true
-	t.special = Tile.SP_RESERVOIR
+	t.special = Tile.SP_RESERVOIR  # Not fixed: the player can move it.
 
 
 # --- row construction ----------------------------------------------------------
@@ -260,7 +259,7 @@ func _fill_unlock(tiles: Array, need: Dictionary, r: int) -> void:
 	for c in Tuning.COLS:
 		var t: Tile = tiles[c]
 		t.hidden = true
-		if t.kind != Tile.EMPTY or t.fixed:
+		if t.kind != Tile.EMPTY or t.fixed or t.special == Tile.SP_RESERVOIR:
 			continue
 		if need.has(c):
 			needed.append(P.piece_for(need[c][0], need[c][1]))

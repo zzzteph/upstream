@@ -49,12 +49,18 @@ func has_goo() -> bool:
 
 ## The pipe here as an item (piece + narrow flag), or -1.
 func get_item() -> int:
-	return Pieces.item(piece, narrow) if piece >= 0 else -1
+	if piece < 0:
+		return -1
+	return Pieces.item(piece, narrow) | (Pieces.RESERVOIR_BIT if special == SP_RESERVOIR else 0)
 
 
 func set_item(it: int) -> void:
 	piece = Pieces.item_piece(it) if it >= 0 else -1
 	narrow = it >= 0 and Pieces.item_narrow(it)
+	if it >= 0 and Pieces.item_reservoir(it):
+		special = SP_RESERVOIR
+	elif special == SP_RESERVOIR:
+		special = SP_NONE
 
 
 func clear_pipe() -> void:

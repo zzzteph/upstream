@@ -20,6 +20,7 @@ const BUBBLE_FOR := 4.5     ## ...and how long each stays.
 var logo: StationLogo
 var backdrop                 ## TitleBackdrop: how full the menu's pipes are.
 var bubble_text := "WATCH ME PLAY!"
+var _drawn: Array = []
 var _hover := false
 var _down := false
 var _t := 0.0
@@ -65,13 +66,21 @@ func _process(dt: float) -> void:
 		size = want.size
 	var lv: float = backdrop.fill_level() if backdrop != null else 0.66
 	logo.set_gauge(lv, "happy" if _hover or lv > 0.97 else "normal")
-	queue_redraw()
+	# Redraw only while the speech bubble fades in or out, or moves.
+	var key := [_bubble_alpha(), size, global_position, TranslationServer.get_locale()]
+	if key != _drawn:
+		_drawn = key
+		queue_redraw()
+
+
+func _bubble_alpha() -> float:
+	var cyc := fposmod(_t, BUBBLE_EVERY)
+	return 1.0 if _hover else clampf(minf((cyc - 1.0) * 4.0, (1.0 + BUBBLE_FOR - cyc) * 4.0), 0.0, 1.0)
 
 
 ## The speech bubble, above the gauge.
 func _draw() -> void:
-	var cyc := fposmod(_t, BUBBLE_EVERY)
-	var a := 1.0 if _hover else clampf(minf((cyc - 1.0) * 4.0, (1.0 + BUBBLE_FOR - cyc) * 4.0), 0.0, 1.0)
+	var a := _bubble_alpha()
 	if a <= 0.0 or bubble_text == "" or logo == null:
 		return
 	var said := tr(bubble_text)

@@ -61,6 +61,7 @@ const START_POWERS := 1              ## Flow-freezes and Reveals you start every
 const FREEZE_AWARD_ROWS := 25        ## Every this many rows climbed: +1 Flow-freeze.
 const REVEAL_AWARD_POINTS := 50      ## Every this many points scored: +1 Reveal.
 const FREEZE_TIME := 8.0             ## Seconds the flow stays frozen.
+const SECOND_CHANCE_FREEZE := 10.0   ## Seconds the flow stays frozen after the second-chance ad.
 const SECOND_CHANCE_OFFER := 6.0     ## Seconds to take the second-chance offer after a leak (Android, rewarded ad).
 
 # --- Scoring ----------------------------------------------------------------
