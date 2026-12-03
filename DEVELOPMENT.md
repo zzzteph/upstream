@@ -252,7 +252,7 @@ phones and tablets, a mouse on a laptop even with a touch screen).
 
 ## Android (Google Play)
 
-The app is `com.thenakedcat.upstream`, "Upstream" by The Naked Cat. Two
+The app is `games.thenakedcat.upstream`, "Upstream" by The Naked Cat. Two
 export presets: **Android** (the App Bundle for Google Play) and **Android
 APK** (to install directly on a phone). Both use Godot's Gradle build, target
 Android 16 (API 36), play in portrait, full screen (immersive), with the
