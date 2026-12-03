@@ -9,7 +9,7 @@ CÓMO SE JUEGA
 • Mantén pulsado el indicador de velocidad para acelerar el agua y ganar hasta 4x puntos.
 
 LO QUE ENCONTRARÁS
-• Acumuladores: grandes depósitos que se llenan despacio y te dan tiempo.
+• Acumuladores: grandes depósitos que se llenan despacio y te dan tiempo. Puedes moverlos como cualquier tubería.
 • Tuberías de latón: fijas, de un solo sentido... y valen 5x puntos.
 • Tuberías lentas: tuberías finas por las que el agua avanza despacio.
 • Rocas: rodéalas con tu camino.

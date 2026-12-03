@@ -9,7 +9,7 @@ NASIL OYNANIR
 • Suyu hızlandırmak ve 4 kata kadar puan almak için hız göstergesine basılı tut.
 
 SENİ NELER BEKLİYOR
-• Akümülatörler: yavaş dolan ve sana zaman kazandıran büyük tanklar.
+• Akümülatörler: yavaş dolan ve sana zaman kazandıran büyük tanklar. Onları her boru gibi taşıyabilirsin.
 • Pirinç borular: sabit, tek yönlü - ve 5 kat puan değerinde.
 • Yavaş borular: suyun içinden süründüğü ince borular.
 • Kayalar: yolunu etraflarından kur.

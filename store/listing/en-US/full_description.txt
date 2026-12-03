@@ -9,7 +9,7 @@ HOW IT PLAYS
 • Hold the speed gauge to hurry the water and score up to 4x the points.
 
 WHAT YOU'LL FIND
-• Accumulators: big tanks that fill slowly and buy you time.
+• Accumulators: big tanks that fill slowly and buy you time. Move them like any pipe.
 • Brass pipes: static, one-way - and worth 5x the points.
 • Slow pipes: thin pipes the water crawls through.
 • Rocks: build your way around them.

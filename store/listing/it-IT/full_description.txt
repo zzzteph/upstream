@@ -9,7 +9,7 @@ COME SI GIOCA
 • Tieni premuto l'indicatore di velocità per far correre l'acqua e fare fino a 4x punti.
 
 COSA TROVERAI
-• Accumulatori: grandi serbatoi che si riempiono piano e ti fanno guadagnare tempo.
+• Accumulatori: grandi serbatoi che si riempiono piano e ti fanno guadagnare tempo. Puoi spostarli come qualsiasi tubo.
 • Tubi di ottone: fissi, a senso unico - e valgono 5x punti.
 • Tubi lenti: tubi sottili in cui l'acqua striscia.
 • Rocce: costruisci la strada intorno a loro.

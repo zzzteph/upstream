@@ -51,7 +51,7 @@ HOW IT PLAYS
 • Hold the speed gauge to hurry the water and score up to 4x the points.
 
 WHAT YOU'LL FIND
-• Accumulators: big tanks that fill slowly and buy you time.
+• Accumulators: big tanks that fill slowly and buy you time. Move them like any pipe.
 • Brass pipes: static, one-way - and worth 5x the points.
 • Slow pipes: thin pipes the water crawls through.
 • Rocks: build your way around them.
@@ -97,7 +97,7 @@ Upstream — бесконечная головоломка с трубами, к
 • Держите датчик скорости, чтобы ускорить воду и получать до 4x очков.
 
 ЧТО ВАС ЖДЁТ
-• Аккумуляторы: большие баки наполняются медленно и дают вам время.
+• Аккумуляторы: большие баки наполняются медленно и дают вам время. Их можно переставлять, как любую трубу.
 • Латунные трубы: неподвижные, пропускают воду в одну сторону — и дают 5x очков.
 • Медленные трубы: тонкие трубы, по которым вода ползёт.
 • Камни: стройте путь в обход.
@@ -143,7 +143,7 @@ Upstream — нескінченна головоломка з трубами, щ
 • Тримайте датчик швидкості, щоб прискорити воду й отримувати до 4x очок.
 
 ЩО НА ВАС ЧЕКАЄ
-• Акумулятори: великі баки наповнюються повільно й дають вам час.
+• Акумулятори: великі баки наповнюються повільно й дають вам час. Їх можна переставляти, як будь-яку трубу.
 • Латунні труби: нерухомі, пропускають воду в один бік — і дають 5x очок.
 • Повільні труби: тонкі труби, якими вода повзе.
 • Каміння: прокладайте шлях в обхід.
@@ -189,7 +189,7 @@ CÓMO SE JUEGA
 • Mantén pulsado el indicador de velocidad para acelerar el agua y ganar hasta 4x puntos.
 
 LO QUE ENCONTRARÁS
-• Acumuladores: grandes depósitos que se llenan despacio y te dan tiempo.
+• Acumuladores: grandes depósitos que se llenan despacio y te dan tiempo. Puedes moverlos como cualquier tubería.
 • Tuberías de latón: fijas, de un solo sentido... y valen 5x puntos.
 • Tuberías lentas: tuberías finas por las que el agua avanza despacio.
 • Rocas: rodéalas con tu camino.
@@ -235,7 +235,7 @@ COMO JOGAR
 • Segure o medidor de velocidade para apressar a água e ganhar até 4x pontos.
 
 O QUE VOCÊ VAI ENCONTRAR
-• Acumuladores: tanques grandes que enchem devagar e te dão tempo.
+• Acumuladores: tanques grandes que enchem devagar e te dão tempo. Dá para movê-los como qualquer cano.
 • Canos de latão: fixos, de mão única - e valem 5x pontos.
 • Canos lentos: canos finos por onde a água rasteja.
 • Pedras: construa o caminho em volta delas.
@@ -281,7 +281,7 @@ SO WIRD GESPIELT
 • Halte die Tempoanzeige gedrückt, um das Wasser zu beschleunigen und bis zu 4x Punkte zu holen.
 
 WAS DICH ERWARTET
-• Speicher: große Tanks, die sich langsam füllen und dir Zeit verschaffen.
+• Speicher: große Tanks, die sich langsam füllen und dir Zeit verschaffen. Du kannst sie wie jedes Rohr verschieben.
 • Messingrohre: fest, nur in eine Richtung – und 5x Punkte wert.
 • Langsame Rohre: dünne Rohre, durch die das Wasser kriecht.
 • Felsen: bau deinen Weg um sie herum.
@@ -327,7 +327,7 @@ COMMENT JOUER
 • Maintiens la jauge de vitesse pour presser l'eau et marquer jusqu'à 4x plus de points.
 
 CE QUI T'ATTEND
-• Accumulateurs : de gros réservoirs qui se remplissent lentement et te font gagner du temps.
+• Accumulateurs : de gros réservoirs qui se remplissent lentement et te font gagner du temps. Tu peux les déplacer comme n'importe quel tuyau.
 • Tuyaux en laiton : fixes, à sens unique... et ils valent 5x les points.
 • Tuyaux lents : des tuyaux fins où l'eau avance au ralenti.
 • Rochers : construis ton chemin autour.
@@ -373,7 +373,7 @@ COME SI GIOCA
 • Tieni premuto l'indicatore di velocità per far correre l'acqua e fare fino a 4x punti.
 
 COSA TROVERAI
-• Accumulatori: grandi serbatoi che si riempiono piano e ti fanno guadagnare tempo.
+• Accumulatori: grandi serbatoi che si riempiono piano e ti fanno guadagnare tempo. Puoi spostarli come qualsiasi tubo.
 • Tubi di ottone: fissi, a senso unico - e valgono 5x punti.
 • Tubi lenti: tubi sottili in cui l'acqua striscia.
 • Rocce: costruisci la strada intorno a loro.
@@ -419,7 +419,7 @@ JAK GRAĆ
 • Przytrzymaj wskaźnik prędkości, aby przyspieszyć wodę i zdobywać do 4x punktów.
 
 CO CIĘ CZEKA
-• Akumulatory: duże zbiorniki, które napełniają się powoli i dają ci czas.
+• Akumulatory: duże zbiorniki, które napełniają się powoli i dają ci czas. Możesz je przestawiać jak każdą rurę.
 • Mosiężne rury: stałe, jednokierunkowe – i warte 5x punktów.
 • Wolne rury: cienkie rury, przez które woda się wlecze.
 • Skały: buduj drogę dookoła nich.
@@ -465,7 +465,7 @@ NASIL OYNANIR
 • Suyu hızlandırmak ve 4 kata kadar puan almak için hız göstergesine basılı tut.
 
 SENİ NELER BEKLİYOR
-• Akümülatörler: yavaş dolan ve sana zaman kazandıran büyük tanklar.
+• Akümülatörler: yavaş dolan ve sana zaman kazandıran büyük tanklar. Onları her boru gibi taşıyabilirsin.
 • Pirinç borular: sabit, tek yönlü - ve 5 kat puan değerinde.
 • Yavaş borular: suyun içinden süründüğü ince borular.
 • Kayalar: yolunu etraflarından kur.

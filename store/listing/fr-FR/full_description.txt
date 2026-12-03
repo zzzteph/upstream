@@ -9,7 +9,7 @@ COMMENT JOUER
 • Maintiens la jauge de vitesse pour presser l'eau et marquer jusqu'à 4x plus de points.
 
 CE QUI T'ATTEND
-• Accumulateurs : de gros réservoirs qui se remplissent lentement et te font gagner du temps.
+• Accumulateurs : de gros réservoirs qui se remplissent lentement et te font gagner du temps. Tu peux les déplacer comme n'importe quel tuyau.
 • Tuyaux en laiton : fixes, à sens unique... et ils valent 5x les points.
 • Tuyaux lents : des tuyaux fins où l'eau avance au ralenti.
 • Rochers : construis ton chemin autour.
