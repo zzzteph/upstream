@@ -14,7 +14,7 @@ extends Control
 signal pressed
 
 const OUT := Color("141c21")
-const BUBBLE_EVERY := 9.0   ## Seconds between speech bubbles...
+const BUBBLE_EVERY := 30.0  ## Seconds between speech bubbles (not too often)...
 const BUBBLE_FOR := 4.5     ## ...and how long each stays.
 
 var logo: StationLogo

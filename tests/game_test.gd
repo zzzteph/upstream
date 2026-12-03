@@ -157,6 +157,39 @@ func _run() -> void:
 	check(bd.fill_level() > 0.99, "it reaches the top of the dial as the water reaches the top of both pipes")
 	bd.time = bd._fill_time() + bd._pause_time() * 0.99
 	check(bd.fill_level() < 0.05, "and eases back down as they drain")
+	# Valvy is the pump: the pipes come out from under the nameplate and wind
+	# round the menu's text to the screen's edges.
+	var pr: Rect2 = logo.plate_rect()
+	var plate_g := Rect2(logo.get_global_rect().position + pr.position, pr.size)
+	var texts: Array = [game.ui.best_label.get_parent().get_global_rect(), game.ui.lang_button.get_global_rect(), ver.get_global_rect()]
+	var from_plate := true
+	var pipes_clear := true
+	var pipes_up := false
+	var pipes_down := false
+	for path in bd._paths:
+		from_plate = from_plate and plate_g.has_point(bd._cell_center(path[0]["c"]))
+		for i in range(2, path.size()):
+			var ctr: Vector2 = bd._cell_center(path[i]["c"])
+			pipes_up = pipes_up or ctr.y < plate_g.position.y - bd._cell
+			pipes_down = pipes_down or ctr.y > plate_g.end.y + bd._cell
+			var cr := Rect2(ctr - Vector2.ONE * bd._cell * 0.25, Vector2.ONE * bd._cell * 0.5)
+			for t in texts:
+				pipes_clear = pipes_clear and not cr.intersects(t)
+	check(bd._paths.size() >= 4 and from_plate and pipes_up and pipes_down and pipes_clear,
+			"the menu's %d pipes come out of the nameplate, above and below it, clear of the text" % bd._paths.size())
+
+	# --- a camera cutout / rounded corners: the safe area keeps the UI clear of them ---
+	game._safe_override = [44.0, 0.0, 30.0, 0.0]
+	game._layout_dirty = true
+	await frames(3)
+	check(is_equal_approx(game.safe_top, 44.0) and is_equal_approx(game.safe_bottom, 30.0), "a safe area (here forced) is read")
+	check(game.queue_rect.end.y <= game.view_size.y - 30.0 and game.queue_rect.position.y >= 0.0 and game.board_rect.end.y <= game.view_size.y - 30.0 + 0.5,
+			"the board and the panel stay above the bottom inset")
+	check(game.ui.lang_button.get_global_rect().end.y <= game.view_size.y - 30.0 and ver.get_global_rect().end.y <= game.view_size.y - 30.0,
+			"the language button and the version stay above it too")
+	game._safe_override = []
+	game._layout_dirty = true
+	await frames(3)
 
 	# --- languages: the system's to start; a globe button on the menu lists them all ---
 	check(Lang.current == Lang.system_language() and Lang.current == "en", "the game starts in the system's language (here English)")
@@ -718,6 +751,9 @@ func _run() -> void:
 		click(tut.target_rect().get_center())
 		await frames(1)
 		check(not ct.hidden and tut._ok.visible and tut._text.text.contains(spec[2]), "opened, it explains %s" % spec[3])
+		var pnl: Rect2 = tut._panel.get_global_rect()
+		check(Rect2(Vector2.ZERO, game.view_size).encloses(pnl) and not pnl.intersects(tut.target_rect())
+				and tut._text.get_theme_font_size("font_size") >= tut.TEXT_MIN, "the coach panel (text %d) is on screen and clear of what it points at" % tut._text.get_theme_font_size("font_size"))
 		click(tut._ok.get_global_rect().get_center())
 		await frames(1)
 	var acc_t: Tile = game.grid.get_tile(game.gen.first_accum.x, game.gen.first_accum.y)

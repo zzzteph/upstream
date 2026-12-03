@@ -84,6 +84,14 @@ var ai_game := false               ## The last run was started with SOLVER (PLAY
 var view_size := Vector2(720, 720)
 var portrait := false
 var hud_h := 0.0           ## Height of a top bar (none: the stats live in the side panel).
+# The screen edges a camera cutout (notch, island, punch hole), rounded corners
+# or a system bar hide, in view units. The layout and the overlays (coach
+# panel, toasts, the FAST badge) keep clear of them.
+var safe_top := 0.0
+var safe_bottom := 0.0
+var safe_left := 0.0
+var safe_right := 0.0
+var _safe_override: Array = []  ## Testing: ?safe=top,right,bottom,left (view units).
 var T := 64.0
 var px_scale := 1.0        ## Physical pixels per virtual pixel (window stretch).
 var board_rect := Rect2()
@@ -160,6 +168,8 @@ func _ready() -> void:
 	if OS.get_name() == "Android":
 		_print_licences()
 	get_tree().root.size_changed.connect(func(): _layout_dirty = true)
+	# The safe area can arrive a moment after start on some phones: look again.
+	get_tree().create_timer(1.0).timeout.connect(func(): _layout_dirty = true)
 	if debug_autoplay:
 		tutorial_pending = false
 	_compute_layout()
@@ -1130,7 +1140,8 @@ func _compute_layout() -> void:
 	if not _layout_dirty:
 		return
 	var win := get_window()
-	var lkey := [win.size if win != null else Vector2i.ZERO, get_viewport_rect().size, quality, mode]
+	var sf := _safe_fractions()
+	var lkey := [win.size if win != null else Vector2i.ZERO, get_viewport_rect().size, quality, mode, sf, _safe_override]
 	if lkey == _layout_cache:
 		_layout_dirty = false
 		return
@@ -1144,6 +1155,16 @@ func _compute_layout() -> void:
 		if win.content_scale_size != Vector2i(base, base):
 			win.content_scale_size = Vector2i(base, base)
 	view_size = get_viewport_rect().size
+	if _safe_override.size() == 4:
+		safe_top = _safe_override[0]
+		safe_right = _safe_override[1]
+		safe_bottom = _safe_override[2]
+		safe_left = _safe_override[3]
+	else:
+		safe_top = clampf(sf[0], 0.0, 0.2) * view_size.y
+		safe_right = clampf(sf[1], 0.0, 0.2) * view_size.x
+		safe_bottom = clampf(sf[2], 0.0, 0.2) * view_size.y
+		safe_left = clampf(sf[3], 0.0, 0.2) * view_size.x
 	if world_vp != null:
 		# Render the board at PS1_SHORT_SIDE lines (never above the screen's own pixels).
 		var phys := Vector2(win.size) if win != null and win.size.x > 0 else view_size
@@ -1173,13 +1194,13 @@ func _compute_layout() -> void:
 		# Board on top, a control bar along the bottom:
 		# [pause | score over the speed gauge] [freeze] [reveal] (classic mode:
 		# [pause over the queue] [score] [freeze] [reveal])
-		var bottom_h := clampf(view_size.y * 0.21, 172.0, 220.0) if unlock else clampf(view_size.y * 0.2, 164.0, 214.0)
-		var avail_w := view_size.x - 40.0
+		var bottom_h := (clampf(view_size.y * 0.21, 172.0, 220.0) if unlock else clampf(view_size.y * 0.2, 164.0, 214.0)) + safe_bottom
+		var avail_w := view_size.x - 40.0 - safe_left - safe_right
 		var avail_h := view_size.y - bottom_h
 		T = _tile_size(minf(avail_w / Tuning.COLS, avail_h / min_rows))
 		var bw := T * Tuning.COLS
-		board_rect = Rect2(_px((view_size.x - bw) * 0.5), 0.0, bw, _px(view_size.y - bottom_h))
-		queue_rect = Rect2(8.0, board_rect.end.y + 6.0, view_size.x - 16.0, bottom_h - 14.0)
+		board_rect = Rect2(_px(safe_left + (view_size.x - safe_left - safe_right - bw) * 0.5), 0.0, bw, _px(view_size.y - bottom_h))
+		queue_rect = Rect2(8.0 + safe_left, board_rect.end.y + 6.0, view_size.x - 16.0 - safe_left - safe_right, bottom_h - 14.0 - safe_bottom)
 		var pause_h := 38.0
 		var s0 := minf(queue_rect.size.y - 32.0 - pause_h, 88.0)
 		# Power buttons: big thumb targets at the right end of the bar.
@@ -1220,13 +1241,13 @@ func _compute_layout() -> void:
 		# Board on the left, a panel on the right:
 		# pause, the speed gauge (or the queue), the score, then the power buttons.
 		var panel_w := clampf(view_size.x * 0.2, 150.0, 260.0)
-		var avail_w := view_size.x - panel_w - 80.0
-		T = _tile_size(minf(avail_w / Tuning.COLS, view_size.y / min_rows))
+		var avail_w := view_size.x - safe_left - safe_right - panel_w - 80.0
+		T = _tile_size(minf(avail_w / Tuning.COLS, (view_size.y - safe_bottom) / min_rows))
 		var bw := T * Tuning.COLS
 		var total := bw + 30.0 + panel_w
-		var x0 := _px((view_size.x - total) * 0.5)
-		board_rect = Rect2(x0, 0.0, bw, _px(view_size.y))
-		queue_rect = Rect2(board_rect.end.x + 30.0, 12.0, panel_w, view_size.y - 24.0)
+		var x0 := _px(safe_left + (view_size.x - safe_left - safe_right - total) * 0.5)
+		board_rect = Rect2(x0, 0.0, bw, _px(view_size.y - safe_bottom))  # (The pump stays above a home bar.)
+		queue_rect = Rect2(board_rect.end.x + 30.0, 12.0 + safe_top, panel_w, view_size.y - 24.0 - safe_top - safe_bottom)
 		var tall := view_size.y >= 600.0
 		if unlock:
 			# The score along the top (pause at its right end), then three
@@ -1297,6 +1318,34 @@ func _layout_classic_panel(panel_w: float, tall: bool, n: int) -> void:
 	stats_rect = Rect2(queue_rect.position.x + 10.0, y, panel_w - 20.0, stats_h)
 
 
+## How much of each screen edge is hidden (camera cutout, rounded corners,
+## system bars), as fractions of the window: [top, right, bottom, left]. On
+## Android from the system's safe area; on the web from the page's
+## safe-area insets (zero unless the page runs under a notch).
+func _safe_fractions() -> Array:
+	var none := [0.0, 0.0, 0.0, 0.0]
+	var win := get_window()
+	if win == null or win.size.x <= 0 or win.size.y <= 0:
+		return none
+	if OS.has_feature("web"):
+		var v = JavaScriptBridge.eval("(function(){try{var d=document.createElement('div');" +
+				"d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';" +
+				"document.body.appendChild(d);var s=getComputedStyle(d);" +
+				"var o=[parseFloat(s.paddingTop)/innerHeight,parseFloat(s.paddingRight)/innerWidth,parseFloat(s.paddingBottom)/innerHeight,parseFloat(s.paddingLeft)/innerWidth].join(',');" +
+				"d.remove();return o;}catch(e){return '0,0,0,0';}})()", true)
+		var p := str(v).split(",") if v != null else PackedStringArray()
+		return [float(p[0]), float(p[1]), float(p[2]), float(p[3])] if p.size() == 4 else none
+	if OS.get_name() != "Android" and OS.get_name() != "iOS":
+		return none
+	var safe := DisplayServer.get_display_safe_area()
+	if safe.size.x <= 0 or safe.size.y <= 0:
+		return none
+	var wp := Vector2(win.position)
+	var ws := Vector2(win.size)
+	return [maxf(0.0, safe.position.y - wp.y) / ws.y, maxf(0.0, wp.x + ws.x - safe.end.x) / ws.x,
+			maxf(0.0, wp.y + ws.y - safe.end.y) / ws.y, maxf(0.0, safe.position.x - wp.x) / ws.x]
+
+
 ## A tile size that is a whole number of physical pixels, so atlas sprites stay crisp.
 func _tile_size(t: float) -> float:
 	return maxf(8.0, floorf(t * px_scale)) / px_scale
@@ -1323,6 +1372,12 @@ func _read_debug_flags() -> void:
 			_coarse_pointer = bool(cp)
 	debug_prof = qs.contains("prof")
 	debug_fake_ads = qs.contains("fakeads")
+	var si := qs.find("safe=")
+	if si >= 0:
+		var parts := qs.substr(si + 5).split("&")[0].split(" ")[0].split(",")
+		if parts.size() == 4:
+			_safe_override = [float(parts[0]), float(parts[1]), float(parts[2]), float(parts[3])]
+			_layout_dirty = true
 	if debug_prof:
 		BoardRenderer.prof = {"init": 0}
 	var qi := qs.find("quality=")

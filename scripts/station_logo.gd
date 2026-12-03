@@ -6,7 +6,8 @@
 ## as the speed gauge in the game), the name in stencil letters (the bridges
 ## cut across them), and a hazard-striped strip along the bottom. No subtitle.
 ## The menu sets the needle (`level`, how full the menu's pipes are) and the
-## face (`mood`); Mascot handles taps on it.
+## face (`mood`); Mascot handles taps on it. Valvy is the pump: the menu's
+## pipes (TitleBackdrop) run out from under the plate.
 class_name StationLogo
 extends Control
 
@@ -69,9 +70,15 @@ func _update_size() -> void:
 	update_minimum_size()
 
 
+## The plate itself, in local coordinates (the control is a little bigger,
+## for the drop shadow). The menu's pipes come out from under it.
+func plate_rect() -> Rect2:
+	return Rect2(Vector2((size.x - _plate_size(scale_k).x) * 0.5, 0), _plate_size(scale_k))
+
+
 func _draw() -> void:
 	var k := scale_k
-	var plate := Rect2(Vector2((size.x - _plate_size(k).x) * 0.5, 0), _plate_size(k))
+	var plate := plate_rect()
 	var f := PipeArt.font()
 	var fs := _font_size(k)
 	# Hard drop shadow, then the plate.
@@ -137,7 +144,7 @@ func _hazard(band: Rect2, k: float) -> void:
 ## Where the gauge is, in local coordinates.
 func gauge_center() -> Vector2:
 	var k := scale_k
-	var plate := Rect2(Vector2((size.x - _plate_size(k).x) * 0.5, 0), _plate_size(k))
+	var plate := plate_rect()
 	var top := plate.position.y + 12.0 * k
 	var band_y := plate.end.y - 22.0 * k
 	return Vector2(plate.position.x + (GAUGE_X + GAUGE_R + BEZEL) * k, top + (band_y - top) * 0.5)

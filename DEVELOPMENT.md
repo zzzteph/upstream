@@ -115,12 +115,21 @@ so the game is heard with the silent switch on.
 The main menu shows the best score above the nameplate and a big NEW GAME
 button. The nameplate's gauge is Valvy, the mascot: the same gauge with a
 face as the speed gauge (`GameUI.draw_dial` draws both), big (nearly the
-plate's height) in a bolted steel rim. The water climbs the
-menu's two pipes together and smoothly (`TitleBackdrop.fill_level`), and the
-needle climbs with it: it reaches the red just as the water reaches the top
-of both, then eases back while they drain (no twitching). `scripts/mascot.gd`
+plate's height) in a bolted steel rim. Valvy is the pump: the menu's
+background (`title_backdrop.gd`) is pipe runs that come out from under the
+nameplate, above and below it (and beside it on a wide screen), and wind
+across the whole screen to its edges. They are laid out on a grid, seeded so
+the same screen always gets the same pipes, each run heading for its own
+point round the screen's edge so between them they cover it; they keep clear
+of the text (best score, language, version: beside it a run may only pass
+straight by) and may pass straight behind NEW GAME (that's how they get
+below it on a narrow phone). The menu hands the plate and those rects over
+(`layout_source`) and the runs are rebuilt when they move. Water pumps out
+through all of them together and smoothly (`TitleBackdrop.fill_level`), and the
+needle climbs with it: it reaches the red just as the water reaches the end
+of every run, then eases back while they drain (no twitching). `scripts/mascot.gd`
 is the tap target over it: tapping it starts a game the solver plays (see
-below); a speech bubble ("WATCH ME PLAY!") says so now and then, and it
+below); a speech bubble ("WATCH ME PLAY!") says so every 30 seconds or so, and it
 smiles wider while the mouse is over it and when the water tops out. The
 loading screen's nameplate has the same face.
 On a cramped screen it shrinks to stay below NEW GAME. At the bottom right a
@@ -219,7 +228,11 @@ pipe, a slow pipe; OK appears once the hatch is open); holding the speed gauge
 to speed up (it waits for a real
 hold of the gauge), and the two powers, with the real numbers from
 `tuning.gd` (OK to continue; there is no skip). A
-coach panel sits at the top of the board, everything but the target is dimmed
+coach panel with big text (42 px, readable on a phone at arm's length) sits
+at the top of the board, below any camera cutout; if the text can't be big
+there (32 px or more) without covering what the arrow points at, the panel
+goes below it or beside it instead, wherever the text can be biggest, and
+shrinks only as far as it must (`_place_panel` in `tutorial.gd`). Everything but the target is dimmed
 (a spotlight), and a pulsing frame with a bouncing arrow points at it. The
 pump's countdown waits while it runs. When it's finished the flag
 `tutorial_done` is saved and it never shows again. It words things the way
@@ -249,6 +262,23 @@ phones and tablets, a mouse on a laptop even with a touch screen).
   that did something (open a hatch, pick up or put down a pipe, Freeze,
   Reveal) per second played, pauses not counted (`actions`, `play_time` in
   `main.gd`). Solver games count the solver's taps.
+
+## Camera cutouts and the safe area
+
+Phones with a notch, a punch-hole camera or a Dynamic Island, and a home bar
+at the bottom, have parts of the screen the game must keep its UI out of.
+`main.gd` reads the safe area (`_safe_fractions`): on Android and iOS from
+`DisplayServer.get_display_safe_area()` (the game runs immersive, so it
+draws under the cutout), on the web from the page's
+`env(safe-area-inset-*)` (the shell asks for `viewport-fit=cover`). The
+insets (`safe_top`, `safe_right`, `safe_bottom`, `safe_left`, in view units)
+move the board and the control bar in from the sides and up from the bottom,
+and the coach panel, the speed badge and toasts down from the top; on the
+menu the language button and the version stay above the bottom inset. The
+board itself may scroll under a top cutout (it's just pipes). It is checked
+again a second after start (some phones report it late). To try it
+anywhere, add `?safe=top,right,bottom,left` to the web build's URL, e.g.
+`?safe=47,0,34,0` for an iPhone with a Dynamic Island.
 
 ## Android (Google Play)
 
@@ -601,10 +631,14 @@ godot --headless --fixed-fps 60 --script res://tests/game_test.gd
 
 `run_tests.gd` checks every piece from every entry side, the cross both ways,
 every way the water can be stopped, and generates 250 seeds x 420 rows to prove
-each one solvable. `game_test.gd` drives the real scene with input events:
+each one solvable; it lays out the menu's pipes on eight screen shapes and
+checks they come out of the nameplate, join up, leave the screen, keep clear
+of the text and of each other, and cover the screen. `game_test.gd` drives the real scene with input events:
 the menu (best score, NEW GAME, Valvy on the nameplate starting a solver game,
-the water climbing both pipes together with Valvy's needle following it to
-the top, the language button and list: Russian picked, saved and shown on
+pipes coming out of the nameplate above and below it, clear of the text,
+the water filling every run together with Valvy's needle following it to
+the top, a forced safe area (a notch and a home bar) keeping the board,
+panel, language button and version clear, the language button and list: Russian picked, saved and shown on
 the menu, closing by tapping outside), the speed curve, the starting powers,
 the score (only) in the panel, a Freeze every 25 rows and a Reveal every 50
 points, the first screen's hidden accumulator and static pipe, the panel's

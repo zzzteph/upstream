@@ -31,6 +31,9 @@ enum Step { FIRST_PIPE, FLOW, ACCUM, ONEWAY, SLOW, SPEED, POWERS }
 
 const HAZARD := Color("ffc928")
 const SHADE := Color(0.0, 0.01, 0.02, 0.66)   ## The dimmed background around the spotlight.
+const TEXT_SIZE := 42     ## The coach panel's text (big enough to read on a phone at arm's length).
+const TEXT_GOOD := 32     ## Big enough: take the first spot where the text is at least this.
+const TEXT_MIN := 16      ## ...shrunk only as far as needed to stay clear of the target.
 const SLOT := LevelGenerator.TUTORIAL_SLOT
 const PIPE := LevelGenerator.TUTORIAL_PIPE
 
@@ -45,6 +48,10 @@ var _ok: Button
 var _held_for := 0.0
 var _t := 0.0
 var _target := Rect2()
+var _vb: VBoxContainer
+var _sb: StyleBoxFlat
+var _size_key: Array = []
+var _spot := Rect2()            ## Where the panel goes (see _place_panel).
 
 
 func _ready() -> void:
@@ -52,13 +59,14 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	_panel = PanelContainer.new()
-	var sb: StyleBoxFlat = game.ui._box(Color(0.09, 0.12, 0.15, 0.96), HAZARD, 18, 3, 8)
-	sb.set_content_margin_all(14)
-	_panel.add_theme_stylebox_override("panel", sb)
+	_sb = game.ui._box(Color(0.09, 0.12, 0.15, 0.96), HAZARD, 18, 3, 8)
+	_sb.set_content_margin_all(14)
+	_panel.add_theme_stylebox_override("panel", _sb)
 	add_child(_panel)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	_panel.add_child(vb)
+	_vb = vb
 	_text = Label.new()
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -271,14 +279,77 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 
+## The coach panel: big text (TEXT_SIZE), at the top of the board below any
+## camera cutout. If it can't be big enough (TEXT_GOOD) above what the arrow
+## points at, it goes below it or beside it instead - wherever the text can
+## be biggest - and shrinks only as far as it has to.
 func _place_panel() -> void:
 	var b: Rect2 = game.board_rect
-	var w := minf(b.size.x - 24.0, 460.0)
-	_text.custom_minimum_size = Vector2(w - 28.0, 0)
+	var vs: Vector2 = game.view_size
+	var left: float = 12.0 + game.safe_left
+	var right: float = vs.x - 12.0 - game.safe_right
+	var top: float = b.position.y + 10.0 + game.safe_top
+	var bottom: float = vs.y - 10.0 - game.safe_bottom
+	var wide := minf(760.0, maxf(b.size.x - 12.0, 560.0))
+	# Where it may go, best first: above the target (clear of the arrow),
+	# below it, left of it, right of it; anywhere when there's no target.
+	var spots: Array = []
+	var t := _target
+	if t.size.x > 0.0:
+		spots.append(Rect2(left, top, right - left, t.position.y - 64.0 - top))
+		spots.append(Rect2(left, t.end.y + 18.0, right - left, bottom - t.end.y - 18.0))
+		spots.append(Rect2(left, top, t.position.x - 24.0 - left, bottom - top))
+		spots.append(Rect2(t.end.x + 24.0, top, right - t.end.x - 24.0, bottom - top))
+	else:
+		spots.append(Rect2(left, top, right - left, bottom - top))
+	var key := [_text.text, spots, wide, _ok.visible, _ok.text]
+	if key != _size_key:
+		_size_key = key
+		var best_fs := 0
+		var best: Rect2 = spots[0]
+		for sp in spots:
+			var w := minf(wide, (sp as Rect2).size.x)
+			if w < 220.0 or (sp as Rect2).size.y < 80.0:
+				continue
+			var fs := TEXT_SIZE
+			while fs > best_fs and fs >= TEXT_MIN:
+				_size_panel(fs, w)
+				if _panel.size.y <= (sp as Rect2).size.y:
+					best_fs = fs
+					best = Rect2((sp as Rect2).position, Vector2(w, (sp as Rect2).size.y))
+					break
+				fs -= 2
+			if best_fs >= TEXT_GOOD:
+				break
+		if best_fs == 0:
+			# Nowhere fits: the smallest text, at the top.
+			best_fs = TEXT_MIN
+			best = Rect2(left, top, minf(wide, right - left), bottom - top)
+		_size_panel(best_fs, best.size.x)
+		_spot = best
+	# Centred on the board where the spot allows; on screen whatever happens.
+	var px := clampf(b.get_center().x - _panel.size.x * 0.5, _spot.position.x, _spot.end.x - _panel.size.x)
+	var py := minf(_spot.position.y, bottom - _panel.size.y)
+	_panel.position = Vector2(roundf(px), roundf(maxf(py, 4.0)))
+
+
+func _size_panel(fs: int, w: float) -> void:
+	var m := roundf(fs * 0.5)
+	_sb.set_content_margin_all(m)
+	_vb.add_theme_constant_override("separation", int(fs * 0.4))
+	_text.add_theme_font_size_override("font_size", fs)
+	_text.add_theme_constant_override("outline_size", maxi(4, fs / 6))
+	_ok.custom_minimum_size = Vector2(roundf(fs * 4.4), roundf(fs * 1.9))
+	_ok.add_theme_font_size_override("font_size", int(fs * 0.95))
+	_text.custom_minimum_size = Vector2(w - 2.0 * m, 0)
+	# Wrap the text at the new width now (the container only lays it out at
+	# the end of the frame) to know how tall the panel will be.
+	_text.size = Vector2(w - 2.0 * m, 0)
+	var h := 2.0 * m + _text.get_minimum_size().y
+	if _ok.visible:
+		h += int(fs * 0.4) + _ok.get_combined_minimum_size().y
 	_panel.reset_size()
-	var sz := _panel.get_combined_minimum_size()
-	_panel.size = Vector2(w, sz.y)
-	_panel.position = Vector2(roundf(b.get_center().x - w * 0.5), b.position.y + 14.0)
+	_panel.size = Vector2(w, maxf(h, _panel.get_combined_minimum_size().y))
 
 
 ## The on-screen tile matching `pred` nearest to the pump.

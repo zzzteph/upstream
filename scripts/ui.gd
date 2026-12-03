@@ -396,6 +396,7 @@ var stat_plates := {}     ## "HEIGHT" / "SCORE" -> StatPlate behind them.
 var _stats_key: Array = []
 var _shown_score := -1
 var _score_box := Rect2()       ## Where the score digits go (see _place_stats).
+var _last_safe := Vector4.ZERO
 var _score_big := false         ## The score has a big area to itself: large and centred.
 var btn_freeze: HudButton
 var btn_reveal: HudButton
@@ -766,6 +767,15 @@ func _build_title() -> void:
 	mascot.backdrop = backdrop
 	mascot.pressed.connect(func(): game.start_run(true))
 	title_screen.add_child(mascot)
+	# The pipes come out from under the nameplate, may pass behind NEW GAME
+	# and keep clear of the text.
+	backdrop.layout_source = func() -> Dictionary:
+		var pr := logo.plate_rect()
+		var avoid: Array = [best_box.get_global_rect(), lang_button.get_global_rect(), version_label.get_global_rect()]
+		if privacy_link.visible:
+			avoid.append(privacy_link.get_global_rect())
+		return {"plate": Rect2(logo.get_global_rect().position + pr.position, pr.size), "avoid": avoid,
+				"cover": [new_game_button.get_global_rect()]}
 	# The language, at the foot of the menu (bottom right).
 	lang_button = LangButton.new()
 	lang_button.focus_mode = Control.FOCUS_NONE
@@ -866,22 +876,21 @@ static func version_text() -> String:
 	return "dev" if v == "" or v == "dev" else "v" + v
 
 
-## The language button sits at the foot of the menu, left of the right-hand
-## pipes; if NEW GAME is in the way (a cramped screen), top right. The version
-## sits at the foot too, right of the left-hand pipes.
+## The language button sits in the menu's bottom right corner (top right if
+## NEW GAME is in the way on a cramped screen); the version bottom left.
 func _place_lang_button() -> void:
 	var bd = title_screen.get_child(0)
 	if not (bd is TitleBackdrop) or lang_button.size.x <= 0.0:
 		return
 	var sz := lang_button.size
-	var x: float = bd.right_pipes_x() - 10.0 - sz.x
-	var r := Rect2(Vector2(x, bd.floor_y() - 12.0 - sz.y), sz)
-	if r.intersects(mascot.drawn_rect().grow(6.0)) or r.intersects(new_game_button.get_global_rect().grow(6.0)) or r.position.x < 8.0:
-		r.position = Vector2(game.view_size.x - 12.0 - sz.x, 12.0)
+	var foot: float = bd.floor_y() - 12.0 - game.safe_bottom
+	var r := Rect2(Vector2(game.view_size.x - 14.0 - game.safe_right - sz.x, foot - sz.y), sz)
+	if r.intersects(mascot.drawn_rect().grow(6.0)) or r.intersects(new_game_button.get_global_rect().grow(6.0)):
+		r.position = Vector2(game.view_size.x - 12.0 - game.safe_right - sz.x, 12.0 + game.safe_top)
 	if lang_button.position != r.position:
 		lang_button.position = r.position
 	var vs: Vector2 = version_label.get_combined_minimum_size()
-	var vp := Vector2(bd.left_pipes_end() + 10.0, bd.floor_y() - 10.0 - vs.y)
+	var vp := Vector2(14.0 + game.safe_left, foot + 2.0 - vs.y)
 	if version_label.position != vp:
 		version_label.position = vp
 		version_label.size = vs
@@ -1004,9 +1013,11 @@ func _set_text(l: Label, s: String) -> void:
 
 func refresh() -> void:
 	var vs: Vector2 = game.view_size
-	if vs != _last_view or game.portrait != _last_portrait:
+	var safe := Vector4(game.safe_top, game.safe_right, game.safe_bottom, game.safe_left)
+	if vs != _last_view or game.portrait != _last_portrait or safe != _last_safe:
 		_last_view = vs
 		_last_portrait = game.portrait
+		_last_safe = safe
 		_apply_layout()
 
 	_place_stats()
@@ -1126,7 +1137,7 @@ func _refresh_powers() -> void:
 		if bk != _badge_key:
 			_badge_key = bk
 			speed_badge.queue_redraw()
-		var y := b.position.y + 10.0
+		var y: float = b.position.y + 10.0 + game.safe_top
 		if game.tutorial.active and game.tutorial.visible:
 			y = game.tutorial._panel.get_global_rect().end.y + 8.0
 		speed_badge.position = Vector2(roundf(b.get_center().x - sz.x * 0.5), y)
@@ -1157,5 +1168,5 @@ func _apply_layout() -> void:
 	new_game_button.add_theme_font_size_override("font_size", 28 if short else 34)
 	banner.position = Vector2(0, -vs.y * 0.22)
 	banner.size = vs
-	toast.position = Vector2(20, -vs.y * 0.5 + game.hud_h + 40)
+	toast.position = Vector2(20, -vs.y * 0.5 + game.hud_h + 40 + game.safe_top)
 	toast.size = Vector2(vs.x - 40, vs.y)
