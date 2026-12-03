@@ -146,37 +146,37 @@ func _run() -> void:
 	for i in 40:
 		await frames(1)
 		var f0: float = bd.filled_cells(0) / float((bd._paths[0] as Array).size())
-		var f1: float = bd.filled_cells(1) / float((bd._paths[1] as Array).size())
+		var f1: float = bd.filled_cells(bd._paths.size() - 1) / float((bd._paths.back() as Array).size())
 		even = even and absf(f0 - f1) < 0.001
 		if bd.fill_level() > last + 0.0001:
 			rising += 1
 		last = bd.fill_level()
-	check(even, "the water climbs both pipes together (the same share of each)")
+	check(even, "the water goes round every loop together (the same share of each)")
 	check(rising >= 20 or bd._cycle().y < 1.0, "the needle rises steadily with the water, no twitching (%d of 40 frames up)" % rising)
 	bd.time = bd._fill_time() - 0.001
-	check(bd.fill_level() > 0.99, "it reaches the top of the dial as the water reaches the top of both pipes")
+	check(bd.fill_level() > 0.99, "it reaches the top of the dial as the water gets back into the plate")
 	bd.time = bd._fill_time() + bd._pause_time() * 0.99
 	check(bd.fill_level() < 0.05, "and eases back down as they drain")
-	# Valvy is the pump: the pipes come out from under the nameplate and wind
-	# round the menu's text to the screen's edges.
+	# Valvy is the pump: closed loops out of the nameplate's top, round the
+	# menu's text and back into it from below.
 	var pr: Rect2 = logo.plate_rect()
 	var plate_g := Rect2(logo.get_global_rect().position + pr.position, pr.size)
 	var texts: Array = [game.ui.best_label.get_parent().get_global_rect(), game.ui.lang_button.get_global_rect(), ver.get_global_rect()]
-	var from_plate := true
+	var loops_ok := true
 	var pipes_clear := true
 	var pipes_up := false
 	var pipes_down := false
 	for path in bd._paths:
-		from_plate = from_plate and plate_g.has_point(bd._cell_center(path[0]["c"]))
-		for i in range(2, path.size()):
+		loops_ok = loops_ok and plate_g.has_point(bd._cell_center(path[0]["c"])) and plate_g.has_point(bd._cell_center(path.back()["c"]))
+		for i in range(2, path.size() - 2):
 			var ctr: Vector2 = bd._cell_center(path[i]["c"])
 			pipes_up = pipes_up or ctr.y < plate_g.position.y - bd._cell
 			pipes_down = pipes_down or ctr.y > plate_g.end.y + bd._cell
 			var cr := Rect2(ctr - Vector2.ONE * bd._cell * 0.25, Vector2.ONE * bd._cell * 0.5)
 			for t in texts:
 				pipes_clear = pipes_clear and not cr.intersects(t)
-	check(bd._paths.size() >= 4 and from_plate and pipes_up and pipes_down and pipes_clear,
-			"the menu's %d pipes come out of the nameplate, above and below it, clear of the text" % bd._paths.size())
+	check(bd._paths.size() >= 2 and loops_ok and pipes_up and pipes_down and pipes_clear,
+			"the menu's %d pipe loops leave the nameplate and come back into it, above and below it, clear of the text" % bd._paths.size())
 
 	# --- a camera cutout / rounded corners: the safe area keeps the UI clear of them ---
 	game._safe_override = [44.0, 0.0, 30.0, 0.0]

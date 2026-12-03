@@ -116,18 +116,24 @@ The main menu shows the best score above the nameplate and a big NEW GAME
 button. The nameplate's gauge is Valvy, the mascot: the same gauge with a
 face as the speed gauge (`GameUI.draw_dial` draws both), big (nearly the
 plate's height) in a bolted steel rim. Valvy is the pump: the menu's
-background (`title_backdrop.gd`) is pipe runs that come out from under the
-nameplate, above and below it (and beside it on a wide screen), and wind
-across the whole screen to its edges. They are laid out on a grid, seeded so
-the same screen always gets the same pipes, each run heading for its own
-point round the screen's edge so between them they cover it; they keep clear
-of the text (best score, language, version: beside it a run may only pass
-straight by) and may pass straight behind NEW GAME (that's how they get
-below it on a narrow phone). The menu hands the plate and those rects over
-(`layout_source`) and the runs are rebuilt when they move. Water pumps out
-through all of them together and smoothly (`TitleBackdrop.fill_level`), and the
-needle climbs with it: it reaches the red just as the water reaches the end
-of every run, then eases back while they drain (no twitching). `scripts/mascot.gd`
+background (`title_backdrop.gd`) is closed pipe loops through the nameplate.
+Each leaves the plate through its top edge (the first right above the
+gauge), winds round its side of the screen - in towards the middle, up to
+the top, down the side, back along the bottom - and comes back into the
+plate from below (right under the gauge); where there's room (a big
+screen) a smaller loop runs inside each, like contour lines. They are laid
+out on a grid with a column down each edge (the menu keeps the nameplate
+and NEW GAME `TitleBackdrop.side_gap` in from the sides, so a loop fits past
+them on a phone), by a seeded walk through waypoints that backs out of dead
+ends. They keep clear of the text (best score, language, version: beside it
+a loop may only pass straight by) and pass straight behind NEW GAME; on a
+cramped screen where that leaves no way round, they may tuck behind it any
+way. The menu hands the plate, the gauge and those rects over
+(`layout_source`) and the loops are rebuilt when they move. Water goes out
+round every loop together (`TitleBackdrop.fill_level`), slowly (8 to 20
+seconds), and the needle climbs with it: it reaches the red just as the
+water gets back into the plate, then eases back while they drain (no
+twitching). `scripts/mascot.gd`
 is the tap target over it: tapping it starts a game the solver plays (see
 below); a speech bubble ("WATCH ME PLAY!") says so every 30 seconds or so, and it
 smiles wider while the mouse is over it and when the water tops out. The
@@ -631,12 +637,13 @@ godot --headless --fixed-fps 60 --script res://tests/game_test.gd
 
 `run_tests.gd` checks every piece from every entry side, the cross both ways,
 every way the water can be stopped, and generates 250 seeds x 420 rows to prove
-each one solvable; it lays out the menu's pipes on eight screen shapes and
-checks they come out of the nameplate, join up, leave the screen, keep clear
-of the text and of each other, and cover the screen. `game_test.gd` drives the real scene with input events:
+each one solvable; it lays out the menu's pipe loops on eight screen shapes and
+checks each leaves the nameplate upwards (one right above Valvy) and comes
+back into it from below, joined up, on the screen, clear of the text and of
+each other, and that between them they go round the screen. `game_test.gd` drives the real scene with input events:
 the menu (best score, NEW GAME, Valvy on the nameplate starting a solver game,
-pipes coming out of the nameplate above and below it, clear of the text,
-the water filling every run together with Valvy's needle following it to
+pipe loops out of the nameplate and back into it, above and below it,
+clear of the text, the water going round every loop together with Valvy's needle following it to
 the top, a forced safe area (a notch and a home bar) keeping the board,
 panel, language button and version clear, the language button and list: Russian picked, saved and shown on
 the menu, closing by tapping outside), the speed curve, the starting powers,

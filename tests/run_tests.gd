@@ -542,68 +542,75 @@ func test_languages() -> void:
 	check(TranslationServer.translate("NEW GAME") == "NEW GAME" and Lang.name_of("uk") == "Українська", "English is the source text")
 
 
-## The menu's pipes, on a few screen shapes: they come out from under the
-## nameplate, wind out to the screen's edges round the text (straight on
-## behind a button), never share a cell, and between them cover the screen
-## - above and below the nameplate on a tall phone too.
+## The menu's pipes, on a few screen shapes: closed loops that leave the
+## nameplate through its top (the first right above Valvy) and come back into
+## it from below, joined up all the way, on the screen, clear of the text and
+## of each other (straight on behind NEW GAME), and between them round the
+## screen - above and below the nameplate on a tall phone too.
 func test_title_pipes() -> void:
 	for sz in [Vector2(390, 844), Vector2(412, 915), Vector2(360, 780), Vector2(430, 932), Vector2(360, 640),
 			Vector2(800, 1280), Vector2(1280, 720), Vector2(1920, 1080)]:
 		var bd := TitleBackdrop.new()
 		root.add_child(bd)
 		bd.size = sz
-		var pw := minf(sz.x - 36.0, 780.0)
+		var gap := TitleBackdrop.side_gap(sz)
+		var pw := minf(sz.x - 2.0 * gap, 780.0)
 		var plate := Rect2(sz.x * 0.5 - pw * 0.5, sz.y * 0.42, pw, pw * 0.22)
+		var gauge := Vector2(plate.position.x + pw * 0.13, plate.get_center().y)
 		var best := Rect2(sz.x * 0.5 - 60.0, plate.position.y - 90.0, 120.0, 64.0)
-		var ng := Rect2(sz.x * 0.5 - minf(150.0, sz.x * 0.5 - 32.0), plate.end.y + 26.0, minf(300.0, sz.x - 64.0), 74.0)
+		var ngw := minf(300.0, sz.x - 2.0 * gap)
+		var ng := Rect2(sz.x * 0.5 - ngw * 0.5, plate.end.y + 26.0, ngw, 74.0)
 		var lang := Rect2(sz.x - 140.0, sz.y - 70.0, 126.0, 44.0)
 		var ver := Rect2(14.0, sz.y - 50.0, 50.0, 20.0)
 		bd.layout_source = func() -> Dictionary:
-			return {"plate": plate, "avoid": [best, lang, ver], "cover": [ng]}
+			return {"plate": plate, "gauge": gauge, "avoid": [best, lang, ver], "cover": [ng]}
 		bd._layout_key = bd._read_layout()
 		bd._build_paths()
 		var screen := Rect2(Vector2.ZERO, sz)
 		var seen := {}
-		var ok_start := true
-		var ok_end := true
+		var ok_ends := true
 		var ok_chain := true
 		var ok_clear := true
 		var ok_behind := true
 		var ok_once := true
+		var ok_on := true
 		var top := false
 		var bottom := false
 		var lefts := false
 		var rights := false
+		var near_gauge := INF
 		for path in bd._paths:
 			var cells: Array = path
-			ok_start = ok_start and plate.has_point(bd._cell_center(cells[0]["c"]))
-			ok_end = ok_end and not screen.grow(-1.0).has_point(bd._cell_center(cells.back()["c"]))
+			var first: Vector2 = bd._cell_center(cells[0]["c"])
+			var last: Vector2 = bd._cell_center(cells.back()["c"])
+			ok_ends = ok_ends and plate.has_point(first) and plate.has_point(last) and cells[0]["ex"] == Pieces.N and cells.back()["en"] == Pieces.S
+			near_gauge = minf(near_gauge, absf(first.x - gauge.x))
 			for i in cells.size():
 				var c: Dictionary = cells[i]
 				var cell: Vector2i = c["c"]
-				ok_once = ok_once and not seen.has(cell)
-				seen[cell] = true
 				if i + 1 < cells.size():
 					var nx: Dictionary = cells[i + 1]
 					ok_chain = ok_chain and nx["c"] == cell + bd._step(c["ex"]) and nx["en"] == Pieces.opposite(c["ex"])
-				if i < 2:
-					continue
-				var cr := Rect2(bd._cell_center(cell) - Vector2.ONE * bd._cell * 0.38, Vector2.ONE * bd._cell * 0.76)
+				if i < 2 or i >= cells.size() - 2:
+					continue  # (The stems in and out of the plate.)
+				ok_once = ok_once and not seen.has(cell)
+				seen[cell] = true
+				var ctr := bd._cell_center(cell)
+				ok_on = ok_on and screen.has_point(ctr) and ctr.y < bd.floor_y()
+				var cr := Rect2(ctr - Vector2.ONE * bd._cell * 0.38, Vector2.ONE * bd._cell * 0.76)
 				for r in [best, lang, ver, plate]:
 					ok_clear = ok_clear and not cr.intersects(r)
 				if cr.intersects(ng):
 					ok_behind = ok_behind and c["ex"] == Pieces.opposite(c["en"])
-				var ctr := bd._cell_center(cell)
-				if screen.has_point(ctr):
-					top = top or ctr.y < sz.y * 0.25
-					bottom = bottom or ctr.y > sz.y * 0.75
-					lefts = lefts or ctr.x < sz.x * 0.3
-					rights = rights or ctr.x > sz.x * 0.7
+				top = top or ctr.y < sz.y * 0.25
+				bottom = bottom or ctr.y > sz.y * 0.75
+				lefts = lefts or ctr.x < sz.x * 0.2
+				rights = rights or ctr.x > sz.x * 0.8
 		var tag := "%dx%d" % [int(sz.x), int(sz.y)]
-		check(bd._paths.size() >= 4, "menu pipes %s: %d runs" % [tag, bd._paths.size()])
-		check(ok_start and ok_end and ok_chain, "menu pipes %s: each runs from under the nameplate, joined up, off the screen's edge" % tag)
-		check(ok_clear and ok_once, "menu pipes %s: clear of the text and of each other" % tag)
+		check(bd._paths.size() >= 2, "menu pipes %s: %d loops" % [tag, bd._paths.size()])
+		check(ok_ends and ok_chain, "menu pipes %s: each leaves the nameplate upwards and comes back into it from below, joined up" % tag)
+		check(near_gauge < bd._cell, "menu pipes %s: one leaves right above Valvy" % tag)
+		check(ok_on and ok_clear and ok_once, "menu pipes %s: on the screen, clear of the text and of each other" % tag)
 		check(ok_behind, "menu pipes %s: straight on behind NEW GAME" % tag)
-		check(top and bottom and lefts and rights, "menu pipes %s: they cover the screen (top, bottom, left, right: %s)" % [tag, [top, bottom, lefts, rights]])
+		check(top and bottom and lefts and rights, "menu pipes %s: round the screen (top, bottom, left, right: %s)" % [tag, [top, bottom, lefts, rights]])
 		bd.free()
-

@@ -767,15 +767,15 @@ func _build_title() -> void:
 	mascot.backdrop = backdrop
 	mascot.pressed.connect(func(): game.start_run(true))
 	title_screen.add_child(mascot)
-	# The pipes come out from under the nameplate, may pass behind NEW GAME
-	# and keep clear of the text.
+	# The pipes loop out of the nameplate and back into it, may pass behind
+	# NEW GAME and keep clear of the text.
 	backdrop.layout_source = func() -> Dictionary:
 		var pr := logo.plate_rect()
 		var avoid: Array = [best_box.get_global_rect(), lang_button.get_global_rect(), version_label.get_global_rect()]
 		if privacy_link.visible:
 			avoid.append(privacy_link.get_global_rect())
 		return {"plate": Rect2(logo.get_global_rect().position + pr.position, pr.size), "avoid": avoid,
-				"cover": [new_game_button.get_global_rect()]}
+				"gauge": logo.get_global_rect().position + logo.gauge_center(), "cover": [new_game_button.get_global_rect()]}
 	# The language, at the foot of the menu (bottom right).
 	lang_button = LangButton.new()
 	lang_button.focus_mode = Control.FOCUS_NONE
@@ -1155,14 +1155,15 @@ func _apply_layout() -> void:
 	# Menu: best score, nameplate (with Valvy on it) and NEW GAME must fit.
 	var short := vs.y < 600.0
 	var bh := 56.0 if short else 74.0
-	var bw := minf(320.0, vs.x - 64.0)
+	var bw := minf(320.0, vs.x - 2.0 * TitleBackdrop.side_gap(vs))  # (Room for the pipes beside it.)
 	var sep := 16.0 if short else 26.0
 	_title_box.add_theme_constant_override("separation", int(sep))
 	_best_caption.add_theme_font_size_override("font_size", 13 if short else 17)
 	best_label.add_theme_font_size_override("font_size", 26 if short else 36)
 	var best_h := 48.0 if short else 64.0
 	var used := bh + 2.0 * sep + best_h + 60.0 + (28.0 + sep if privacy_link.visible else 0.0)
-	logo.fit_width(vs.x - 24.0, maxf(60.0, minf(vs.y * (0.3 if short else 0.36), vs.y - used)))
+	# (Leaving room at the sides for the menu's pipes to loop past it.)
+	logo.fit_width(vs.x - 2.0 * TitleBackdrop.side_gap(vs), maxf(60.0, minf(vs.y * (0.3 if short else 0.36), vs.y - used)))
 	_stats_key = []
 	new_game_button.custom_minimum_size = Vector2(bw, bh)
 	new_game_button.add_theme_font_size_override("font_size", 28 if short else 34)
