@@ -2,7 +2,11 @@
 
 Copy each language into Play Console > Grow users > Store presence > Main store listing
 (English is the default language; add the others under "Manage translations").
-The same texts are in `store/listing/<language>/` as plain files.
+The same texts are in `store/listing/<language>/` as plain files, and all
+of them in one table in `store/translations.csv` (one row per language) for
+Play Console's "Import translations with AI": upload that file instead of
+pasting each language. After changing a text, rebuild it with
+`python3 tools/store_translations_csv.py`.
 
 ## Graphics (`store/graphics/`)
 
