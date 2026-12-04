@@ -1,27 +1,9 @@
-Su yükseliyor. Boruların dayanacak mı?
+Ekranın altındaki pompa suyu yukarı itiyor, sen de ona yol açmalısın.
 
-Upstream, durmadan yukarı tırmanan sonsuz bir boru bulmacası. Pompa 10 saniye içinde çalışıyor: çelik kapakları aç, altlarında saklı boruları bul ve suyun yükselmeye devam etmesi için onları yerine koy. Su kapalı bir kapağa, bir kayaya ya da açık bir boru ucuna ulaşırsa oyun biter.
+Oyun alanı çelik kapaklarla dolu. Kapakları aç, altındaki boruları bul ve suyun yükselmeye devam edebilmesi için onları yerleştir. Su kapalı bir kapağa, bir kayaya ya da açık bir boru ucuna çarparsa oyun biter. Başta yavaş akar, yükseldikçe hızlanır.
 
-NASIL OYNANIR
-• Altında ne olduğunu görmek için bir kapağa dokun: boru, kaya ya da boş bir yer.
-• Bir boruyu almak için ona dokun, sonra gitmesi gereken yere dokun.
-• Tırmandıkça su hızlanır ve her 25 sırada yeni bir bölge başlar.
-• Suyu hızlandırmak ve 4 kata kadar puan almak için hız göstergesine basılı tut.
+Büyük tanklar ve ince borular sana biraz zaman kazandırır, su fazla yaklaştığında da onu birkaç saniyeliğine dondurabilirsin. Pirinç borular yerinden oynamaz ama beş kat puan getirir.
 
-SENİ NELER BEKLİYOR
-• Akümülatörler: yavaş dolan ve sana zaman kazandıran büyük tanklar. Onları her boru gibi taşıyabilirsin.
-• Pirinç borular: sabit, tek yönlü - ve 5 kat puan değerinde.
-• Yavaş borular: suyun içinden süründüğü ince borular.
-• Kayalar: yolunu etraflarından kur.
+Sadece izlemek istersen menüdeki göstergeye dokun, Valvy senin yerine bir oyun oynar.
 
-GÜÇLER
-• Dondur, suyu 8 saniye durdurur. Her 25 sırada bir yenisini kazanırsın.
-• Açığa Çıkar, ekrandaki tüm kapakları açar. Her 50 puanda bir yenisini kazanırsın.
-
-VALVY İLE TANIŞ
-Yüzü olan gösterge Valvy de oynayabilir: menüde ona dokun ve bir oyunun dokunuş dokunuş çözülüşünü izle.
-
-• İlk oyunundaki kısa bir eğitim her şeyi öğretir.
-• English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski ve Türkçe dillerinde.
-• Basit telefonlarda bile akıcı çalışması için yapıldı.
-• Hesap yok, kayıt yok. Reklamlarla ücretsiz; sızıntıdan sonra ikinci bir şans için isteğe bağlı bir reklam izle.
+Ücretsiz, reklamlı. Hesap gerekmez.

@@ -40,33 +40,15 @@ Open hatches, swap pipes and keep the water rising. One leak and it's over!
 **Full description** (max 4000)
 
 ```
-The water is coming up. Will your pipes hold?
+A pump at the bottom of the screen is pushing water up, and you have to give it somewhere to go.
 
-Upstream is an endless pipe puzzle that climbs. The pump starts in 10 seconds: open the steel hatches, find the pipes hidden under them and swap them into place so the water keeps rising. If it reaches a closed hatch, a rock or an open pipe end, the run is over.
+The board is covered in steel hatches. Open them to find pipes, then move the pipes around so the water can keep climbing. If it runs into a closed hatch, a rock or an open pipe end, the run is over. It starts slow and gets faster the higher you go.
 
-HOW IT PLAYS
-• Tap a hatch to see what's under it: a pipe, a rock or an empty slot.
-• Tap a pipe to pick it up, then tap where it should go.
-• The water speeds up as you climb, and every 25 rows a new zone begins.
-• Hold the speed gauge to hurry the water and score up to 4x the points.
+Big tanks and thin pipes buy you a bit of time, and you can freeze the water for a few seconds when it gets close. Brass pipes can't be moved, but they're worth five times the points.
 
-WHAT YOU'LL FIND
-• Accumulators: big tanks that fill slowly and buy you time. Move them like any pipe.
-• Brass pipes: static, one-way - and worth 5x the points.
-• Slow pipes: thin pipes the water crawls through.
-• Rocks: build your way around them.
+If you'd rather just watch, tap the gauge on the menu and Valvy will play a round for you.
 
-POWERS
-• Freeze stops the water for 8 seconds. You earn another every 25 rows.
-• Reveal opens every hatch on screen. You earn another every 50 points.
-
-MEET VALVY
-Valvy, the gauge with a face, can play too: tap it on the menu and watch a run solved one tap at a time.
-
-• A short walkthrough in your first game teaches everything.
-• Plays in English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski and Türkçe.
-• Made to run smoothly, even on simple phones.
-• No account, no sign-up. Free to play with ads; watch an optional ad for a second chance after a leak.
+Free to play, with ads. No account needed.
 ```
 
 ## Russian (ru-RU)
@@ -86,33 +68,15 @@ Upstream: трубы-головоломка
 **Full description** (max 4000)
 
 ```
-Вода поднимается. Выдержат ли ваши трубы?
+Насос внизу экрана гонит воду вверх, а вам нужно проложить ей дорогу.
 
-Upstream — бесконечная головоломка с трубами, которая растёт вверх. Насос включится через 10 секунд: открывайте стальные люки, находите под ними трубы и ставьте их на место, чтобы вода поднималась всё выше. Если вода упрётся в закрытый люк, камень или открытый конец трубы — игра окончена.
+Всё поле закрыто стальными люками. Открывайте их, находите трубы и переставляйте так, чтобы вода поднималась дальше. Если она упрётся в закрытый люк, камень или открытый конец трубы, забег окончен. Сначала вода идёт медленно, но чем выше, тем быстрее.
 
-КАК ИГРАТЬ
-• Нажмите на люк, чтобы увидеть, что под ним: труба, камень или пустое место.
-• Нажмите на трубу, чтобы взять её, затем — туда, где она нужна.
-• Чем выше, тем быстрее вода, а каждые 25 рядов начинается новая зона.
-• Держите датчик скорости, чтобы ускорить воду и получать до 4x очков.
+Большие баки и тонкие трубы дают немного времени, а когда вода совсем близко, её можно заморозить на несколько секунд. Латунные трубы двигать нельзя, зато они приносят в пять раз больше очков.
 
-ЧТО ВАС ЖДЁТ
-• Аккумуляторы: большие баки наполняются медленно и дают вам время. Их можно переставлять, как любую трубу.
-• Латунные трубы: неподвижные, пропускают воду в одну сторону — и дают 5x очков.
-• Медленные трубы: тонкие трубы, по которым вода ползёт.
-• Камни: стройте путь в обход.
+Если хочется просто посмотреть, нажмите на датчик в меню, и Валви сыграет за вас.
 
-СПОСОБНОСТИ
-• Заморозка останавливает воду на 8 секунд. Новая — каждые 25 рядов.
-• Обзор открывает все люки на экране. Новый — каждые 50 очков.
-
-ЗНАКОМЬТЕСЬ: ВАЛВИ
-Валви — датчик с лицом — тоже умеет играть: нажмите на него в меню и смотрите, как он проходит забег нажатие за нажатием.
-
-• Короткое обучение в первой игре объяснит всё.
-• Языки: English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski, Türkçe.
-• Сделана, чтобы плавно работать даже на простых телефонах.
-• Без аккаунта и регистрации. Бесплатно, с рекламой; по желанию — реклама за второй шанс после утечки.
+Бесплатно, с рекламой. Регистрация не нужна.
 ```
 
 ## Ukrainian (uk)
@@ -132,33 +96,15 @@ Upstream: труби-головоломка
 **Full description** (max 4000)
 
 ```
-Вода піднімається. Чи витримають ваші труби?
+Насос унизу екрана жене воду вгору, а вам треба прокласти їй дорогу.
 
-Upstream — нескінченна головоломка з трубами, що росте вгору. Насос увімкнеться за 10 секунд: відкривайте сталеві люки, знаходьте під ними труби й ставте їх на місце, щоб вода піднімалася все вище. Якщо вода натрапить на закритий люк, камінь або відкритий кінець труби — гру закінчено.
+Усе поле закрите сталевими люками. Відкривайте їх, знаходьте труби й переставляйте так, щоб вода піднімалася далі. Якщо вона наткнеться на закритий люк, камінь або відкритий кінець труби, забіг закінчено. Спочатку вода йде повільно, але що вище, то швидше.
 
-ЯК ГРАТИ
-• Натисніть на люк, щоб побачити, що під ним: труба, камінь чи порожнє місце.
-• Натисніть на трубу, щоб узяти її, а потім — туди, де вона потрібна.
-• Що вище, то швидша вода, а кожні 25 рядів починається нова зона.
-• Тримайте датчик швидкості, щоб прискорити воду й отримувати до 4x очок.
+Великі баки й тонкі труби дають трохи часу, а коли вода зовсім близько, її можна заморозити на кілька секунд. Латунні труби пересувати не можна, зате вони приносять у п'ять разів більше очок.
 
-ЩО НА ВАС ЧЕКАЄ
-• Акумулятори: великі баки наповнюються повільно й дають вам час. Їх можна переставляти, як будь-яку трубу.
-• Латунні труби: нерухомі, пропускають воду в один бік — і дають 5x очок.
-• Повільні труби: тонкі труби, якими вода повзе.
-• Каміння: прокладайте шлях в обхід.
+Якщо хочеться просто подивитися, натисніть на датчик у меню, і Валві зіграє за вас.
 
-ЗДІБНОСТІ
-• Заморозка зупиняє воду на 8 секунд. Нова — кожні 25 рядів.
-• Огляд відкриває всі люки на екрані. Новий — кожні 50 очок.
-
-ЗНАЙОМТЕСЯ: ВАЛВІ
-Валві — датчик з обличчям — теж уміє грати: натисніть на нього в меню й дивіться, як він проходить забіг натиск за натиском.
-
-• Коротке навчання в першій грі пояснить усе.
-• Мови: English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski, Türkçe.
-• Зроблена, щоб плавно працювати навіть на простих телефонах.
-• Без акаунта й реєстрації. Безкоштовно, з рекламою; за бажанням — реклама за другий шанс після витоку.
+Безкоштовно, з рекламою. Реєстрація не потрібна.
 ```
 
 ## Spanish (Spain) (es-ES)
@@ -178,33 +124,15 @@ Abre escotillas, cambia tuberías y haz subir el agua. ¡Una fuga y se acabó!
 **Full description** (max 4000)
 
 ```
-El agua está subiendo. ¿Aguantarán tus tuberías?
+Una bomba en la parte de abajo de la pantalla empuja el agua hacia arriba, y tú tienes que abrirle camino.
 
-Upstream es un puzle de tuberías infinito que sube y sube. La bomba arranca en 10 segundos: abre las escotillas de acero, encuentra las tuberías que esconden y colócalas en su sitio para que el agua siga subiendo. Si llega a una escotilla cerrada, a una roca o a un extremo abierto, se acabó la partida.
+El tablero está lleno de escotillas de acero. Ábrelas para encontrar tuberías y muévelas para que el agua pueda seguir subiendo. Si choca con una escotilla cerrada, una roca o un extremo abierto, se acabó la partida. Empieza despacio y va más rápido cuanto más subes.
 
-CÓMO SE JUEGA
-• Toca una escotilla para ver qué hay debajo: una tubería, una roca o un hueco.
-• Toca una tubería para cogerla y luego toca donde debe ir.
-• El agua acelera a medida que subes, y cada 25 filas empieza una zona nueva.
-• Mantén pulsado el indicador de velocidad para acelerar el agua y ganar hasta 4x puntos.
+Los depósitos grandes y las tuberías finas te dan un poco de tiempo, y cuando el agua se te echa encima puedes congelarla unos segundos. Las tuberías de latón no se pueden mover, pero valen cinco veces más puntos.
 
-LO QUE ENCONTRARÁS
-• Acumuladores: grandes depósitos que se llenan despacio y te dan tiempo. Puedes moverlos como cualquier tubería.
-• Tuberías de latón: fijas, de un solo sentido... y valen 5x puntos.
-• Tuberías lentas: tuberías finas por las que el agua avanza despacio.
-• Rocas: rodéalas con tu camino.
+Si prefieres mirar, toca el indicador en el menú y Valvy jugará una partida por ti.
 
-PODERES
-• Congelar detiene el agua 8 segundos. Ganas otro cada 25 filas.
-• Revelar abre todas las escotillas de la pantalla. Ganas otro cada 50 puntos.
-
-CONOCE A VALVY
-Valvy, el indicador con cara, también sabe jugar: tócalo en el menú y mira cómo resuelve una partida toque a toque.
-
-• Un breve tutorial en tu primera partida lo explica todo.
-• En English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski y Türkçe.
-• Hecho para ir fluido incluso en móviles sencillos.
-• Sin cuenta ni registro. Gratis con anuncios; mira un anuncio opcional para tener una segunda oportunidad tras una fuga.
+Gratis, con anuncios. No hace falta cuenta.
 ```
 
 ## Portuguese (Brazil) (pt-BR)
@@ -224,33 +152,15 @@ Abra escotilhas, troque canos e faça a água subir. Um vazamento e acabou!
 **Full description** (max 4000)
 
 ```
-A água está subindo. Seus canos vão aguentar?
+Uma bomba na parte de baixo da tela empurra a água para cima, e você precisa abrir caminho para ela.
 
-Upstream é um puzzle de canos infinito que só sobe. A bomba liga em 10 segundos: abra as escotilhas de aço, encontre os canos escondidos embaixo delas e coloque-os no lugar para a água continuar subindo. Se ela chegar a uma escotilha fechada, a uma pedra ou a uma ponta de cano aberta, o jogo acaba.
+O tabuleiro é coberto de escotilhas de aço. Abra as escotilhas para achar canos e mude os canos de lugar para a água continuar subindo. Se ela bater numa escotilha fechada, numa pedra ou numa ponta de cano aberta, a partida acaba. Começa devagar e fica mais rápido quanto mais alto você chega.
 
-COMO JOGAR
-• Toque numa escotilha para ver o que tem embaixo: um cano, uma pedra ou um espaço vazio.
-• Toque num cano para pegá-lo e depois toque onde ele deve ficar.
-• A água acelera conforme você sobe, e a cada 25 linhas começa uma nova zona.
-• Segure o medidor de velocidade para apressar a água e ganhar até 4x pontos.
+Tanques grandes e canos finos te dão um pouco de tempo, e quando a água chega perto dá para congelá-la por alguns segundos. Os canos de latão não saem do lugar, mas valem cinco vezes mais pontos.
 
-O QUE VOCÊ VAI ENCONTRAR
-• Acumuladores: tanques grandes que enchem devagar e te dão tempo. Dá para movê-los como qualquer cano.
-• Canos de latão: fixos, de mão única - e valem 5x pontos.
-• Canos lentos: canos finos por onde a água rasteja.
-• Pedras: construa o caminho em volta delas.
+Se preferir só assistir, toque no medidor no menu e o Valvy joga uma partida para você.
 
-PODERES
-• Congelar para a água por 8 segundos. Você ganha outro a cada 25 linhas.
-• Revelar abre todas as escotilhas da tela. Você ganha outro a cada 50 pontos.
-
-CONHEÇA O VALVY
-Valvy, o medidor com rosto, também sabe jogar: toque nele no menu e veja uma partida resolvida toque a toque.
-
-• Um tutorial curto na primeira partida ensina tudo.
-• Em English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski e Türkçe.
-• Feito para rodar liso até em celulares simples.
-• Sem conta, sem cadastro. Grátis com anúncios; assista a um anúncio opcional para ter uma segunda chance após um vazamento.
+Grátis, com anúncios. Não precisa de conta.
 ```
 
 ## German (de-DE)
@@ -270,33 +180,15 @@ Luken öffnen, Rohre tauschen und das Wasser steigen lassen. Ein Leck – aus!
 **Full description** (max 4000)
 
 ```
-Das Wasser steigt. Halten deine Rohre?
+Eine Pumpe unten auf dem Bildschirm drückt Wasser nach oben, und du musst ihm einen Weg bauen.
 
-Upstream ist ein endloses Rohr-Puzzle, das immer höher geht. In 10 Sekunden springt die Pumpe an: Öffne die Stahlluken, finde die Rohre darunter und tausche sie an die richtige Stelle, damit das Wasser weiter steigt. Trifft es auf eine geschlossene Luke, einen Felsen oder ein offenes Rohrende, ist die Runde vorbei.
+Das Spielfeld ist voller Stahlluken. Öffne sie, such dir die Rohre darunter und schieb sie so herum, dass das Wasser weiter steigen kann. Trifft es auf eine geschlossene Luke, einen Felsen oder ein offenes Rohrende, ist die Runde vorbei. Anfangs fließt es langsam, aber je höher du kommst, desto schneller wird es.
 
-SO WIRD GESPIELT
-• Tippe auf eine Luke, um zu sehen, was darunter ist: ein Rohr, ein Felsen oder ein leerer Platz.
-• Tippe ein Rohr an, um es aufzunehmen, und dann dorthin, wo es hin soll.
-• Je höher du kommst, desto schneller wird das Wasser – alle 25 Reihen beginnt eine neue Zone.
-• Halte die Tempoanzeige gedrückt, um das Wasser zu beschleunigen und bis zu 4x Punkte zu holen.
+Große Tanks und dünne Rohre verschaffen dir etwas Zeit, und wenn es knapp wird, kannst du das Wasser ein paar Sekunden einfrieren. Messingrohre lassen sich nicht bewegen, bringen aber fünfmal so viele Punkte.
 
-WAS DICH ERWARTET
-• Speicher: große Tanks, die sich langsam füllen und dir Zeit verschaffen. Du kannst sie wie jedes Rohr verschieben.
-• Messingrohre: fest, nur in eine Richtung – und 5x Punkte wert.
-• Langsame Rohre: dünne Rohre, durch die das Wasser kriecht.
-• Felsen: bau deinen Weg um sie herum.
+Wenn du lieber zuschaust, tipp im Menü auf die Anzeige, dann spielt Valvy eine Runde für dich.
 
-FÄHIGKEITEN
-• Einfrieren stoppt das Wasser 8 Sekunden lang. Alle 25 Reihen gibt es ein neues.
-• Aufdecken öffnet alle Luken auf dem Bildschirm. Alle 50 Punkte gibt es ein neues.
-
-DAS IST VALVY
-Valvy, die Anzeige mit Gesicht, kann auch spielen: Tippe im Menü darauf und sieh zu, wie eine Runde Tipp für Tipp gelöst wird.
-
-• Eine kurze Einführung im ersten Spiel erklärt alles.
-• Auf English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski und Türkçe.
-• Gemacht, um auch auf einfachen Handys flüssig zu laufen.
-• Kein Konto, keine Anmeldung. Kostenlos mit Werbung; sieh dir freiwillig eine Werbung an, um nach einem Leck eine zweite Chance zu bekommen.
+Kostenlos, mit Werbung. Kein Konto nötig.
 ```
 
 ## French (fr-FR)
@@ -316,33 +208,15 @@ Ouvre les trappes, échange les tuyaux, fais monter l'eau. Une fuite et fini !
 **Full description** (max 4000)
 
 ```
-L'eau monte. Tes tuyaux tiendront-ils ?
+Une pompe en bas de l'écran pousse l'eau vers le haut, et c'est à toi de lui ouvrir un chemin.
 
-Upstream est un puzzle de tuyaux sans fin qui grimpe toujours plus haut. La pompe démarre dans 10 secondes : ouvre les trappes en acier, trouve les tuyaux cachés dessous et mets-les à la bonne place pour que l'eau continue de monter. Si elle atteint une trappe fermée, un rocher ou un bout de tuyau ouvert, la partie est finie.
+Le plateau est couvert de trappes en acier. Ouvre-les pour trouver des tuyaux, puis déplace les tuyaux pour que l'eau continue de monter. Si elle tombe sur une trappe fermée, un rocher ou un bout de tuyau ouvert, la partie est finie. Ça commence doucement, puis ça accélère à mesure que tu montes.
 
-COMMENT JOUER
-• Touche une trappe pour voir ce qu'elle cache : un tuyau, un rocher ou une case vide.
-• Touche un tuyau pour le prendre, puis touche l'endroit où il doit aller.
-• L'eau accélère à mesure que tu grimpes, et une nouvelle zone commence toutes les 25 rangées.
-• Maintiens la jauge de vitesse pour presser l'eau et marquer jusqu'à 4x plus de points.
+Les gros réservoirs et les tuyaux fins te font gagner un peu de temps, et quand l'eau se rapproche trop, tu peux la geler quelques secondes. Les tuyaux en laiton ne bougent pas, mais ils rapportent cinq fois plus de points.
 
-CE QUI T'ATTEND
-• Accumulateurs : de gros réservoirs qui se remplissent lentement et te font gagner du temps. Tu peux les déplacer comme n'importe quel tuyau.
-• Tuyaux en laiton : fixes, à sens unique... et ils valent 5x les points.
-• Tuyaux lents : des tuyaux fins où l'eau avance au ralenti.
-• Rochers : construis ton chemin autour.
+Si tu préfères regarder, touche la jauge dans le menu et Valvy jouera une partie pour toi.
 
-POUVOIRS
-• Gel arrête l'eau pendant 8 secondes. Tu en gagnes un autre toutes les 25 rangées.
-• Révéler ouvre toutes les trappes de l'écran. Tu en gagnes un autre tous les 50 points.
-
-VOICI VALVY
-Valvy, la jauge avec un visage, sait jouer aussi : touche-la dans le menu et regarde une partie résolue coup par coup.
-
-• Un court tutoriel dans ta première partie t'explique tout.
-• En English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski et Türkçe.
-• Conçu pour tourner en douceur, même sur des téléphones simples.
-• Sans compte ni inscription. Gratuit avec publicités ; regarde une pub facultative pour une seconde chance après une fuite.
+Gratuit, avec publicités. Pas besoin de compte.
 ```
 
 ## Italian (it-IT)
@@ -362,33 +236,15 @@ Apri i portelli, scambia i tubi e fai salire l'acqua. Una perdita ed è finita!
 **Full description** (max 4000)
 
 ```
-L'acqua sta salendo. I tuoi tubi reggeranno?
+Una pompa in fondo allo schermo spinge l'acqua verso l'alto, e tocca a te aprirle la strada.
 
-Upstream è un puzzle di tubi infinito che sale sempre più in alto. La pompa parte tra 10 secondi: apri i portelli d'acciaio, trova i tubi nascosti sotto e mettili al posto giusto perché l'acqua continui a salire. Se arriva a un portello chiuso, a una roccia o all'estremità aperta di un tubo, la partita è finita.
+Il campo è pieno di portelli d'acciaio. Aprili per trovare i tubi, poi spostali in modo che l'acqua possa continuare a salire. Se finisce contro un portello chiuso, una roccia o l'estremità aperta di un tubo, la partita è finita. All'inizio va piano, poi più sali e più accelera.
 
-COME SI GIOCA
-• Tocca un portello per vedere cosa nasconde: un tubo, una roccia o uno spazio vuoto.
-• Tocca un tubo per prenderlo, poi tocca dove deve andare.
-• L'acqua accelera mentre sali, e ogni 25 file inizia una nuova zona.
-• Tieni premuto l'indicatore di velocità per far correre l'acqua e fare fino a 4x punti.
+I serbatoi grandi e i tubi sottili ti fanno guadagnare un po' di tempo, e quando l'acqua si avvicina troppo puoi congelarla per qualche secondo. I tubi di ottone non si possono spostare, ma valgono cinque volte i punti.
 
-COSA TROVERAI
-• Accumulatori: grandi serbatoi che si riempiono piano e ti fanno guadagnare tempo. Puoi spostarli come qualsiasi tubo.
-• Tubi di ottone: fissi, a senso unico - e valgono 5x punti.
-• Tubi lenti: tubi sottili in cui l'acqua striscia.
-• Rocce: costruisci la strada intorno a loro.
+Se preferisci guardare, tocca l'indicatore nel menu e Valvy giocherà una partita al posto tuo.
 
-POTERI
-• Congela ferma l'acqua per 8 secondi. Ne ottieni un altro ogni 25 file.
-• Rivela apre tutti i portelli sullo schermo. Ne ottieni un altro ogni 50 punti.
-
-ECCO VALVY
-Valvy, l'indicatore con la faccia, sa giocare anche lui: toccalo nel menu e guarda una partita risolta un tocco alla volta.
-
-• Un breve tutorial nella prima partita spiega tutto.
-• In English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski e Türkçe.
-• Fatto per girare fluido anche su telefoni semplici.
-• Niente account, niente registrazione. Gratis con pubblicità; guarda una pubblicità facoltativa per una seconda possibilità dopo una perdita.
+Gratis, con pubblicità. Non serve un account.
 ```
 
 ## Polish (pl-PL)
@@ -408,33 +264,15 @@ Otwieraj włazy, zamieniaj rury i prowadź wodę w górę. Jeden wyciek i koniec
 **Full description** (max 4000)
 
 ```
-Woda się podnosi. Czy twoje rury wytrzymają?
+Pompa na dole ekranu pcha wodę w górę, a ty musisz zrobić jej drogę.
 
-Upstream to niekończąca się łamigłówka z rurami, która pnie się w górę. Pompa ruszy za 10 sekund: otwieraj stalowe włazy, znajduj ukryte pod nimi rury i wstawiaj je na miejsce, aby woda płynęła coraz wyżej. Jeśli dotrze do zamkniętego włazu, skały albo otwartego końca rury, gra się kończy.
+Cała plansza jest zakryta stalowymi włazami. Otwieraj je, szukaj rur i przestawiaj je tak, żeby woda mogła płynąć dalej. Jeśli trafi na zamknięty właz, skałę albo otwarty koniec rury, gra się kończy. Na początku płynie powoli, ale im wyżej, tym szybciej.
 
-JAK GRAĆ
-• Dotknij włazu, aby zobaczyć, co kryje: rurę, skałę albo puste miejsce.
-• Dotknij rury, aby ją podnieść, a potem miejsca, gdzie ma trafić.
-• Im wyżej, tym szybciej płynie woda, a co 25 rzędów zaczyna się nowa strefa.
-• Przytrzymaj wskaźnik prędkości, aby przyspieszyć wodę i zdobywać do 4x punktów.
+Duże zbiorniki i cienkie rury dają ci trochę czasu, a gdy woda jest już blisko, możesz ją zamrozić na kilka sekund. Mosiężnych rur nie da się ruszyć, ale są warte pięć razy więcej punktów.
 
-CO CIĘ CZEKA
-• Akumulatory: duże zbiorniki, które napełniają się powoli i dają ci czas. Możesz je przestawiać jak każdą rurę.
-• Mosiężne rury: stałe, jednokierunkowe – i warte 5x punktów.
-• Wolne rury: cienkie rury, przez które woda się wlecze.
-• Skały: buduj drogę dookoła nich.
+Jeśli wolisz tylko popatrzeć, dotknij wskaźnika w menu, a Valvy zagra za ciebie.
 
-MOCE
-• Zamrożenie zatrzymuje wodę na 8 sekund. Kolejne dostajesz co 25 rzędów.
-• Odkrycie otwiera wszystkie włazy na ekranie. Kolejne dostajesz co 50 punktów.
-
-POZNAJ VALVY'EGO
-Valvy, wskaźnik z twarzą, też potrafi grać: dotknij go w menu i patrz, jak rozwiązuje grę dotknięcie po dotknięciu.
-
-• Krótki samouczek w pierwszej grze wyjaśnia wszystko.
-• Po angielsku i w językach: Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski, Türkçe.
-• Stworzona, by działać płynnie nawet na prostych telefonach.
-• Bez konta i rejestracji. Darmowa z reklamami; obejrzyj opcjonalną reklamę, aby po wycieku dostać drugą szansę.
+Za darmo, z reklamami. Bez zakładania konta.
 ```
 
 ## Turkish (tr-TR)
@@ -454,31 +292,13 @@ Kapakları aç, boruları değiştir, suyu yükselt. Tek bir sızıntı ve oyun 
 **Full description** (max 4000)
 
 ```
-Su yükseliyor. Boruların dayanacak mı?
+Ekranın altındaki pompa suyu yukarı itiyor, sen de ona yol açmalısın.
 
-Upstream, durmadan yukarı tırmanan sonsuz bir boru bulmacası. Pompa 10 saniye içinde çalışıyor: çelik kapakları aç, altlarında saklı boruları bul ve suyun yükselmeye devam etmesi için onları yerine koy. Su kapalı bir kapağa, bir kayaya ya da açık bir boru ucuna ulaşırsa oyun biter.
+Oyun alanı çelik kapaklarla dolu. Kapakları aç, altındaki boruları bul ve suyun yükselmeye devam edebilmesi için onları yerleştir. Su kapalı bir kapağa, bir kayaya ya da açık bir boru ucuna çarparsa oyun biter. Başta yavaş akar, yükseldikçe hızlanır.
 
-NASIL OYNANIR
-• Altında ne olduğunu görmek için bir kapağa dokun: boru, kaya ya da boş bir yer.
-• Bir boruyu almak için ona dokun, sonra gitmesi gereken yere dokun.
-• Tırmandıkça su hızlanır ve her 25 sırada yeni bir bölge başlar.
-• Suyu hızlandırmak ve 4 kata kadar puan almak için hız göstergesine basılı tut.
+Büyük tanklar ve ince borular sana biraz zaman kazandırır, su fazla yaklaştığında da onu birkaç saniyeliğine dondurabilirsin. Pirinç borular yerinden oynamaz ama beş kat puan getirir.
 
-SENİ NELER BEKLİYOR
-• Akümülatörler: yavaş dolan ve sana zaman kazandıran büyük tanklar. Onları her boru gibi taşıyabilirsin.
-• Pirinç borular: sabit, tek yönlü - ve 5 kat puan değerinde.
-• Yavaş borular: suyun içinden süründüğü ince borular.
-• Kayalar: yolunu etraflarından kur.
+Sadece izlemek istersen menüdeki göstergeye dokun, Valvy senin yerine bir oyun oynar.
 
-GÜÇLER
-• Dondur, suyu 8 saniye durdurur. Her 25 sırada bir yenisini kazanırsın.
-• Açığa Çıkar, ekrandaki tüm kapakları açar. Her 50 puanda bir yenisini kazanırsın.
-
-VALVY İLE TANIŞ
-Yüzü olan gösterge Valvy de oynayabilir: menüde ona dokun ve bir oyunun dokunuş dokunuş çözülüşünü izle.
-
-• İlk oyunundaki kısa bir eğitim her şeyi öğretir.
-• English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski ve Türkçe dillerinde.
-• Basit telefonlarda bile akıcı çalışması için yapıldı.
-• Hesap yok, kayıt yok. Reklamlarla ücretsiz; sızıntıdan sonra ikinci bir şans için isteğe bağlı bir reklam izle.
+Ücretsiz, reklamlı. Hesap gerekmez.
 ```

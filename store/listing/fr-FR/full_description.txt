@@ -1,27 +1,9 @@
-L'eau monte. Tes tuyaux tiendront-ils ?
+Une pompe en bas de l'écran pousse l'eau vers le haut, et c'est à toi de lui ouvrir un chemin.
 
-Upstream est un puzzle de tuyaux sans fin qui grimpe toujours plus haut. La pompe démarre dans 10 secondes : ouvre les trappes en acier, trouve les tuyaux cachés dessous et mets-les à la bonne place pour que l'eau continue de monter. Si elle atteint une trappe fermée, un rocher ou un bout de tuyau ouvert, la partie est finie.
+Le plateau est couvert de trappes en acier. Ouvre-les pour trouver des tuyaux, puis déplace les tuyaux pour que l'eau continue de monter. Si elle tombe sur une trappe fermée, un rocher ou un bout de tuyau ouvert, la partie est finie. Ça commence doucement, puis ça accélère à mesure que tu montes.
 
-COMMENT JOUER
-• Touche une trappe pour voir ce qu'elle cache : un tuyau, un rocher ou une case vide.
-• Touche un tuyau pour le prendre, puis touche l'endroit où il doit aller.
-• L'eau accélère à mesure que tu grimpes, et une nouvelle zone commence toutes les 25 rangées.
-• Maintiens la jauge de vitesse pour presser l'eau et marquer jusqu'à 4x plus de points.
+Les gros réservoirs et les tuyaux fins te font gagner un peu de temps, et quand l'eau se rapproche trop, tu peux la geler quelques secondes. Les tuyaux en laiton ne bougent pas, mais ils rapportent cinq fois plus de points.
 
-CE QUI T'ATTEND
-• Accumulateurs : de gros réservoirs qui se remplissent lentement et te font gagner du temps. Tu peux les déplacer comme n'importe quel tuyau.
-• Tuyaux en laiton : fixes, à sens unique... et ils valent 5x les points.
-• Tuyaux lents : des tuyaux fins où l'eau avance au ralenti.
-• Rochers : construis ton chemin autour.
+Si tu préfères regarder, touche la jauge dans le menu et Valvy jouera une partie pour toi.
 
-POUVOIRS
-• Gel arrête l'eau pendant 8 secondes. Tu en gagnes un autre toutes les 25 rangées.
-• Révéler ouvre toutes les trappes de l'écran. Tu en gagnes un autre tous les 50 points.
-
-VOICI VALVY
-Valvy, la jauge avec un visage, sait jouer aussi : touche-la dans le menu et regarde une partie résolue coup par coup.
-
-• Un court tutoriel dans ta première partie t'explique tout.
-• En English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski et Türkçe.
-• Conçu pour tourner en douceur, même sur des téléphones simples.
-• Sans compte ni inscription. Gratuit avec publicités ; regarde une pub facultative pour une seconde chance après une fuite.
+Gratuit, avec publicités. Pas besoin de compte.

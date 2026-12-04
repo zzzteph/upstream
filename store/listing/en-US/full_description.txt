@@ -1,27 +1,9 @@
-The water is coming up. Will your pipes hold?
+A pump at the bottom of the screen is pushing water up, and you have to give it somewhere to go.
 
-Upstream is an endless pipe puzzle that climbs. The pump starts in 10 seconds: open the steel hatches, find the pipes hidden under them and swap them into place so the water keeps rising. If it reaches a closed hatch, a rock or an open pipe end, the run is over.
+The board is covered in steel hatches. Open them to find pipes, then move the pipes around so the water can keep climbing. If it runs into a closed hatch, a rock or an open pipe end, the run is over. It starts slow and gets faster the higher you go.
 
-HOW IT PLAYS
-• Tap a hatch to see what's under it: a pipe, a rock or an empty slot.
-• Tap a pipe to pick it up, then tap where it should go.
-• The water speeds up as you climb, and every 25 rows a new zone begins.
-• Hold the speed gauge to hurry the water and score up to 4x the points.
+Big tanks and thin pipes buy you a bit of time, and you can freeze the water for a few seconds when it gets close. Brass pipes can't be moved, but they're worth five times the points.
 
-WHAT YOU'LL FIND
-• Accumulators: big tanks that fill slowly and buy you time. Move them like any pipe.
-• Brass pipes: static, one-way - and worth 5x the points.
-• Slow pipes: thin pipes the water crawls through.
-• Rocks: build your way around them.
+If you'd rather just watch, tap the gauge on the menu and Valvy will play a round for you.
 
-POWERS
-• Freeze stops the water for 8 seconds. You earn another every 25 rows.
-• Reveal opens every hatch on screen. You earn another every 50 points.
-
-MEET VALVY
-Valvy, the gauge with a face, can play too: tap it on the menu and watch a run solved one tap at a time.
-
-• A short walkthrough in your first game teaches everything.
-• Plays in English, Русский, Українська, Español, Português, Deutsch, Français, Italiano, Polski and Türkçe.
-• Made to run smoothly, even on simple phones.
-• No account, no sign-up. Free to play with ads; watch an optional ad for a second chance after a leak.
+Free to play, with ads. No account needed.
