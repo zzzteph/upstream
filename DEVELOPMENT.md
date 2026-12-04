@@ -137,11 +137,12 @@ ends. They keep clear of the text (best score, language, version: beside it
 a loop may only pass straight by) and pass straight behind NEW GAME; on a
 cramped screen where that leaves no way round, they may tuck behind it any
 way. The menu hands the plate, the gauge and those rects over
-(`layout_source`) and the loops are rebuilt when they move. Water goes out
-round every loop together (`TitleBackdrop.fill_level`), slowly (8 to 20
-seconds), and the needle climbs with it: it reaches the red just as the
-water gets back into the plate, then eases back while they drain (no
-twitching). `scripts/mascot.gd`
+(`layout_source`) and the loops are rebuilt when they move. The loops are
+one circuit: the water goes round them one after another, first the loop
+over the gauge, then across the plate (`TitleBackdrop.filled_cells`),
+slowly (8 to 30 seconds for the lot), and the needle climbs with it
+(`fill_level`): it reaches the red just as the water gets back from the
+last loop, then eases back while they drain (no twitching). `scripts/mascot.gd`
 is the tap target over it: tapping it starts a game the solver plays (see
 below); a speech bubble ("WATCH ME PLAY!") says so every 30 seconds or so, and it
 smiles wider while the mouse is over it and when the water tops out. The
@@ -654,7 +655,7 @@ back into it from below, joined up, on the screen, clear of the text and of
 each other, and that between them they go round the screen. `game_test.gd` drives the real scene with input events:
 the menu (best score, NEW GAME, Valvy on the nameplate starting a solver game,
 pipe loops out of the nameplate and back into it, above and below it,
-clear of the text, the water going round every loop together with Valvy's needle following it to
+clear of the text, the water going round the loops one after another (the one over the gauge first) with Valvy's needle following it to
 the top, a forced safe area (a notch and a home bar) keeping the board,
 panel, language button and version clear, the language button and list: Russian picked, saved and shown on
 the menu, closing by tapping outside), the speed curve, the starting powers,

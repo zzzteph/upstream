@@ -4,9 +4,9 @@
 ## The nameplate's gauge is the mascot: StationLogo draws it with
 ## GameUI.draw_dial, the same face as the speed gauge in the game. This
 ## (invisible) button sits over it and drives it: the needle follows the water
-## climbing the menu's two pipes (TitleBackdrop.fill_level), so it reaches the
-## red just as the water reaches the top of both, and eases back while they
-## drain. It smiles wider then, and while the mouse is over it. Tap it for a
+## going round the menu's pipe loops, one after another
+## (TitleBackdrop.fill_level), so it reaches the red just as the water gets
+## back from the last one, and eases back while they drain. It smiles wider then, and while the mouse is over it. Tap it for a
 ## game the solver plays; a speech bubble says so now and then.
 class_name Mascot
 extends Control

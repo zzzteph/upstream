@@ -169,18 +169,34 @@ func _run() -> void:
 	var bd = game.ui.title_screen.get_child(0)
 	var lv0: float = bd.fill_level()
 	check(is_equal_approx(logo.level, lv0) or absf(logo.level - lv0) < 0.02, "its needle shows how full the menu's pipes are")
-	var even := true
+	var one_at_a_time := true
 	var rising := 0
 	var last := lv0
 	for i in 40:
 		await frames(1)
-		var f0: float = bd.filled_cells(0) / float((bd._paths[0] as Array).size())
-		var f1: float = bd.filled_cells(bd._paths.size() - 1) / float((bd._paths.back() as Array).size())
-		even = even and absf(f0 - f1) < 0.001
+		# Loops before the one filling are full, the ones after it dry.
+		var partial := 0
+		var dry_seen := false
+		for k in bd._paths.size():
+			var f: float = bd.filled_cells(k) / float((bd._paths[k] as Array).size())
+			if f > 0.0 and f < 1.0:
+				partial += 1
+			one_at_a_time = one_at_a_time and not (dry_seen and f > 0.0)
+			dry_seen = dry_seen or f <= 0.0
+		one_at_a_time = one_at_a_time and partial <= 1
 		if bd.fill_level() > last + 0.0001:
 			rising += 1
 		last = bd.fill_level()
-	check(even, "the water goes round every loop together (the same share of each)")
+	var t_saved: float = bd.time
+	bd.time = bd._fill_time() * 0.5 * float((bd._paths[0] as Array).size()) / bd._total
+	var first_only: bool = bd.filled_cells(0) > 0.0 and bd.filled_cells(1) == 0.0
+	var gx: float = bd._gauge.x
+	var nearest := true
+	for k in range(1, bd._paths.size()):
+		nearest = nearest and absf(bd._cell_center(bd._paths[0][0]["c"]).x - gx) <= absf(bd._cell_center(bd._paths[k][0]["c"]).x - gx)
+	bd.time = t_saved
+	check(one_at_a_time and first_only and nearest,
+			"the water goes round the loops one after another, starting with the one over the gauge (not all at once)")
 	check(rising >= 20 or bd._cycle().y < 1.0, "the needle rises steadily with the water, no twitching (%d of 40 frames up)" % rising)
 	bd.time = bd._fill_time() - 0.001
 	check(bd.fill_level() > 0.99, "it reaches the top of the dial as the water gets back into the plate")

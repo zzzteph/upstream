@@ -3,10 +3,12 @@
 ## ============================================================================
 ## A pump-station wall (steel plates, seams, rivets, a hazard strip on the
 ## floor) and closed pipe loops round the UPSTREAM nameplate: Valvy, the
-## gauge on it, is the pump. Water leaves the plate through the top of each
-## loop, winds round the screen and comes back into the plate from below;
-## Valvy's needle (fill_level) climbs slowly with it and reaches the top just
-## as the water gets back. Then it waits, drains and starts again. The menu
+## gauge on it, is the pump. The loops are one circuit: the water leaves the
+## plate through the top of the first loop (the one over the gauge), winds
+## round the screen and comes back into the plate from below, then goes out
+## through the next loop, and so on, one loop at a time. Valvy's needle
+## (fill_level) climbs slowly with it and reaches the top just as the water
+## gets back from the last loop. Then it waits, drains and starts again. The menu
 ## tells us where the plate, the gauge and the buttons are (`layout_source`);
 ## the loops are rebuilt when they move, drawn once, and only the water is
 ## redrawn each frame.
@@ -34,7 +36,9 @@ var layout_source: Callable
 
 var time := 0.0
 var _cell := 64.0
-var _paths: Array = []         ## Each path: Array of {c: Vector2i, en: int, ex: int}
+var _paths: Array = []         ## Each path: Array of {c: Vector2i, en: int, ex: int}, in the order the water goes round.
+var _starts: Array = []        ## Cells of the circuit before each loop (the water reaches loop k after _starts[k] cells).
+var _total := 0.0              ## Cells in the whole circuit.
 var _pipes: DrawLayer
 var _goo: DrawLayer
 var _floor: DrawLayer
@@ -179,6 +183,15 @@ func _build_paths() -> void:
 		_build_loops(plate, gauge, true)
 		if _paths.size() < strict.size():
 			_paths = strict
+	# The order the water goes round them: first the loop over the gauge,
+	# then across the plate, one after another.
+	_paths.sort_custom(func(a: Array, b: Array) -> bool:
+		return absf(_cell_center(a[0]["c"]).x - gauge.x) < absf(_cell_center(b[0]["c"]).x - gauge.x))
+	_starts = []
+	_total = 0.0
+	for path in _paths:
+		_starts.append(_total)
+		_total += float((path as Array).size())
 
 
 func _build_loops(plate: Rect2, gauge: Vector2, relaxed: bool) -> void:
@@ -454,18 +467,15 @@ func _pipe_floor() -> float:
 ## FLOW_SPEED, within 8 to 20 s, so the needle climbs slowly), and the pause
 ## once it's back, while it drains.
 func _fill_time() -> float:
-	var n := 1.0
-	for path in _paths:
-		n = maxf(n, float((path as Array).size()))
-	return clampf(n / FLOW_SPEED, 8.0, 20.0)
+	return clampf(maxf(1.0, _total) / FLOW_SPEED, 8.0, 30.0)
 
 
 func _pause_time() -> float:
 	return PAUSE_CELLS / FLOW_SPEED
 
 
-## Where the cycle is: [how far round the loops the water is (0..1), how
-## much of it is left as it drains (1..0)].
+## Where the cycle is: [how far round the whole circuit the water is (0..1),
+## how much of it is left as it drains (1..0)].
 func _cycle() -> Vector2:
 	var tf := _fill_time()
 	var tp := _pause_time()
@@ -476,15 +486,18 @@ func _cycle() -> Vector2:
 
 
 ## For the gauge on the nameplate: 0..1 as the water goes round the loops,
-## at the top the moment it's back in the plate, easing down as they drain.
+## at the top the moment it's back from the last one, easing down as they drain.
 func fill_level() -> float:
 	var cy := _cycle()
 	return cy.x * smoothstep(0.0, 1.0, cy.y)
 
 
-## How many cells of loop `k` the water has filled.
+## How many cells of loop `k` the water has filled (it fills the loops one
+## after another).
 func filled_cells(k: int) -> float:
-	return _cycle().x * float((_paths[k] as Array).size())
+	if k >= _starts.size():
+		return 0.0
+	return clampf(_cycle().x * _total - float(_starts[k]), 0.0, float((_paths[k] as Array).size()))
 
 
 func _cell_center(cell: Vector2i) -> Vector2:
@@ -533,11 +546,12 @@ func _draw_pipes(ci: CanvasItem) -> void:
 func _draw_goo(ci: CanvasItem) -> void:
 	var pal := Zones.theme(0)
 	var goo: Color = pal["goo"]
+	var alpha := clampf(_cycle().y, 0.0, 1.0)
 	for k in _paths.size():
 		var path: Array = _paths[k]
-		var cy := _cycle()
-		var p := cy.x * float(path.size())
-		var alpha := clampf(cy.y, 0.0, 1.0)
+		var p := filled_cells(k)
+		if p <= 0.0:
+			break  # (The later loops are still dry.)
 		for i in path.size():
 			var f := clampf(p - i, 0.0, 1.0)
 			if f <= 0.0:
