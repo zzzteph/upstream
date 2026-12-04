@@ -1,9 +1,9 @@
-Une pompe en bas de l'écran pousse l'eau vers le haut, et c'est à toi de lui ouvrir un chemin.
+L'eau n'attend pas. Elle monte déjà, et chaque seconde passée à réfléchir, c'est un tuyau qui n'est pas encore posé.
 
-Le plateau est couvert de trappes en acier. Ouvre-les pour trouver des tuyaux, puis déplace les tuyaux pour que l'eau continue de monter. Si elle tombe sur une trappe fermée, un rocher ou un bout de tuyau ouvert, la partie est finie. Ça commence doucement, puis ça accélère à mesure que tu montes.
+Chaque trappe est un petit pari. Elle peut cacher le coude qu'il te faut, ou un rocher qui t'oblige à chercher un autre chemin. Le plateau change à chaque partie, et quand l'eau finit par fuir, tu vois presque toujours ce qui a coincé. C'est pour ça que tu en relances une.
 
-Les gros réservoirs et les tuyaux fins te font gagner un peu de temps, et quand l'eau se rapproche trop, tu peux la geler quelques secondes. Les tuyaux en laiton ne bougent pas, mais ils rapportent cinq fois plus de points.
+Et puis il y a la jauge. Maintiens-la et l'eau monte plus vite et rapporte plus de points, jusqu'au moment où elle te rattrape. Les chemins longs et tordus valent plus que les droits, alors le coup gourmand et le coup prudent sont rarement les mêmes.
 
-Si tu préfères regarder, touche la jauge dans le menu et Valvy jouera une partie pour toi.
+Quand tu veux souffler, touche la jauge dans le menu et laisse Valvy jouer une partie.
 
 Gratuit, avec publicités. Pas besoin de compte.

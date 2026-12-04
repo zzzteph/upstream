@@ -1,9 +1,9 @@
-Ekranın altındaki pompa suyu yukarı itiyor, sen de ona yol açmalısın.
+Su beklemez. Çoktan yükselmeye başladı bile, sen düşündükçe o yaklaşıyor.
 
-Oyun alanı çelik kapaklarla dolu. Kapakları aç, altındaki boruları bul ve suyun yükselmeye devam edebilmesi için onları yerleştir. Su kapalı bir kapağa, bir kayaya ya da açık bir boru ucuna çarparsa oyun biter. Başta yavaş akar, yükseldikçe hızlanır.
+Her kapak küçük bir kumar. Altında tam ihtiyacın olan dirsek de olabilir, seni başka yol aramaya zorlayan bir kaya da. Oyun alanı her seferinde farklı ve su sonunda taştığında hatanın nerede olduğunu genelde hemen görürsün. Zaten bu yüzden bir el daha başlatırsın.
 
-Büyük tanklar ve ince borular sana biraz zaman kazandırır, su fazla yaklaştığında da onu birkaç saniyeliğine dondurabilirsin. Pirinç borular yerinden oynamaz ama beş kat puan getirir.
+Bir de gösterge var. Basılı tutarsan su daha hızlı yükselir ve daha çok puan getirir, ta ki seni yakalayana kadar. Uzun, kıvrımlı yollar düz olanlardan daha değerlidir, bu yüzden açgözlü hamleyle güvenli hamle nadiren aynıdır.
 
-Sadece izlemek istersen menüdeki göstergeye dokun, Valvy senin yerine bir oyun oynar.
+Mola vermek istediğinde menüdeki göstergeye dokun, bir eli Valvy oynasın.
 
 Ücretsiz, reklamlı. Hesap gerekmez.

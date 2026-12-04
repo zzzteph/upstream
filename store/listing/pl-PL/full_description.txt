@@ -1,9 +1,9 @@
-Pompa na dole ekranu pcha wodę w górę, a ty musisz zrobić jej drogę.
+Woda nie czeka. Już się podnosi, a każda sekunda namysłu działa na jej korzyść.
 
-Cała plansza jest zakryta stalowymi włazami. Otwieraj je, szukaj rur i przestawiaj je tak, żeby woda mogła płynąć dalej. Jeśli trafi na zamknięty właz, skałę albo otwarty koniec rury, gra się kończy. Na początku płynie powoli, ale im wyżej, tym szybciej.
+Każdy właz to mały hazard. Może kryć zakręt, którego potrzebujesz, albo skałę, przez którą trzeba szukać innej drogi. Plansza za każdym razem jest inna, a kiedy woda w końcu wycieknie, zwykle od razu widać, gdzie był błąd. I właśnie dlatego zaczynasz od nowa.
 
-Duże zbiorniki i cienkie rury dają ci trochę czasu, a gdy woda jest już blisko, możesz ją zamrozić na kilka sekund. Mosiężnych rur nie da się ruszyć, ale są warte pięć razy więcej punktów.
+Do tego dochodzi wskaźnik. Przytrzymaj go, a woda popłynie szybciej i da więcej punktów, aż do chwili, gdy cię dogoni. Długie, kręte trasy są warte więcej niż proste, więc chciwy ruch i bezpieczny rzadko są tym samym.
 
-Jeśli wolisz tylko popatrzeć, dotknij wskaźnika w menu, a Valvy zagra za ciebie.
+Kiedy potrzebujesz przerwy, dotknij wskaźnika w menu i pozwól zagrać Valvy'emu.
 
 Za darmo, z reklamami. Bez zakładania konta.

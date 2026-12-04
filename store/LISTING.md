@@ -40,13 +40,13 @@ Open hatches, swap pipes and keep the water rising. One leak and it's over!
 **Full description** (max 4000)
 
 ```
-A pump at the bottom of the screen is pushing water up, and you have to give it somewhere to go.
+The water doesn't wait. It's already on its way up, and every second you spend thinking is a pipe you haven't put down.
 
-The board is covered in steel hatches. Open them to find pipes, then move the pipes around so the water can keep climbing. If it runs into a closed hatch, a rock or an open pipe end, the run is over. It starts slow and gets faster the higher you go.
+Every hatch is a small gamble. It might hide the bend you need, or a rock that sends you looking for another way. The board is different every run, and when the water finally leaks you can usually see exactly where it went wrong. That's what makes you start another one.
 
-Big tanks and thin pipes buy you a bit of time, and you can freeze the water for a few seconds when it gets close. Brass pipes can't be moved, but they're worth five times the points.
+Then there's the gauge. Hold it and the water rushes up faster for more points, right until it catches you. Long, twisting routes are worth more than straight ones, so the greedy move and the safe move are rarely the same.
 
-If you'd rather just watch, tap the gauge on the menu and Valvy will play a round for you.
+When you need a break, tap Valvy on the menu and let it play a round for you.
 
 Free to play, with ads. No account needed.
 ```
@@ -68,13 +68,13 @@ Upstream: трубы-головоломка
 **Full description** (max 4000)
 
 ```
-Насос внизу экрана гонит воду вверх, а вам нужно проложить ей дорогу.
+Вода не ждёт. Она уже поднимается, и пока вы раздумываете, куда поставить трубу, она подбирается всё ближе.
 
-Всё поле закрыто стальными люками. Открывайте их, находите трубы и переставляйте так, чтобы вода поднималась дальше. Если она упрётся в закрытый люк, камень или открытый конец трубы, забег окончен. Сначала вода идёт медленно, но чем выше, тем быстрее.
+Каждый люк как маленькая лотерея. Под ним может оказаться нужный поворот, а может камень, и тогда придётся искать другой путь. Поле каждый раз новое, и когда вода всё-таки прорвётся, обычно сразу видно, где была ошибка. Поэтому и хочется сыграть ещё раз.
 
-Большие баки и тонкие трубы дают немного времени, а когда вода совсем близко, её можно заморозить на несколько секунд. Латунные трубы двигать нельзя, зато они приносят в пять раз больше очков.
+А ещё есть датчик. Зажмите его, и вода побежит быстрее, а очков будет больше. Ровно до тех пор, пока она вас не догонит. Длинные извилистые маршруты стоят больше прямых, так что жадный ход и надёжный почти никогда не совпадают.
 
-Если хочется просто посмотреть, нажмите на датчик в меню, и Валви сыграет за вас.
+Если захочется передохнуть, нажмите на датчик в меню, и Валви сыграет за вас.
 
 Бесплатно, с рекламой. Регистрация не нужна.
 ```
@@ -96,13 +96,13 @@ Upstream: труби-головоломка
 **Full description** (max 4000)
 
 ```
-Насос унизу екрана жене воду вгору, а вам треба прокласти їй дорогу.
+Вода не чекає. Вона вже піднімається, і поки ви думаєте, куди поставити трубу, вона підбирається все ближче.
 
-Усе поле закрите сталевими люками. Відкривайте їх, знаходьте труби й переставляйте так, щоб вода піднімалася далі. Якщо вона наткнеться на закритий люк, камінь або відкритий кінець труби, забіг закінчено. Спочатку вода йде повільно, але що вище, то швидше.
+Кожен люк як маленька лотерея. Під ним може бути потрібний поворот, а може камінь, і тоді доведеться шукати інший шлях. Поле щоразу нове, і коли вода таки прорветься, зазвичай одразу видно, де була помилка. Тому й хочеться зіграти ще раз.
 
-Великі баки й тонкі труби дають трохи часу, а коли вода зовсім близько, її можна заморозити на кілька секунд. Латунні труби пересувати не можна, зате вони приносять у п'ять разів більше очок.
+А ще є датчик. Затисніть його, і вода побіжить швидше, а очок буде більше. Рівно доти, доки вона вас не наздожене. Довгі звивисті маршрути варті більше за прямі, тож жадібний хід і надійний майже ніколи не збігаються.
 
-Якщо хочеться просто подивитися, натисніть на датчик у меню, і Валві зіграє за вас.
+Якщо захочеться перепочити, натисніть на датчик у меню, і Валві зіграє за вас.
 
 Безкоштовно, з рекламою. Реєстрація не потрібна.
 ```
@@ -124,13 +124,13 @@ Abre escotillas, cambia tuberías y haz subir el agua. ¡Una fuga y se acabó!
 **Full description** (max 4000)
 
 ```
-Una bomba en la parte de abajo de la pantalla empuja el agua hacia arriba, y tú tienes que abrirle camino.
+El agua no espera. Ya viene subiendo, y cada segundo que pasas pensando es una tubería que no has colocado.
 
-El tablero está lleno de escotillas de acero. Ábrelas para encontrar tuberías y muévelas para que el agua pueda seguir subiendo. Si choca con una escotilla cerrada, una roca o un extremo abierto, se acabó la partida. Empieza despacio y va más rápido cuanto más subes.
+Cada escotilla es una pequeña apuesta. Puede esconder la curva que necesitas o una roca que te obliga a buscar otro camino. El tablero cambia en cada partida, y cuando por fin se escapa el agua, casi siempre ves dónde falló la cosa. Por eso empiezas otra.
 
-Los depósitos grandes y las tuberías finas te dan un poco de tiempo, y cuando el agua se te echa encima puedes congelarla unos segundos. Las tuberías de latón no se pueden mover, pero valen cinco veces más puntos.
+Luego está el indicador. Mantenlo pulsado y el agua sube más rápido y da más puntos, justo hasta que te alcanza. Los caminos largos y retorcidos valen más que los rectos, así que la jugada codiciosa y la segura casi nunca coinciden.
 
-Si prefieres mirar, toca el indicador en el menú y Valvy jugará una partida por ti.
+Si te apetece un descanso, toca el indicador en el menú y deja que Valvy juegue una partida.
 
 Gratis, con anuncios. No hace falta cuenta.
 ```
@@ -152,13 +152,13 @@ Abra escotilhas, troque canos e faça a água subir. Um vazamento e acabou!
 **Full description** (max 4000)
 
 ```
-Uma bomba na parte de baixo da tela empurra a água para cima, e você precisa abrir caminho para ela.
+A água não espera. Ela já está subindo, e cada segundo que você passa pensando é um cano que ainda não foi para o lugar.
 
-O tabuleiro é coberto de escotilhas de aço. Abra as escotilhas para achar canos e mude os canos de lugar para a água continuar subindo. Se ela bater numa escotilha fechada, numa pedra ou numa ponta de cano aberta, a partida acaba. Começa devagar e fica mais rápido quanto mais alto você chega.
+Cada escotilha é uma pequena aposta. Pode esconder a curva que você precisa ou uma pedra que te obriga a procurar outro caminho. O tabuleiro muda a cada partida, e quando a água finalmente vaza, quase sempre dá para ver onde foi o erro. É por isso que você começa outra.
 
-Tanques grandes e canos finos te dão um pouco de tempo, e quando a água chega perto dá para congelá-la por alguns segundos. Os canos de latão não saem do lugar, mas valem cinco vezes mais pontos.
+E tem o medidor. Segure e a água sobe mais rápido e vale mais pontos, até o momento em que ela te alcança. Caminhos longos e cheios de curvas valem mais que os retos, então a jogada gananciosa e a segura quase nunca são a mesma.
 
-Se preferir só assistir, toque no medidor no menu e o Valvy joga uma partida para você.
+Quando quiser uma pausa, toque no medidor no menu e deixe o Valvy jogar uma partida.
 
 Grátis, com anúncios. Não precisa de conta.
 ```
@@ -180,13 +180,13 @@ Luken öffnen, Rohre tauschen und das Wasser steigen lassen. Ein Leck – aus!
 **Full description** (max 4000)
 
 ```
-Eine Pumpe unten auf dem Bildschirm drückt Wasser nach oben, und du musst ihm einen Weg bauen.
+Das Wasser wartet nicht. Es steigt schon, und jede Sekunde, die du nachdenkst, ist ein Rohr, das noch nicht liegt.
 
-Das Spielfeld ist voller Stahlluken. Öffne sie, such dir die Rohre darunter und schieb sie so herum, dass das Wasser weiter steigen kann. Trifft es auf eine geschlossene Luke, einen Felsen oder ein offenes Rohrende, ist die Runde vorbei. Anfangs fließt es langsam, aber je höher du kommst, desto schneller wird es.
+Jede Luke ist ein kleines Glücksspiel. Darunter kann genau die Kurve liegen, die du brauchst, oder ein Felsen, und du musst dir einen anderen Weg suchen. Das Spielfeld ist jedes Mal anders, und wenn das Wasser dann doch ausläuft, siehst du meistens sofort, wo der Fehler lag. Genau deshalb startest du die nächste Runde.
 
-Große Tanks und dünne Rohre verschaffen dir etwas Zeit, und wenn es knapp wird, kannst du das Wasser ein paar Sekunden einfrieren. Messingrohre lassen sich nicht bewegen, bringen aber fünfmal so viele Punkte.
+Und dann ist da noch die Anzeige. Halt sie gedrückt, und das Wasser steigt schneller und bringt mehr Punkte, bis es dich einholt. Lange, verschlungene Wege zählen mehr als gerade, also sind der gierige Zug und der sichere selten derselbe.
 
-Wenn du lieber zuschaust, tipp im Menü auf die Anzeige, dann spielt Valvy eine Runde für dich.
+Wenn du eine Pause brauchst, tipp im Menü auf die Anzeige und lass Valvy eine Runde spielen.
 
 Kostenlos, mit Werbung. Kein Konto nötig.
 ```
@@ -208,13 +208,13 @@ Ouvre les trappes, échange les tuyaux, fais monter l'eau. Une fuite et fini !
 **Full description** (max 4000)
 
 ```
-Une pompe en bas de l'écran pousse l'eau vers le haut, et c'est à toi de lui ouvrir un chemin.
+L'eau n'attend pas. Elle monte déjà, et chaque seconde passée à réfléchir, c'est un tuyau qui n'est pas encore posé.
 
-Le plateau est couvert de trappes en acier. Ouvre-les pour trouver des tuyaux, puis déplace les tuyaux pour que l'eau continue de monter. Si elle tombe sur une trappe fermée, un rocher ou un bout de tuyau ouvert, la partie est finie. Ça commence doucement, puis ça accélère à mesure que tu montes.
+Chaque trappe est un petit pari. Elle peut cacher le coude qu'il te faut, ou un rocher qui t'oblige à chercher un autre chemin. Le plateau change à chaque partie, et quand l'eau finit par fuir, tu vois presque toujours ce qui a coincé. C'est pour ça que tu en relances une.
 
-Les gros réservoirs et les tuyaux fins te font gagner un peu de temps, et quand l'eau se rapproche trop, tu peux la geler quelques secondes. Les tuyaux en laiton ne bougent pas, mais ils rapportent cinq fois plus de points.
+Et puis il y a la jauge. Maintiens-la et l'eau monte plus vite et rapporte plus de points, jusqu'au moment où elle te rattrape. Les chemins longs et tordus valent plus que les droits, alors le coup gourmand et le coup prudent sont rarement les mêmes.
 
-Si tu préfères regarder, touche la jauge dans le menu et Valvy jouera une partie pour toi.
+Quand tu veux souffler, touche la jauge dans le menu et laisse Valvy jouer une partie.
 
 Gratuit, avec publicités. Pas besoin de compte.
 ```
@@ -236,13 +236,13 @@ Apri i portelli, scambia i tubi e fai salire l'acqua. Una perdita ed è finita!
 **Full description** (max 4000)
 
 ```
-Una pompa in fondo allo schermo spinge l'acqua verso l'alto, e tocca a te aprirle la strada.
+L'acqua non aspetta. Sta già salendo, e ogni secondo che passi a pensare è un tubo che non hai ancora messo.
 
-Il campo è pieno di portelli d'acciaio. Aprili per trovare i tubi, poi spostali in modo che l'acqua possa continuare a salire. Se finisce contro un portello chiuso, una roccia o l'estremità aperta di un tubo, la partita è finita. All'inizio va piano, poi più sali e più accelera.
+Ogni portello è una piccola scommessa. Può nascondere la curva che ti serve o una roccia che ti costringe a cercare un'altra strada. Il campo cambia a ogni partita, e quando alla fine l'acqua esce, di solito vedi subito dove hai sbagliato. Ed è proprio per questo che ne inizi un'altra.
 
-I serbatoi grandi e i tubi sottili ti fanno guadagnare un po' di tempo, e quando l'acqua si avvicina troppo puoi congelarla per qualche secondo. I tubi di ottone non si possono spostare, ma valgono cinque volte i punti.
+Poi c'è l'indicatore. Tienilo premuto e l'acqua sale più veloce e vale più punti, fino al momento in cui ti raggiunge. I percorsi lunghi e tortuosi valgono più di quelli dritti, quindi la mossa golosa e quella sicura raramente coincidono.
 
-Se preferisci guardare, tocca l'indicatore nel menu e Valvy giocherà una partita al posto tuo.
+Quando vuoi una pausa, tocca l'indicatore nel menu e lascia giocare Valvy.
 
 Gratis, con pubblicità. Non serve un account.
 ```
@@ -264,13 +264,13 @@ Otwieraj włazy, zamieniaj rury i prowadź wodę w górę. Jeden wyciek i koniec
 **Full description** (max 4000)
 
 ```
-Pompa na dole ekranu pcha wodę w górę, a ty musisz zrobić jej drogę.
+Woda nie czeka. Już się podnosi, a każda sekunda namysłu działa na jej korzyść.
 
-Cała plansza jest zakryta stalowymi włazami. Otwieraj je, szukaj rur i przestawiaj je tak, żeby woda mogła płynąć dalej. Jeśli trafi na zamknięty właz, skałę albo otwarty koniec rury, gra się kończy. Na początku płynie powoli, ale im wyżej, tym szybciej.
+Każdy właz to mały hazard. Może kryć zakręt, którego potrzebujesz, albo skałę, przez którą trzeba szukać innej drogi. Plansza za każdym razem jest inna, a kiedy woda w końcu wycieknie, zwykle od razu widać, gdzie był błąd. I właśnie dlatego zaczynasz od nowa.
 
-Duże zbiorniki i cienkie rury dają ci trochę czasu, a gdy woda jest już blisko, możesz ją zamrozić na kilka sekund. Mosiężnych rur nie da się ruszyć, ale są warte pięć razy więcej punktów.
+Do tego dochodzi wskaźnik. Przytrzymaj go, a woda popłynie szybciej i da więcej punktów, aż do chwili, gdy cię dogoni. Długie, kręte trasy są warte więcej niż proste, więc chciwy ruch i bezpieczny rzadko są tym samym.
 
-Jeśli wolisz tylko popatrzeć, dotknij wskaźnika w menu, a Valvy zagra za ciebie.
+Kiedy potrzebujesz przerwy, dotknij wskaźnika w menu i pozwól zagrać Valvy'emu.
 
 Za darmo, z reklamami. Bez zakładania konta.
 ```
@@ -292,13 +292,13 @@ Kapakları aç, boruları değiştir, suyu yükselt. Tek bir sızıntı ve oyun 
 **Full description** (max 4000)
 
 ```
-Ekranın altındaki pompa suyu yukarı itiyor, sen de ona yol açmalısın.
+Su beklemez. Çoktan yükselmeye başladı bile, sen düşündükçe o yaklaşıyor.
 
-Oyun alanı çelik kapaklarla dolu. Kapakları aç, altındaki boruları bul ve suyun yükselmeye devam edebilmesi için onları yerleştir. Su kapalı bir kapağa, bir kayaya ya da açık bir boru ucuna çarparsa oyun biter. Başta yavaş akar, yükseldikçe hızlanır.
+Her kapak küçük bir kumar. Altında tam ihtiyacın olan dirsek de olabilir, seni başka yol aramaya zorlayan bir kaya da. Oyun alanı her seferinde farklı ve su sonunda taştığında hatanın nerede olduğunu genelde hemen görürsün. Zaten bu yüzden bir el daha başlatırsın.
 
-Büyük tanklar ve ince borular sana biraz zaman kazandırır, su fazla yaklaştığında da onu birkaç saniyeliğine dondurabilirsin. Pirinç borular yerinden oynamaz ama beş kat puan getirir.
+Bir de gösterge var. Basılı tutarsan su daha hızlı yükselir ve daha çok puan getirir, ta ki seni yakalayana kadar. Uzun, kıvrımlı yollar düz olanlardan daha değerlidir, bu yüzden açgözlü hamleyle güvenli hamle nadiren aynıdır.
 
-Sadece izlemek istersen menüdeki göstergeye dokun, Valvy senin yerine bir oyun oynar.
+Mola vermek istediğinde menüdeki göstergeye dokun, bir eli Valvy oynasın.
 
 Ücretsiz, reklamlı. Hesap gerekmez.
 ```
