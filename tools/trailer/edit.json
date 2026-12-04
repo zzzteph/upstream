@@ -1,0 +1,25 @@
+{
+  "seed": 9,
+  "menu_s": 3,
+  "run_s": 62,
+  "end_s": 6,
+  "segs": [],
+  "caps": [],
+  "side_in": 2.0,
+  "end_frames": 150,
+  "xfade": 0.3,
+  "music_db": -9,
+  "sfx_db": -1,
+  "text": {
+    "en": {
+      "caps": {
+        "flow": "Keep the <b>water</b><br>flowing!",
+        "hatch": "Open the<br><i>hatches</i>",
+        "higher": "Build it<br><b>higher</b> and<br><b>higher</b>",
+        "fast": "Faster and<br><i>faster!</i>",
+        "leak": "One leak and<br>it's <i>over!</i>"
+      },
+      "tagline": "Take the <b>WATER</b> to new heights!"
+    }
+  }
+}

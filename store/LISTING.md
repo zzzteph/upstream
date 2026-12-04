@@ -15,10 +15,17 @@ pasting each language. After changing a text, rebuild it with
 | App icon | `icon-512x512.png` | 512 x 512, 32-bit PNG |
 | Feature graphic | `feature-graphic-1024x500.png` | 1024 x 500, 24-bit PNG |
 | Phone screenshots (upload in order) | `screenshots/en-US/1.png` ... `6.png` | 1080 x 1920 |
+| Video (a YouTube link) | `build/trailer/upstream-trailer-en.mp4`, made by `tools/trailer/make_trailer.sh` (not in git) | 1920 x 1080, 60 fps, about 30 s |
 
 The screenshots are real game captures with an English headline: the menu,
 the walkthrough, a long route, speeding up, brass pipes x5, Valvy playing.
 The same set is shown for every language unless a language gets its own.
+
+The video is the trailer at the top of the listing (Play plays it there
+without sound, with the feature graphic as its cover). Play takes it only as
+a YouTube link: upload the MP4 to YouTube (public or unlisted, not made for
+kids, no ads), then paste the video's link into the store listing's Video
+field. See DEVELOPMENT.md, "Store trailer".
 
 ## Categories and contact
 

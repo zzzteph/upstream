@@ -434,12 +434,43 @@ commit message as its release notes. To set it up, once:
    ads).
 5. Store listing: name, short description (80 characters), full description,
    the 512 x 512 icon, a 1024 x 500 feature graphic and 2-8 phone
-   screenshots.
+   screenshots (all in `store/`, see `store/LISTING.md`), and the trailer
+   (below) as a YouTube link.
 6. Testing > Internal testing: create a release, upload `upstream.aab`
    (accept Play App Signing), try it on a phone; then Closed testing with the
    testers; then apply for Production.
 7. Optional: the automatic upload above, so every push to `main` lands on
    the testing track by itself.
+
+### Store trailer
+
+`tools/trailer/make_trailer.sh` makes the listing's video,
+`build/trailer/upstream-trailer-en.mp4`: 1920 x 1080 at 60 fps, about 30 s.
+The phone screen sits in the middle on a blurred copy of itself, the
+nameplate on the right and short captions on the left. The video shows the
+menu, Valvy opening hatches and laying pipe with its mechanical finger, the
+water speeding up, a leak, and then an end card like the feature graphic. The
+sound is the game's own, plus a synthesized music bed.
+
+- `capture.gd` records the real game in Godot's movie maker. The window is
+  1080 x 1920 (set by a temporary `override.cfg`) and the save is clean, so
+  the menu shows BEST SCORE 850 and the walkthrough is done. The run comes
+  from the seed in `edit.json`. The recording runs at 60 fps on software
+  OpenGL under xvfb, slower than real time (15-30 minutes), but every frame
+  is exact.
+- `render_overlays.js` draws `overlay.html` in Chromium: the bezel, the
+  nameplate (the web build's boot logo, taken from `web/shell.html`), the
+  captions and the end card's frames. The font is the game's own, saved by
+  `capture.gd`.
+- `compose.py` cuts the take at `edit.json`'s `segs` (take seconds) with
+  short crossfades. It shows each caption over its `caps` window (trailer
+  seconds), fades to the end card and mixes in `music.py`.
+
+The cut points belong to one recording. After a change to the game or the
+AI, the same seed plays differently, so record again and pick new `segs`.
+`make_trailer.sh en --edit` re-cuts the last take without recording it again.
+Captions come from `text.<lang>` in `edit.json`; another language needs its
+captions there and a recording in that language.
 
 ## Assets and licences
 
