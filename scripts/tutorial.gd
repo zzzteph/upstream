@@ -34,6 +34,8 @@ const SHADE := Color(0.0, 0.01, 0.02, 0.66)   ## The dimmed background around th
 const TEXT_SIZE := 42     ## The coach panel's text (big enough to read on a phone at arm's length).
 const TEXT_GOOD := 32     ## Big enough: take the first spot where the text is at least this.
 const TEXT_MIN := 16      ## ...shrunk only as far as needed to stay clear of the target.
+const WIDE_SPOT := 0.75   ## A spot narrower than this share of the full width is a last resort...
+const MIN_LINE_CHARS := 16.0  ## ...and then only with lines this long (not a word per line).
 const SLOT := LevelGenerator.TUTORIAL_SLOT
 const PIPE := LevelGenerator.TUTORIAL_PIPE
 
@@ -281,8 +283,9 @@ func _process(dt: float) -> void:
 
 ## The coach panel: big text (TEXT_SIZE), at the top of the board below any
 ## camera cutout. If it can't be big enough (TEXT_GOOD) above what the arrow
-## points at, it goes below it or beside it instead - wherever the text can
-## be biggest - and shrinks only as far as it has to.
+## points at, it goes below it instead - wherever the text can be biggest -
+## and shrinks only as far as it has to. Beside the target only in a spot
+## nearly as wide as the screen (WIDE_SPOT), or as a last resort.
 func _place_panel() -> void:
 	var b: Rect2 = game.board_rect
 	var vs: Vector2 = game.view_size
@@ -302,24 +305,34 @@ func _place_panel() -> void:
 		spots.append(Rect2(t.end.x + 24.0, top, right - t.end.x - 24.0, bottom - top))
 	else:
 		spots.append(Rect2(left, top, right - left, bottom - top))
-	var key := [_text.text, spots, wide, _ok.visible, _ok.text]
+	# Re-fit only when the spots change by more than a few pixels (the target
+	# scrolls with the board every frame while the water runs).
+	var qspots := spots.map(func(r: Rect2): return Rect2((r.position / 16.0).round(), (r.size / 16.0).round()))
+	var key := [_text.text, qspots, wide, _ok.visible, _ok.text]
 	if key != _size_key:
 		_size_key = key
 		var best_fs := 0
 		var best: Rect2 = spots[0]
-		for sp in spots:
-			var w := minf(wide, (sp as Rect2).size.x)
-			if w < 220.0 or (sp as Rect2).size.y < 80.0:
-				continue
-			var fs := TEXT_SIZE
-			while fs > best_fs and fs >= TEXT_MIN:
-				_size_panel(fs, w)
-				if _panel.size.y <= (sp as Rect2).size.y:
-					best_fs = fs
-					best = Rect2((sp as Rect2).position, Vector2(w, (sp as Rect2).size.y))
+		# Only wide spots at first (nearly the full width): a column beside the
+		# target makes a tall, narrow box with a word or two per line. Only if
+		# no wide spot fits at all, a column - with readable lines.
+		var full_w := minf(wide, right - left)
+		for pass in 2:
+			for sp in spots:
+				var w := minf(wide, (sp as Rect2).size.x)
+				if w < 220.0 or (sp as Rect2).size.y < 80.0 or (pass == 0 and w < full_w * WIDE_SPOT):
+					continue
+				var fs := TEXT_SIZE
+				while fs > best_fs and fs >= TEXT_MIN:
+					_size_panel(fs, w)
+					if _panel.size.y <= (sp as Rect2).size.y and (pass == 0 or _chars_per_line() >= MIN_LINE_CHARS):
+						best_fs = fs
+						best = Rect2((sp as Rect2).position, Vector2(w, (sp as Rect2).size.y))
+						break
+					fs -= 2
+				if best_fs >= TEXT_GOOD:
 					break
-				fs -= 2
-			if best_fs >= TEXT_GOOD:
+			if best_fs > 0:
 				break
 		if best_fs == 0:
 			# Nowhere fits: the smallest text, at the top.
@@ -331,6 +344,11 @@ func _place_panel() -> void:
 	var px := clampf(b.get_center().x - _panel.size.x * 0.5, _spot.position.x, _spot.end.x - _panel.size.x)
 	var py := minf(_spot.position.y, bottom - _panel.size.y)
 	_panel.position = Vector2(roundf(px), roundf(maxf(py, 4.0)))
+
+
+## Characters per line of the coach text as last sized (_size_panel).
+func _chars_per_line() -> float:
+	return float(_text.text.length()) / maxf(1.0, _text.get_line_count())
 
 
 func _size_panel(fs: int, w: float) -> void:
