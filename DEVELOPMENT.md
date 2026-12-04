@@ -282,7 +282,11 @@ phones and tablets, a mouse on a laptop even with a touch screen).
 - **Actions per second.** The game-over screen shows the run's average: taps
   that did something (open a hatch, pick up or put down a pipe, Freeze,
   Reveal) per second played, pauses not counted (`actions`, `play_time` in
-  `main.gd`). Solver games count the solver's taps.
+  `main.gd`). Solver games count the solver's taps. Its three lines are
+  written alike in every language, "NAME: number" (HEIGHT: 12, BEST: 340,
+  ACTIONS PER SECOND: 1.4), at one size (shrunk together when a language's
+  longest line wouldn't fit the panel), each in its own colour: height
+  water-blue, best gold, actions per second green.
 
 ## Camera cutouts and the safe area
 

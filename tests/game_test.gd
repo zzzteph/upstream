@@ -532,7 +532,24 @@ func _run() -> void:
 	check(game.ui.btn_freeze.visible and game.ui.btn_reveal.visible, "power buttons are there from the start")
 	check(SaveData.KEY == "upstream_score_medium", "the best score keeps the old Medium record")
 	game.ui.show_game_over(10, 1, 20, false)
-	check(game.ui.over_best.text == "BEST  20", "game over shows the best score")
+	check(game.ui.over_best.text == "BEST: 20", "game over shows the best score")
+	var lines: Array = game.ui._stat_lines
+	var cols := {}
+	var alike := true
+	for l in lines:
+		cols[(l as Label).get_theme_color("font_color")] = true
+		alike = alike and (l as Label).text.contains(": ") and (l as Label).get_theme_font_size("font_size") == (lines[0] as Label).get_theme_font_size("font_size")
+	check(alike and cols.size() == 3, "the game-over lines are all \"NAME: number\", one size, each its own colour")
+	var was_lang: String = Lang.current
+	Lang.set_language("de")
+	game.ui.show_game_over(10, 1, 20, false, 12.5)
+	await frames(2)
+	var fits := true
+	var prect: Rect2 = game.ui._panels[1].get_global_rect()
+	for l in lines:
+		fits = fits and prect.encloses((l as Label).get_global_rect()) and (l as Label).get_global_rect().size.x <= game.view_size.x
+	check(fits and (lines[2] as Label).text == "AKTIONEN PRO SEKUNDE: 12.5", "a long language's lines fit the panel (%s)" % (lines[2] as Label).text)
+	Lang.set_language(was_lang)
 	game.ui.over_screen.visible = false
 
 	# --- the score sits in the side panel (no height counter); no top bar ---
@@ -999,7 +1016,7 @@ func _run() -> void:
 		game._game_over({"reason": "rock", "col": 3, "row": game.flow.row, "exit": Pieces.N})
 		await frames(120)
 	check(SaveData.load_best() == best_before, "a run the AI played doesn't set a best score")
-	check(game.ui.over_screen.visible and game.actions > 0 and game.ui.over_speed.text == "%.1f ACTIONS PER SECOND" % game.actions_per_second()
+	check(game.ui.over_screen.visible and game.actions > 0 and game.ui.over_speed.text == "ACTIONS PER SECOND: %.1f" % game.actions_per_second()
 			and game.actions_per_second() > 0.5 and game.actions_per_second() < 4.0,
 			"the game-over screen shows the average actions per second (%s)" % game.ui.over_speed.text)
 	game.play_again()

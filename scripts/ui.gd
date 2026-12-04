@@ -821,9 +821,10 @@ func _build_over() -> void:
 	var vb := _panel_screen(over_screen, "LEAK DETECTED", LEAK)
 	over_score = _slabel("", 80, Color.WHITE, 14)
 	vb.add_child(over_score)
-	# The numbers: all alike (the same size, colour and outline).
-	for i in 3:
-		var l := _slabel("", 36, Color("d8e6ee"), 7)
+	# The numbers, all written alike ("NAME: number", one size), each in its
+	# own colour: height water-blue, best gold, actions per second green.
+	for col in [WATER.lightened(0.3), Color("ffd23a"), Color("9dff8a")]:
+		var l := _slabel("", 36, col, 7)
 		_stat_lines.append(l)
 		vb.add_child(l)
 	over_height = _stat_lines[0]
@@ -872,6 +873,17 @@ func _fit_panels() -> void:
 	# label can measure as one letter per line before it's laid out).
 	var note := tr("Watch an ad: the water goes back to the start of the screen and freezes for %d seconds.") % int(Tuning.SECOND_CHANCE_FREEZE)
 	_offer_note.text = wrap_text(note, _offer_note.get_theme_font("font"), _offer_note.get_theme_font_size("font_size"), w - 60.0)
+	# The game-over lines share one size: the largest at which the longest
+	# fits the panel (some languages' "actions per second" run long).
+	var fs := maxi(12, int(36 * clampf(minf(vs.x / 680.0, vs.y / 760.0), 0.6, 1.0)))
+	var font: Font = _stat_lines[0].get_theme_font("font")
+	var widest := 0.0
+	for l in _stat_lines:
+		widest = maxf(widest, font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	if widest > w - 60.0:
+		fs = maxi(12, int(fs * (w - 60.0) / widest))
+	for l in _stat_lines:
+		l.add_theme_font_size_override("font_size", fs)
 	var was := over_new.visible
 	over_new.visible = true  # (Room for NEW BEST! whether or not it shows.)
 	var tall := 0.0
@@ -1083,9 +1095,9 @@ func show_pause(p: bool) -> void:
 func show_game_over(score: int, height: int, best: int, is_new: bool, aps := 0.0) -> void:
 	offer_screen.visible = false
 	over_score.text = "%d" % score
-	over_height.text = tr("HEIGHT  %d rows") % height
-	over_best.text = tr("BEST  %d") % best
-	over_speed.text = tr("%.1f ACTIONS PER SECOND") % aps
+	over_height.text = tr("HEIGHT: %d") % height
+	over_best.text = tr("BEST: %d") % best
+	over_speed.text = tr("ACTIONS PER SECOND: %.1f") % aps
 	over_new.visible = is_new
 	_fit_panels()
 	_pop_in(over_screen, not offer_screen.visible)
