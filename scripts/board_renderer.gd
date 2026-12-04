@@ -993,7 +993,7 @@ func _deco(ci: CanvasItem, pal: Dictionary, alpha: float) -> void:
 func _queue_signature() -> Array:
 	# Includes whether each animation is running, so the frame after it ends is redrawn too.
 	return [game.queue.hash(), game.zone_index, game.portrait, game.state, game.queue_rect, atlas.icon_px, atlas.tile_px,
-			game.queue_shift > 0.0, game.lock_timer > 0.0, game.mode, game.stats_rect]
+			game.queue_shift > 0.0, game.lock_timer > 0.0, game.mode, game.stats_rect, game.hud_h, game.view_size]
 
 
 func _draw_queue_bg(ci: CanvasItem) -> void:
@@ -1001,6 +1001,21 @@ func _draw_queue_bg(ci: CanvasItem) -> void:
 		return
 	var q: Rect2 = game.queue_rect
 	var pal := Zones.theme(game.zone_index)
+	if game.hud_h > 0.0:
+		# Portrait's top bar: an opaque band from the screen's top edge over
+		# the camera cutout, down to below the score and pause, with a lit
+		# rim; the board's rows slide in under it. (Its rounded corners and
+		# sides are off screen: only the straight bottom edge shows.)
+		var vw: float = game.view_size.x
+		_sb.bg_color = Color(0.035, 0.045, 0.06)
+		_sb.set_corner_radius_all(0)
+		_sb.set_border_width_all(0)
+		_sb.border_width_bottom = 3
+		_sb.border_color = Color(0.16, 0.5, 0.75)
+		ci.draw_style_box(_sb, Rect2(-8.0, -8.0, vw + 16.0, game.hud_h + 8.0))
+		# A soft shadow on the board just below it.
+		for i in 4:
+			ci.draw_rect(Rect2(0.0, game.hud_h + i * 2.0, vw, 2.0), Color(0, 0, 0, 0.28 - i * 0.07))
 	_sb.bg_color = Color(0.05, 0.06, 0.08, 0.88)
 	_sb.set_corner_radius_all(18)
 	_sb.set_border_width_all(3)

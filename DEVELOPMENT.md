@@ -13,17 +13,21 @@ The menu and the side panel use an industrial pump-station look (steel plates,
 rivets, hazard stripes, a pressure gauge on the nameplate) and stay sharp so
 they read well on phones. Buttons are chunky, rounded game buttons that stand
 on a darker base and sink onto it when pressed (`_btn_box` in `ui.gd`). There
-is no top bar: the panel (a bar along the bottom in portrait) has the score
-(big digits beside a star) and the pause button, and below them three matching
-buttons. In the side panel of a big screen the score sits large and centred
-in the space above the speed gauge, the pause button at the top; on a phone
-(portrait) the score runs along the top of the bar and the pause button sits
-in the screen's top-right corner, below any camera cutout. The buttons
+is no top bar in landscape: the side panel has the score (big digits beside
+a star) and the pause button, and below them three matching buttons; on a
+big screen the score sits large and centred in the space above the speed
+gauge, the pause button at the top. On a phone (portrait) a dark bar runs
+across the top of the screen, from its very top edge over the camera cutout
+down to a row with the score at the left and the pause button (56 px) at the
+right, below the cutout; the board starts under it (its rows slide in under
+the bar), and the bar along the bottom holds just the three buttons (see
+"Camera cutouts and the safe area"). The buttons
 have no names on them: the speed gauge (orange), Flow-freeze (ice blue, a
 snowflake) and Reveal (gold, an eye). Each icon sits in a round porthole like
 the gauge's dial (an even shadow all round, so it reads as a circle), and the
 charges left show in a badge in the top-right corner. So the board gets the
-full height of the screen.
+full height of the screen in landscape, and all of it between the two bars in
+portrait.
 
 ## Deployment
 
@@ -225,7 +229,7 @@ text in the code has translations.
 | Speed up (x4 water and countdown, 2x points per tube, both +10% per tube held through, up to x8 / 4x) | Press and hold the SPEED gauge | Hold F |
 | Watch the solver play a game | Tap Valvy, the mascot, on the menu | |
 | Flow-freeze / Reveal | FREEZE / REVEAL buttons in the panel | Q / E |
-| Pause | The pause button (top of the side panel; top-right corner on a phone; also pauses by itself when you switch apps) | P / Esc |
+| Pause | The pause button (top of the side panel; at the right of the top bar on a phone; also pauses by itself when you switch apps) | P / Esc |
 | Mute | | M |
 | Restart | Play again | R |
 
@@ -246,7 +250,7 @@ to speed up (it waits for a real
 hold of the gauge), and the two powers, with the real numbers from
 `tuning.gd` (OK to continue; there is no skip). A
 coach panel with big text (42 px, readable on a phone at arm's length) sits
-at the top of the board, below any camera cutout; if the text can't be big
+at the top of the board, below any camera cutout (and the portrait top bar); if the text can't be big
 there (32 px or more) without covering what the arrow points at, the panel
 goes below it or beside it instead, wherever the text can be biggest, and
 shrinks only as far as it must (`_place_panel` in `tutorial.gd`). Everything but the target is dimmed
@@ -291,9 +295,22 @@ draws under the cutout), on the web from the page's
 insets (`safe_top`, `safe_right`, `safe_bottom`, `safe_left`, in view units)
 move the board and the control bar in from the sides and up from the bottom,
 and the coach panel, the speed badge and toasts down from the top; on the
-menu the language button and the version stay above the bottom inset. The
-board itself may scroll under a top cutout (it's just pipes). It is checked
-again a second after start (some phones report it late). To try it
+menu the language button and the version stay above the bottom inset.
+
+In portrait the top inset is covered by the top bar (`hud_h` =
+`safe_top` + `TOP_ROW_H`, drawn in `_draw_queue_bg` in `board_renderer.gd`),
+following the platforms' guidance: Android's display-cutout guide (draw the
+background into the cutout, keep important content and controls out of it;
+apps targeting Android 15 are always edge-to-edge, so the game must handle
+the insets itself) and Apple's HIG (keep controls clear of the Dynamic
+Island, the rounded corners and the home indicator; touch targets at least
+44 pt, Material says 48 dp). The cutout band is just the bar's dark
+background; the score and pause sit in the row below it, and the board starts
+under the bar, so nothing you tap is near the camera and pause never covers
+the board. On phones that report no inset in portrait the game still keeps
+`MIN_SAFE_TOP` (3.5% of the height) clear. In landscape the board and panel
+move in from a side cutout instead. The safe area is checked again a second
+after start (some phones report it late). To try it
 anywhere, add `?safe=top,right,bottom,left` to the web build's URL, e.g.
 `?safe=47,0,34,0` for an iPhone with a Dynamic Island.
 
@@ -657,7 +674,9 @@ the menu (best score, NEW GAME, Valvy on the nameplate starting a solver game,
 pipe loops out of the nameplate and back into it, above and below it,
 clear of the text, the water going round the loops one after another (the one over the gauge first) with Valvy's needle following it to
 the top, a forced safe area (a notch and a home bar) keeping the board,
-panel, language button and version clear, the language button and list: Russian picked, saved and shown on
+panel, language button and version clear, the portrait layout (a top bar over
+the cutout with the score and a thumb-sized pause button that doesn't overlap
+the board; the three buttons in the bottom bar above the home indicator), the language button and list: Russian picked, saved and shown on
 the menu, closing by tapping outside), the speed curve, the starting powers,
 the score (only) in the panel, a Freeze every 25 rows and a Reveal every 50
 points, the first screen's hidden accumulator and static pipe, the panel's

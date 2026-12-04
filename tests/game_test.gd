@@ -550,6 +550,29 @@ func _run() -> void:
 	game.mode = "unlock"
 	game.start_run()
 	await frames(2)
+
+	# --- portrait (a phone with a camera cutout): a top bar over the cutout
+	# holds the score and pause; nothing to tap sits in the cutout or on the board ---
+	root.size = Vector2i(480, 1000)
+	game._safe_override = [40.0, 0.0, 24.0, 0.0]
+	game._layout_dirty = true
+	await frames(4)
+	var pzr: Rect2 = game.pause_rect
+	var pzb: Rect2 = game.board_rect
+	check(game.portrait and game.hud_h >= game.safe_top + pzr.size.y, "portrait: a top bar taller than the cutout plus the pause button (%s)" % game.hud_h)
+	check(pzr.position.y >= game.safe_top and pzr.end.y <= game.hud_h and pzr.size.x >= 48.0, "pause sits in the bar, below the cutout, thumb-sized (%s)" % [pzr])
+	check(not pzr.intersects(pzb) and pzb.position.y >= game.hud_h, "pause does not overlap the board, which starts below the bar")
+	check(game.stats_rect.position.y >= game.safe_top and game.stats_rect.end.y <= game.hud_h and not game.stats_rect.intersects(pzr), "the score is in the bar beside pause")
+	var in_bar := true
+	for r in [game.freeze_rect, game.reveal_rect] + game.queue_slot_rects():
+		in_bar = in_bar and game.queue_rect.encloses(r) and r.end.y <= game.view_size.y - game.safe_bottom
+	check(in_bar and game.queue_rect.position.y >= pzb.end.y, "the gauge, Freeze and Reveal fill the bottom bar, above the home indicator")
+	check(game.ui.btn_pause.visible and game.ui.btn_pause.get_global_rect().is_equal_approx(pzr), "the pause button is drawn where it is tapped")
+	root.size = Vector2i(480, 480)
+	game._safe_override = []
+	game._layout_dirty = true
+	await frames(4)
+	check(not game.portrait and game.hud_h == 0.0 and game.board_rect.position.y == 0.0, "back to landscape: no top bar")
 	check(Tuning.ZONE_ROWS == 25 and Zones.index_for_row(24) == 0 and Zones.index_for_row(25) == 1, "a new stage every 25 rows")
 	game._set_height(24)
 	check(game.freezes == 1 and game.reveals == 1, "nothing extra before row 25")

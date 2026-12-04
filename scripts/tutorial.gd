@@ -288,7 +288,7 @@ func _place_panel() -> void:
 	var vs: Vector2 = game.view_size
 	var left: float = 12.0 + game.safe_left
 	var right: float = vs.x - 12.0 - game.safe_right
-	var top: float = b.position.y + 10.0 + game.safe_top
+	var top: float = maxf(b.position.y, game.safe_top) + 10.0  # (Portrait: the board starts below the top bar.)
 	var bottom: float = vs.y - 10.0 - game.safe_bottom
 	var wide := minf(760.0, maxf(b.size.x - 12.0, 560.0))
 	# Where it may go, best first: above the target (clear of the arrow),

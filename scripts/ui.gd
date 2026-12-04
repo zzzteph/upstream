@@ -1265,7 +1265,7 @@ func _refresh_powers() -> void:
 		if bk != _badge_key:
 			_badge_key = bk
 			speed_badge.queue_redraw()
-		var y: float = b.position.y + 10.0 + game.safe_top
+		var y: float = maxf(b.position.y, game.safe_top) + 10.0
 		if game.tutorial.active and game.tutorial.visible:
 			y = game.tutorial._panel.get_global_rect().end.y + 8.0
 		speed_badge.position = Vector2(roundf(b.get_center().x - sz.x * 0.5), y)
@@ -1299,6 +1299,8 @@ func _apply_layout() -> void:
 	_fit_panels()
 	banner.position = Vector2(0, -vs.y * 0.22)
 	banner.size = vs
-	# Well below any camera cutout, over the top part of the board.
-	toast.position = Vector2(20, -vs.y * 0.5 + game.hud_h + maxf(vs.y * 0.12, game.safe_top + 70.0))
+	# Well below any camera cutout (and the portrait top bar), over the top
+	# part of the board.
+	var toast_y: float = game.hud_h + 30.0 if game.hud_h > 0.0 else maxf(vs.y * 0.12, game.safe_top + 70.0)
+	toast.position = Vector2(20, -vs.y * 0.5 + toast_y)
 	toast.size = Vector2(vs.x - 40, vs.y)

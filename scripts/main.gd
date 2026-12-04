@@ -84,7 +84,7 @@ var ai_game := false               ## The last run was started with SOLVER (PLAY
 # Layout, in virtual pixels (720 on the short side).
 var view_size := Vector2(720, 720)
 var portrait := false
-var hud_h := 0.0           ## Height of a top bar (none: the stats live in the side panel).
+var hud_h := 0.0           ## Height of the top bar (portrait: over the camera cutout, with score and pause).
 # The screen edges a camera cutout (notch, island, punch hole), rounded corners
 # or a system bar hide, in view units. The layout and the overlays (coach
 # panel, toasts, the FAST badge) keep clear of them.
@@ -97,10 +97,10 @@ var T := 64.0
 var px_scale := 1.0        ## Physical pixels per virtual pixel (window stretch).
 var board_rect := Rect2()
 var queue_rect := Rect2()
-var stats_rect := Rect2()    ## The score, inside the panel.
+var stats_rect := Rect2()    ## The score (portrait: in the top bar; landscape: in the panel).
 var freeze_rect := Rect2()   ## Milestone power buttons (shown while playing).
 var reveal_rect := Rect2()
-var pause_rect := Rect2()    ## The pause button (top of the panel).
+var pause_rect := Rect2()    ## The pause button (portrait: top bar; landscape: top of the panel).
 var _slots: Array = []
 var _layout_cache: Array = []
 var _layout_dirty := true
@@ -1218,20 +1218,25 @@ func _compute_layout() -> void:
 	is_touch = DisplayServer.is_touchscreen_available()
 	var min_rows := Tuning.MIN_VISIBLE_ROWS if view_size.y >= 600.0 else Tuning.MIN_VISIBLE_ROWS_COMPACT
 	portrait = view_size.x < view_size.y * 0.9
-	hud_h = 0.0  # No top bar: height and score sit in the side panel.
+	hud_h = 0.0  # Landscape: no top bar, the score and pause sit in the side panel.
 	_slots = []
 	var n := Tuning.QUEUE_SIZE
 	var unlock := mode == "unlock"
 	if portrait:
-		# Board on top, a control bar along the bottom: [score over the speed
-		# gauge] [freeze] [reveal] (classic mode: [queue] [score] [freeze]
-		# [reveal]); pause in the screen's top-right corner.
-		var bottom_h := (clampf(view_size.y * 0.21, 172.0, 220.0) if unlock else clampf(view_size.y * 0.2, 164.0, 214.0)) + safe_bottom
+		# A bar across the top covers the camera cutout / status bar (safe_top)
+		# and holds the score and the pause button just below it, clear of the
+		# camera and the rounded screen corners (Android's display-cutout and
+		# Apple's safe-area guidance: background into the cutout, controls
+		# out of it). The board runs from under it down to a control bar along
+		# the bottom: [speed gauge] [freeze] [reveal] (classic mode: [queue]
+		# ... [freeze] [reveal]).
+		hud_h = _px(safe_top + TOP_ROW_H)
+		var bottom_h := clampf(view_size.y * 0.155, 128.0, 170.0) + safe_bottom
 		var avail_w := view_size.x - 40.0 - safe_left - safe_right
-		var avail_h := view_size.y - bottom_h
+		var avail_h := view_size.y - bottom_h - hud_h
 		T = _tile_size(minf(avail_w / Tuning.COLS, avail_h / min_rows))
 		var bw := T * Tuning.COLS
-		board_rect = Rect2(_px(safe_left + (view_size.x - safe_left - safe_right - bw) * 0.5), 0.0, bw, _px(view_size.y - bottom_h))
+		board_rect = Rect2(_px(safe_left + (view_size.x - safe_left - safe_right - bw) * 0.5), hud_h, bw, _px(view_size.y - bottom_h) - hud_h)
 		queue_rect = Rect2(8.0 + safe_left, board_rect.end.y + 6.0, view_size.x - 16.0 - safe_left - safe_right, bottom_h - 14.0 - safe_bottom)
 		var s0 := minf(queue_rect.size.y - 32.0, 88.0)
 		# Power buttons: big thumb targets at the right end of the bar.
@@ -1240,20 +1245,17 @@ func _compute_layout() -> void:
 		reveal_rect = Rect2(queue_rect.end.x - 12.0 - pw, queue_rect.position.y + 12.0, pw, bar_h)
 		freeze_rect = Rect2(reveal_rect.position.x - 14.0 - pw, reveal_rect.position.y, pw, bar_h)
 		var x := queue_rect.position.x + 14.0
-		# Pause: a round-cornered button in the screen's top-right corner,
-		# under any camera cutout or status bar.
-		var ps := 50.0
-		pause_rect = Rect2(view_size.x - 10.0 - safe_right - ps, 10.0 + safe_top, ps, ps)
+		# The top bar's row: the score at the left, pause at the right (a
+		# thumb-sized target, PAUSE_SIZE).
+		var row_y := safe_top
+		pause_rect = Rect2(view_size.x - 12.0 - safe_right - PAUSE_SIZE, row_y + (TOP_ROW_H - PAUSE_SIZE) * 0.5, PAUSE_SIZE, PAUSE_SIZE)
+		stats_rect = Rect2(14.0 + safe_left, row_y + 8.0, maxf(10.0, pause_rect.position.x - 26.0 - safe_left), TOP_ROW_H - 16.0)
 		if unlock:
-			# The score along the top, and below it three equal buttons: the
-			# speed gauge (slot 0), Freeze and Reveal.
+			# Three equal buttons: the speed gauge (slot 0), Freeze and Reveal.
 			var ix := queue_rect.position.x + 12.0
 			var iw := queue_rect.size.x - 24.0
-			var y0 := queue_rect.position.y + 10.0
-			var strip_h := 44.0
-			stats_rect = Rect2(ix + 4.0, y0, iw - 8.0, strip_h)
-			var y1 := y0 + strip_h + 10.0
-			var bh := queue_rect.end.y - 12.0 - y1
+			var y1 := queue_rect.position.y + 11.0
+			var bh := queue_rect.end.y - 11.0 - y1
 			var bw3 := (iw - 24.0) / 3.0
 			_slots.append(Rect2(ix, y1, bw3, bh))
 			freeze_rect = Rect2(ix + bw3 + 12.0, y1, bw3, bh)
@@ -1266,9 +1268,6 @@ func _compute_layout() -> void:
 			var s1 := (s0 - 6.0) * 0.5
 			for i in n - 1:
 				_slots.append(Rect2(x + (i % 2) * (s1 + 6.0), y + (i / 2) * (s1 + 6.0), s1, s1))
-			x += s0 + 12.0
-			var mid_w := maxf(0.0, freeze_rect.position.x - 10.0 - x)
-			stats_rect = Rect2(x, queue_rect.position.y + 10.0, mid_w, queue_rect.size.y - 20.0)
 	else:
 		# Board on the left, a panel on the right:
 		# pause, the speed gauge (or the queue), the score, then the power buttons.
@@ -1353,6 +1352,11 @@ func _layout_classic_panel(panel_w: float, tall: bool, n: int) -> void:
 ## Phones: the least share of the screen height kept clear at the top in
 ## portrait (a punch-hole camera), whatever the system reports.
 const MIN_SAFE_TOP := 0.035
+## Portrait: the top bar's row under the safe area (score and pause)...
+const TOP_ROW_H := 64.0
+## ...and the pause button in it: on a phone's 480-wide view about 42 dp, near
+## Material's 48 dp / Apple's 44 pt touch targets, with the row's padding.
+const PAUSE_SIZE := 56.0
 
 
 ## How much of each screen edge is hidden (camera cutout, rounded corners,
