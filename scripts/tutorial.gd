@@ -34,7 +34,7 @@ const SHADE := Color(0.0, 0.01, 0.02, 0.66)   ## The dimmed background around th
 const TEXT_SIZE := 42     ## The coach panel's text (big enough to read on a phone at arm's length).
 const TEXT_GOOD := 32     ## Big enough: take the first spot where the text is at least this.
 const TEXT_MIN := 16      ## ...shrunk only as far as needed to stay clear of the target.
-const WIDE_SPOT := 0.75   ## A spot narrower than this share of the full width is a last resort...
+const WIDE_SPOT := 0.9    ## A spot narrower than this share of the full width is a last resort...
 const MIN_LINE_CHARS := 16.0  ## ...and then only with lines this long (not a word per line).
 const SLOT := LevelGenerator.TUTORIAL_SLOT
 const PIPE := LevelGenerator.TUTORIAL_PIPE
@@ -317,15 +317,15 @@ func _place_panel() -> void:
 		# target makes a tall, narrow box with a word or two per line. Only if
 		# no wide spot fits at all, a column - with readable lines.
 		var full_w := minf(wide, right - left)
-		for pass in 2:
+		for attempt in 2:
 			for sp in spots:
 				var w := minf(wide, (sp as Rect2).size.x)
-				if w < 220.0 or (sp as Rect2).size.y < 80.0 or (pass == 0 and w < full_w * WIDE_SPOT):
+				if w < 220.0 or (sp as Rect2).size.y < 80.0 or (attempt == 0 and w < full_w * WIDE_SPOT):
 					continue
 				var fs := TEXT_SIZE
 				while fs > best_fs and fs >= TEXT_MIN:
 					_size_panel(fs, w)
-					if _panel.size.y <= (sp as Rect2).size.y and (pass == 0 or _chars_per_line() >= MIN_LINE_CHARS):
+					if _panel.size.y <= (sp as Rect2).size.y and (attempt == 0 or _chars_per_line() >= MIN_LINE_CHARS):
 						best_fs = fs
 						best = Rect2((sp as Rect2).position, Vector2(w, (sp as Rect2).size.y))
 						break
