@@ -40,11 +40,11 @@ Open hatches, swap pipes and keep the water rising. One leak and it's over!
 **Full description** (max 4000)
 
 ```
-Build your infinite pipe and make the water flow.
+“Keep the water flowing!”
 
-Every game is a new board. The higher you go, the faster the water rises, and one leak ends the run. Beat your best height, then try to beat it again.
+The pump is on and the water is already rushing up. Build an endless pipe: open steel hatches, find the right pieces and lay the way higher and higher while the flow keeps speeding up.
 
-Easy to pick up, no sign-up. Free to play.
+One leak and it's all over. But every new run is a chance to climb higher than ever. Take the WATER to new heights!
 ```
 
 ## Russian (ru-RU)
@@ -64,11 +64,11 @@ Upstream: трубы-головоломка
 **Full description** (max 4000)
 
 ```
-Постройте бесконечную трубу и пустите по ней воду.
+«Не дайте воде остановиться!»
 
-В каждой игре новое поле. Чем выше, тем быстрее поднимается вода, а одна утечка заканчивает забег. Побейте свой рекорд высоты, а потом попробуйте побить его снова.
+Насос запущен, и вода уже рвётся вверх. Постройте бесконечную трубу: открывайте стальные люки, находите нужные детали и прокладывайте путь всё выше, пока поток набирает скорость.
 
-Легко начать, регистрация не нужна. Бесплатно.
+Одна утечка — и всё кончено. Но каждый новый забег — это шанс подняться выше, чем когда-либо. Ведите ВОДУ к новым рекордам!
 ```
 
 ## Ukrainian (uk)
@@ -88,11 +88,11 @@ Upstream: труби-головоломка
 **Full description** (max 4000)
 
 ```
-Збудуйте нескінченну трубу й пустіть по ній воду.
+«Не дайте воді зупинитися!»
 
-У кожній грі нове поле. Що вище, то швидше піднімається вода, а один витік завершує забіг. Побийте свій рекорд висоти, а потім спробуйте побити його знову.
+Насос запущено, і вода вже рветься вгору. Збудуйте нескінченну трубу: відкривайте сталеві люки, знаходьте потрібні деталі й прокладайте шлях усе вище, поки потік набирає швидкість.
 
-Легко почати, реєстрація не потрібна. Безкоштовно.
+Один витік — і все скінчено. Але кожен новий забіг — це шанс піднятися вище, ніж будь-коли. Ведіть ВОДУ до нових рекордів!
 ```
 
 ## Spanish (Spain) (es-ES)
@@ -112,11 +112,11 @@ Abre escotillas, cambia tuberías y haz subir el agua. ¡Una fuga y se acabó!
 **Full description** (max 4000)
 
 ```
-Construye tu tubería infinita y haz que el agua fluya.
+«¡Que el agua no se detenga!»
 
-Cada partida es un tablero nuevo. Cuanto más subes, más rápido sube el agua, y una sola fuga termina la partida. Supera tu mejor altura y luego intenta superarla otra vez.
+La bomba está en marcha y el agua ya sube con fuerza. Construye una tubería infinita: abre escotillas de acero, encuentra las piezas justas y abre camino cada vez más arriba mientras el caudal gana velocidad.
 
-Fácil de empezar y sin registro. Gratis.
+Una sola fuga y se acabó. Pero cada nueva partida es una oportunidad de llegar más alto que nunca. ¡Lleva el AGUA hasta lo más alto!
 ```
 
 ## Portuguese (Brazil) (pt-BR)
@@ -136,11 +136,11 @@ Abra escotilhas, troque canos e faça a água subir. Um vazamento e acabou!
 **Full description** (max 4000)
 
 ```
-Construa seu cano infinito e faça a água correr.
+“Não deixe a água parar!”
 
-Cada partida é um tabuleiro novo. Quanto mais alto você vai, mais rápido a água sobe, e um único vazamento acaba com a partida. Bata sua melhor altura e depois tente bater de novo.
+A bomba está ligada e a água já sobe com força. Construa um cano infinito: abra escotilhas de aço, encontre as peças certas e abra caminho cada vez mais alto enquanto o fluxo ganha velocidade.
 
-Fácil de começar e sem cadastro. Grátis.
+Um único vazamento e acabou. Mas cada nova partida é uma chance de subir mais alto do que nunca. Leve a ÁGUA a novos recordes!
 ```
 
 ## German (de-DE)
@@ -160,11 +160,11 @@ Luken öffnen, Rohre tauschen und das Wasser steigen lassen. Ein Leck – aus!
 **Full description** (max 4000)
 
 ```
-Bau dein endloses Rohr und bring das Wasser zum Fließen.
+„Halte das Wasser am Fließen!“
 
-Jedes Spiel hat ein neues Feld. Je höher du kommst, desto schneller steigt das Wasser, und ein einziges Leck beendet die Runde. Schlag deine beste Höhe und versuch es dann gleich noch einmal.
+Die Pumpe läuft, und das Wasser drängt schon nach oben. Bau ein endloses Rohr: Öffne Stahlluken, finde die richtigen Teile und bahne dir den Weg immer höher, während der Strom immer schneller wird.
 
-Leicht zu starten, keine Anmeldung. Kostenlos.
+Ein einziges Leck, und alles ist vorbei. Doch jede neue Runde ist eine Chance, höher zu kommen als je zuvor. Führe das WASSER zu neuen Rekorden!
 ```
 
 ## French (fr-FR)
@@ -184,11 +184,11 @@ Ouvre les trappes, échange les tuyaux, fais monter l'eau. Une fuite et fini !
 **Full description** (max 4000)
 
 ```
-Construis ton tuyau infini et fais couler l'eau.
+« Ne laisse pas l'eau s'arrêter ! »
 
-Chaque partie a un nouveau plateau. Plus tu montes, plus l'eau monte vite, et une seule fuite met fin à la partie. Bats ta meilleure hauteur, puis essaie de la battre encore.
+La pompe tourne et l'eau monte déjà à toute vitesse. Construis un tuyau infini : ouvre les trappes d'acier, trouve les bonnes pièces et trace la route toujours plus haut pendant que le courant accélère.
 
-Facile à lancer, sans inscription. Gratuit.
+Une seule fuite, et tout est fini. Mais chaque nouvelle partie est une chance de monter plus haut que jamais. Mène l'EAU vers de nouveaux records !
 ```
 
 ## Italian (it-IT)
@@ -208,11 +208,11 @@ Apri i portelli, scambia i tubi e fai salire l'acqua. Una perdita ed è finita!
 **Full description** (max 4000)
 
 ```
-Costruisci il tuo tubo infinito e fai scorrere l'acqua.
+«Non lasciare che l'acqua si fermi!»
 
-Ogni partita ha un campo nuovo. Più sali, più l'acqua corre veloce, e una sola perdita chiude la partita. Batti la tua altezza migliore e poi prova a batterla di nuovo.
+La pompa è accesa e l'acqua sta già salendo con forza. Costruisci un tubo infinito: apri i portelli d'acciaio, trova i pezzi giusti e apri la strada sempre più in alto mentre il flusso accelera.
 
-Facile da iniziare, senza registrazione. Gratis.
+Basta una perdita ed è tutto finito. Ma ogni nuova partita è l'occasione per salire più in alto che mai. Porta l'ACQUA verso nuovi record!
 ```
 
 ## Polish (pl-PL)
@@ -232,11 +232,11 @@ Otwieraj włazy, zamieniaj rury i prowadź wodę w górę. Jeden wyciek i koniec
 **Full description** (max 4000)
 
 ```
-Zbuduj swoją nieskończoną rurę i puść nią wodę.
+„Nie pozwól, by woda stanęła!”
 
-Każda gra to nowa plansza. Im wyżej, tym szybciej podnosi się woda, a jeden wyciek kończy grę. Pobij swój rekord wysokości, a potem spróbuj pobić go znowu.
+Pompa ruszyła, a woda już pnie się w górę. Zbuduj nieskończoną rurę: otwieraj stalowe włazy, szukaj właściwych elementów i prowadź drogę coraz wyżej, gdy nurt nabiera prędkości.
 
-Łatwo zacząć, bez rejestracji. Za darmo.
+Jeden wyciek i wszystko skończone. Ale każda nowa gra to szansa, by wspiąć się wyżej niż kiedykolwiek. Poprowadź WODĘ ku nowym rekordom!
 ```
 
 ## Turkish (tr-TR)
@@ -256,9 +256,9 @@ Kapakları aç, boruları değiştir, suyu yükselt. Tek bir sızıntı ve oyun 
 **Full description** (max 4000)
 
 ```
-Sonsuz borunu kur ve suyu akıt.
+“Suyun durmasına izin verme!”
 
-Her oyunda yeni bir alan seni bekliyor. Ne kadar yükselirsen su o kadar hızlı akar ve tek bir sızıntı oyunu bitirir. En iyi yüksekliğini geç, sonra onu da geçmeyi dene.
+Pompa çalıştı ve su şimdiden yukarı fışkırıyor. Sonsuz bir boru inşa et: çelik kapakları aç, doğru parçaları bul ve akış hızlanırken yolu durmadan yukarı taşı.
 
-Başlaması kolay, kayıt gerekmez. Ücretsiz.
+Tek bir sızıntı ve her şey biter. Ama her yeni oyun, hiç olmadığı kadar yükseğe çıkmak için yeni bir şans. SUYU yeni rekorlara taşı!
 ```
