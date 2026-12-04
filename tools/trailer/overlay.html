@@ -50,7 +50,8 @@ const q = new URLSearchParams(location.search);
 const m = q.get('m');
 document.getElementById(m).style.display = 'block';
 // Lines break only at <br>; a long line shrinks the text to fit.
-const fit = (e, w) => { let fs = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > w && fs > 30) { fs -= 2; e.style.fontSize = fs + 'px'; } };
+const textWidth = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
+const fit = (e, w) => { let fs = parseFloat(getComputedStyle(e).fontSize); while (textWidth(e) > w && fs > 30) { fs -= 2; e.style.fontSize = fs + 'px'; } };
 if (m === 'cap') { const t = document.getElementById('capt'); t.innerHTML = q.get('t'); document.fonts.ready.then(() => fit(t, 600)); }
 if (m === 'side' || m === 'end') bootLogo.set(1);
 if (m === 'end') {

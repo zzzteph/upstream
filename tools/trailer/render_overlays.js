@@ -25,7 +25,7 @@ if (!logo.includes('set: (v)')) throw new Error('bootLogo changed: update render
 const font = 'data:font/woff2;base64,' + fs.readFileSync(fontFile).toString('base64');
 const html = fs.readFileSync(path.join(__dirname, 'overlay.html'), 'utf8').replace('/*FONT*/', font).replace('/*LOGO*/', logo);
 fs.mkdirSync(out, { recursive: true });
-const page_file = path.join(out, 'overlay.html');
+const page_file = path.resolve(out, 'overlay.html');
 fs.writeFileSync(page_file, html);
 
 (async () => {
