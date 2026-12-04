@@ -40,13 +40,11 @@ Open hatches, swap pipes and keep the water rising. One leak and it's over!
 **Full description** (max 4000)
 
 ```
-You'll open it for a minute and close it half an hour later.
+Build your infinite pipe and make the water flow.
 
-The water keeps rising and you keep building. Somewhere around the tenth try you'll get higher than you thought you could, and then you'll want to beat that too.
+Every game is a new board. The higher you go, the faster the water rises, and one leak ends the run. Beat your best height, then try to beat it again.
 
-It starts in seconds and there's nothing to sign up for. Free to play.
-
-Go on, see how high you can get.
+Easy to pick up, no sign-up. Free to play.
 ```
 
 ## Russian (ru-RU)
@@ -66,13 +64,11 @@ Upstream: трубы-головоломка
 **Full description** (max 4000)
 
 ```
-Вы откроете её на минутку, а закроете через полчаса.
+Постройте бесконечную трубу и пустите по ней воду.
 
-Вода поднимается, а вы строите. Где-то на десятой попытке вы заберётесь выше, чем думали, и сразу захотите побить и этот результат.
+В каждой игре новое поле. Чем выше, тем быстрее поднимается вода, а одна утечка заканчивает забег. Побейте свой рекорд высоты, а потом попробуйте побить его снова.
 
-Запускается за секунды, регистрация не нужна. Бесплатно.
-
-Попробуйте и посмотрите, как высоко сможете подняться.
+Легко начать, регистрация не нужна. Бесплатно.
 ```
 
 ## Ukrainian (uk)
@@ -92,13 +88,11 @@ Upstream: труби-головоломка
 **Full description** (max 4000)
 
 ```
-Ви відкриєте її на хвилинку, а закриєте через пів години.
+Збудуйте нескінченну трубу й пустіть по ній воду.
 
-Вода піднімається, а ви будуєте. Десь на десятій спробі ви залізете вище, ніж думали, і одразу захочете побити й цей результат.
+У кожній грі нове поле. Що вище, то швидше піднімається вода, а один витік завершує забіг. Побийте свій рекорд висоти, а потім спробуйте побити його знову.
 
-Запускається за секунди, реєстрація не потрібна. Безкоштовно.
-
-Спробуйте й подивіться, як високо зможете піднятися.
+Легко почати, реєстрація не потрібна. Безкоштовно.
 ```
 
 ## Spanish (Spain) (es-ES)
@@ -118,13 +112,11 @@ Abre escotillas, cambia tuberías y haz subir el agua. ¡Una fuga y se acabó!
 **Full description** (max 4000)
 
 ```
-Es de esos juegos que abres un minuto y cierras media hora después.
+Construye tu tubería infinita y haz que el agua fluya.
 
-El agua sube y tú construyes. Por el décimo intento llegarás más alto de lo que creías, y enseguida querrás superar eso también.
+Cada partida es un tablero nuevo. Cuanto más subes, más rápido sube el agua, y una sola fuga termina la partida. Supera tu mejor altura y luego intenta superarla otra vez.
 
-Arranca en segundos y no hay que registrarse. Gratis.
-
-Venga, a ver hasta dónde llegas.
+Fácil de empezar y sin registro. Gratis.
 ```
 
 ## Portuguese (Brazil) (pt-BR)
@@ -144,13 +136,11 @@ Abra escotilhas, troque canos e faça a água subir. Um vazamento e acabou!
 **Full description** (max 4000)
 
 ```
-É daqueles jogos que você abre por um minuto e fecha meia hora depois.
+Construa seu cano infinito e faça a água correr.
 
-A água sobe e você constrói. Lá pela décima tentativa você vai chegar mais alto do que imaginava, e logo vai querer bater isso também.
+Cada partida é um tabuleiro novo. Quanto mais alto você vai, mais rápido a água sobe, e um único vazamento acaba com a partida. Bata sua melhor altura e depois tente bater de novo.
 
-Abre em segundos e não precisa de cadastro. Grátis.
-
-Vai, veja até onde você consegue chegar.
+Fácil de começar e sem cadastro. Grátis.
 ```
 
 ## German (de-DE)
@@ -170,13 +160,11 @@ Luken öffnen, Rohre tauschen und das Wasser steigen lassen. Ein Leck – aus!
 **Full description** (max 4000)
 
 ```
-Eines dieser Spiele, die man für eine Minute öffnet und eine halbe Stunde später wieder schließt.
+Bau dein endloses Rohr und bring das Wasser zum Fließen.
 
-Das Wasser steigt, und du baust. Irgendwann beim zehnten Versuch kommst du höher, als du gedacht hättest, und willst das gleich wieder übertreffen.
+Jedes Spiel hat ein neues Feld. Je höher du kommst, desto schneller steigt das Wasser, und ein einziges Leck beendet die Runde. Schlag deine beste Höhe und versuch es dann gleich noch einmal.
 
-Startet in Sekunden, keine Anmeldung. Kostenlos.
-
-Na los, zeig, wie hoch du kommst.
+Leicht zu starten, keine Anmeldung. Kostenlos.
 ```
 
 ## French (fr-FR)
@@ -196,13 +184,11 @@ Ouvre les trappes, échange les tuyaux, fais monter l'eau. Une fuite et fini !
 **Full description** (max 4000)
 
 ```
-Un de ces jeux qu'on ouvre pour une minute et qu'on ferme une demi-heure plus tard.
+Construis ton tuyau infini et fais couler l'eau.
 
-L'eau monte, et toi tu construis. Vers le dixième essai, tu iras plus haut que tu ne l'aurais cru, et tu voudras aussitôt faire encore mieux.
+Chaque partie a un nouveau plateau. Plus tu montes, plus l'eau monte vite, et une seule fuite met fin à la partie. Bats ta meilleure hauteur, puis essaie de la battre encore.
 
-Ça se lance en quelques secondes, sans inscription. Gratuit.
-
-Allez, montre jusqu'où tu peux monter.
+Facile à lancer, sans inscription. Gratuit.
 ```
 
 ## Italian (it-IT)
@@ -222,13 +208,11 @@ Apri i portelli, scambia i tubi e fai salire l'acqua. Una perdita ed è finita!
 **Full description** (max 4000)
 
 ```
-Uno di quei giochi che apri per un minuto e chiudi mezz'ora dopo.
+Costruisci il tuo tubo infinito e fai scorrere l'acqua.
 
-L'acqua sale e tu costruisci. Verso il decimo tentativo arriverai più in alto di quanto pensavi, e subito vorrai fare ancora meglio.
+Ogni partita ha un campo nuovo. Più sali, più l'acqua corre veloce, e una sola perdita chiude la partita. Batti la tua altezza migliore e poi prova a batterla di nuovo.
 
-Parte in pochi secondi e non serve registrarsi. Gratis.
-
-Dai, vediamo fin dove arrivi.
+Facile da iniziare, senza registrazione. Gratis.
 ```
 
 ## Polish (pl-PL)
@@ -248,13 +232,11 @@ Otwieraj włazy, zamieniaj rury i prowadź wodę w górę. Jeden wyciek i koniec
 **Full description** (max 4000)
 
 ```
-Jedna z tych gier, które włączasz na minutę, a wyłączasz pół godziny później.
+Zbuduj swoją nieskończoną rurę i puść nią wodę.
 
-Woda się podnosi, a ty budujesz. Gdzieś przy dziesiątej próbie dojdziesz wyżej, niż się spodziewasz, i od razu zechcesz to pobić.
+Każda gra to nowa plansza. Im wyżej, tym szybciej podnosi się woda, a jeden wyciek kończy grę. Pobij swój rekord wysokości, a potem spróbuj pobić go znowu.
 
-Uruchamia się w kilka sekund, bez rejestracji. Za darmo.
-
-No dalej, sprawdź, jak wysoko dasz radę.
+Łatwo zacząć, bez rejestracji. Za darmo.
 ```
 
 ## Turkish (tr-TR)
@@ -274,11 +256,9 @@ Kapakları aç, boruları değiştir, suyu yükselt. Tek bir sızıntı ve oyun 
 **Full description** (max 4000)
 
 ```
-Bir dakikalığına açıp yarım saat sonra kapattığın oyunlardan.
+Sonsuz borunu kur ve suyu akıt.
 
-Su yükseliyor, sen de inşa ediyorsun. Onuncu denemede falan düşündüğünden daha yükseğe çıkacaksın ve hemen onu da geçmek isteyeceksin.
+Her oyunda yeni bir alan seni bekliyor. Ne kadar yükselirsen su o kadar hızlı akar ve tek bir sızıntı oyunu bitirir. En iyi yüksekliğini geç, sonra onu da geçmeyi dene.
 
-Saniyeler içinde açılır, kayıt gerekmez. Ücretsiz.
-
-Hadi, ne kadar yükseğe çıkabileceğini gör.
+Başlaması kolay, kayıt gerekmez. Ücretsiz.
 ```
