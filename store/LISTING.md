@@ -40,15 +40,13 @@ Open hatches, swap pipes and keep the water rising. One leak and it's over!
 **Full description** (max 4000)
 
 ```
-The water doesn't wait. It's already on its way up, and every second you spend thinking is a pipe you haven't put down.
+You'll open it for a minute and close it half an hour later.
 
-Every hatch is a small gamble. It might hide the bend you need, or a rock that sends you looking for another way. The board is different every run, and when the water finally leaks you can usually see exactly where it went wrong. That's what makes you start another one.
+The water keeps rising and you keep building. Somewhere around the tenth try you'll get higher than you thought you could, and then you'll want to beat that too.
 
-Then there's the gauge. Hold it and the water rushes up faster for more points, right until it catches you. Long, twisting routes are worth more than straight ones, so the greedy move and the safe move are rarely the same.
+It starts in seconds and there's nothing to sign up for. Free to play.
 
-When you need a break, tap Valvy on the menu and let it play a round for you.
-
-Free to play, with ads. No account needed.
+Go on, see how high you can get.
 ```
 
 ## Russian (ru-RU)
@@ -68,15 +66,13 @@ Upstream: трубы-головоломка
 **Full description** (max 4000)
 
 ```
-Вода не ждёт. Она уже поднимается, и пока вы раздумываете, куда поставить трубу, она подбирается всё ближе.
+Вы откроете её на минутку, а закроете через полчаса.
 
-Каждый люк как маленькая лотерея. Под ним может оказаться нужный поворот, а может камень, и тогда придётся искать другой путь. Поле каждый раз новое, и когда вода всё-таки прорвётся, обычно сразу видно, где была ошибка. Поэтому и хочется сыграть ещё раз.
+Вода поднимается, а вы строите. Где-то на десятой попытке вы заберётесь выше, чем думали, и сразу захотите побить и этот результат.
 
-А ещё есть датчик. Зажмите его, и вода побежит быстрее, а очков будет больше. Ровно до тех пор, пока она вас не догонит. Длинные извилистые маршруты стоят больше прямых, так что жадный ход и надёжный почти никогда не совпадают.
+Запускается за секунды, регистрация не нужна. Бесплатно.
 
-Если захочется передохнуть, нажмите на датчик в меню, и Валви сыграет за вас.
-
-Бесплатно, с рекламой. Регистрация не нужна.
+Попробуйте и посмотрите, как высоко сможете подняться.
 ```
 
 ## Ukrainian (uk)
@@ -96,15 +92,13 @@ Upstream: труби-головоломка
 **Full description** (max 4000)
 
 ```
-Вода не чекає. Вона вже піднімається, і поки ви думаєте, куди поставити трубу, вона підбирається все ближче.
+Ви відкриєте її на хвилинку, а закриєте через пів години.
 
-Кожен люк як маленька лотерея. Під ним може бути потрібний поворот, а може камінь, і тоді доведеться шукати інший шлях. Поле щоразу нове, і коли вода таки прорветься, зазвичай одразу видно, де була помилка. Тому й хочеться зіграти ще раз.
+Вода піднімається, а ви будуєте. Десь на десятій спробі ви залізете вище, ніж думали, і одразу захочете побити й цей результат.
 
-А ще є датчик. Затисніть його, і вода побіжить швидше, а очок буде більше. Рівно доти, доки вона вас не наздожене. Довгі звивисті маршрути варті більше за прямі, тож жадібний хід і надійний майже ніколи не збігаються.
+Запускається за секунди, реєстрація не потрібна. Безкоштовно.
 
-Якщо захочеться перепочити, натисніть на датчик у меню, і Валві зіграє за вас.
-
-Безкоштовно, з рекламою. Реєстрація не потрібна.
+Спробуйте й подивіться, як високо зможете піднятися.
 ```
 
 ## Spanish (Spain) (es-ES)
@@ -124,15 +118,13 @@ Abre escotillas, cambia tuberías y haz subir el agua. ¡Una fuga y se acabó!
 **Full description** (max 4000)
 
 ```
-El agua no espera. Ya viene subiendo, y cada segundo que pasas pensando es una tubería que no has colocado.
+Es de esos juegos que abres un minuto y cierras media hora después.
 
-Cada escotilla es una pequeña apuesta. Puede esconder la curva que necesitas o una roca que te obliga a buscar otro camino. El tablero cambia en cada partida, y cuando por fin se escapa el agua, casi siempre ves dónde falló la cosa. Por eso empiezas otra.
+El agua sube y tú construyes. Por el décimo intento llegarás más alto de lo que creías, y enseguida querrás superar eso también.
 
-Luego está el indicador. Mantenlo pulsado y el agua sube más rápido y da más puntos, justo hasta que te alcanza. Los caminos largos y retorcidos valen más que los rectos, así que la jugada codiciosa y la segura casi nunca coinciden.
+Arranca en segundos y no hay que registrarse. Gratis.
 
-Si te apetece un descanso, toca el indicador en el menú y deja que Valvy juegue una partida.
-
-Gratis, con anuncios. No hace falta cuenta.
+Venga, a ver hasta dónde llegas.
 ```
 
 ## Portuguese (Brazil) (pt-BR)
@@ -152,15 +144,13 @@ Abra escotilhas, troque canos e faça a água subir. Um vazamento e acabou!
 **Full description** (max 4000)
 
 ```
-A água não espera. Ela já está subindo, e cada segundo que você passa pensando é um cano que ainda não foi para o lugar.
+É daqueles jogos que você abre por um minuto e fecha meia hora depois.
 
-Cada escotilha é uma pequena aposta. Pode esconder a curva que você precisa ou uma pedra que te obriga a procurar outro caminho. O tabuleiro muda a cada partida, e quando a água finalmente vaza, quase sempre dá para ver onde foi o erro. É por isso que você começa outra.
+A água sobe e você constrói. Lá pela décima tentativa você vai chegar mais alto do que imaginava, e logo vai querer bater isso também.
 
-E tem o medidor. Segure e a água sobe mais rápido e vale mais pontos, até o momento em que ela te alcança. Caminhos longos e cheios de curvas valem mais que os retos, então a jogada gananciosa e a segura quase nunca são a mesma.
+Abre em segundos e não precisa de cadastro. Grátis.
 
-Quando quiser uma pausa, toque no medidor no menu e deixe o Valvy jogar uma partida.
-
-Grátis, com anúncios. Não precisa de conta.
+Vai, veja até onde você consegue chegar.
 ```
 
 ## German (de-DE)
@@ -180,15 +170,13 @@ Luken öffnen, Rohre tauschen und das Wasser steigen lassen. Ein Leck – aus!
 **Full description** (max 4000)
 
 ```
-Das Wasser wartet nicht. Es steigt schon, und jede Sekunde, die du nachdenkst, ist ein Rohr, das noch nicht liegt.
+Eines dieser Spiele, die man für eine Minute öffnet und eine halbe Stunde später wieder schließt.
 
-Jede Luke ist ein kleines Glücksspiel. Darunter kann genau die Kurve liegen, die du brauchst, oder ein Felsen, und du musst dir einen anderen Weg suchen. Das Spielfeld ist jedes Mal anders, und wenn das Wasser dann doch ausläuft, siehst du meistens sofort, wo der Fehler lag. Genau deshalb startest du die nächste Runde.
+Das Wasser steigt, und du baust. Irgendwann beim zehnten Versuch kommst du höher, als du gedacht hättest, und willst das gleich wieder übertreffen.
 
-Und dann ist da noch die Anzeige. Halt sie gedrückt, und das Wasser steigt schneller und bringt mehr Punkte, bis es dich einholt. Lange, verschlungene Wege zählen mehr als gerade, also sind der gierige Zug und der sichere selten derselbe.
+Startet in Sekunden, keine Anmeldung. Kostenlos.
 
-Wenn du eine Pause brauchst, tipp im Menü auf die Anzeige und lass Valvy eine Runde spielen.
-
-Kostenlos, mit Werbung. Kein Konto nötig.
+Na los, zeig, wie hoch du kommst.
 ```
 
 ## French (fr-FR)
@@ -208,15 +196,13 @@ Ouvre les trappes, échange les tuyaux, fais monter l'eau. Une fuite et fini !
 **Full description** (max 4000)
 
 ```
-L'eau n'attend pas. Elle monte déjà, et chaque seconde passée à réfléchir, c'est un tuyau qui n'est pas encore posé.
+Un de ces jeux qu'on ouvre pour une minute et qu'on ferme une demi-heure plus tard.
 
-Chaque trappe est un petit pari. Elle peut cacher le coude qu'il te faut, ou un rocher qui t'oblige à chercher un autre chemin. Le plateau change à chaque partie, et quand l'eau finit par fuir, tu vois presque toujours ce qui a coincé. C'est pour ça que tu en relances une.
+L'eau monte, et toi tu construis. Vers le dixième essai, tu iras plus haut que tu ne l'aurais cru, et tu voudras aussitôt faire encore mieux.
 
-Et puis il y a la jauge. Maintiens-la et l'eau monte plus vite et rapporte plus de points, jusqu'au moment où elle te rattrape. Les chemins longs et tordus valent plus que les droits, alors le coup gourmand et le coup prudent sont rarement les mêmes.
+Ça se lance en quelques secondes, sans inscription. Gratuit.
 
-Quand tu veux souffler, touche la jauge dans le menu et laisse Valvy jouer une partie.
-
-Gratuit, avec publicités. Pas besoin de compte.
+Allez, montre jusqu'où tu peux monter.
 ```
 
 ## Italian (it-IT)
@@ -236,15 +222,13 @@ Apri i portelli, scambia i tubi e fai salire l'acqua. Una perdita ed è finita!
 **Full description** (max 4000)
 
 ```
-L'acqua non aspetta. Sta già salendo, e ogni secondo che passi a pensare è un tubo che non hai ancora messo.
+Uno di quei giochi che apri per un minuto e chiudi mezz'ora dopo.
 
-Ogni portello è una piccola scommessa. Può nascondere la curva che ti serve o una roccia che ti costringe a cercare un'altra strada. Il campo cambia a ogni partita, e quando alla fine l'acqua esce, di solito vedi subito dove hai sbagliato. Ed è proprio per questo che ne inizi un'altra.
+L'acqua sale e tu costruisci. Verso il decimo tentativo arriverai più in alto di quanto pensavi, e subito vorrai fare ancora meglio.
 
-Poi c'è l'indicatore. Tienilo premuto e l'acqua sale più veloce e vale più punti, fino al momento in cui ti raggiunge. I percorsi lunghi e tortuosi valgono più di quelli dritti, quindi la mossa golosa e quella sicura raramente coincidono.
+Parte in pochi secondi e non serve registrarsi. Gratis.
 
-Quando vuoi una pausa, tocca l'indicatore nel menu e lascia giocare Valvy.
-
-Gratis, con pubblicità. Non serve un account.
+Dai, vediamo fin dove arrivi.
 ```
 
 ## Polish (pl-PL)
@@ -264,15 +248,13 @@ Otwieraj włazy, zamieniaj rury i prowadź wodę w górę. Jeden wyciek i koniec
 **Full description** (max 4000)
 
 ```
-Woda nie czeka. Już się podnosi, a każda sekunda namysłu działa na jej korzyść.
+Jedna z tych gier, które włączasz na minutę, a wyłączasz pół godziny później.
 
-Każdy właz to mały hazard. Może kryć zakręt, którego potrzebujesz, albo skałę, przez którą trzeba szukać innej drogi. Plansza za każdym razem jest inna, a kiedy woda w końcu wycieknie, zwykle od razu widać, gdzie był błąd. I właśnie dlatego zaczynasz od nowa.
+Woda się podnosi, a ty budujesz. Gdzieś przy dziesiątej próbie dojdziesz wyżej, niż się spodziewasz, i od razu zechcesz to pobić.
 
-Do tego dochodzi wskaźnik. Przytrzymaj go, a woda popłynie szybciej i da więcej punktów, aż do chwili, gdy cię dogoni. Długie, kręte trasy są warte więcej niż proste, więc chciwy ruch i bezpieczny rzadko są tym samym.
+Uruchamia się w kilka sekund, bez rejestracji. Za darmo.
 
-Kiedy potrzebujesz przerwy, dotknij wskaźnika w menu i pozwól zagrać Valvy'emu.
-
-Za darmo, z reklamami. Bez zakładania konta.
+No dalej, sprawdź, jak wysoko dasz radę.
 ```
 
 ## Turkish (tr-TR)
@@ -292,13 +274,11 @@ Kapakları aç, boruları değiştir, suyu yükselt. Tek bir sızıntı ve oyun 
 **Full description** (max 4000)
 
 ```
-Su beklemez. Çoktan yükselmeye başladı bile, sen düşündükçe o yaklaşıyor.
+Bir dakikalığına açıp yarım saat sonra kapattığın oyunlardan.
 
-Her kapak küçük bir kumar. Altında tam ihtiyacın olan dirsek de olabilir, seni başka yol aramaya zorlayan bir kaya da. Oyun alanı her seferinde farklı ve su sonunda taştığında hatanın nerede olduğunu genelde hemen görürsün. Zaten bu yüzden bir el daha başlatırsın.
+Su yükseliyor, sen de inşa ediyorsun. Onuncu denemede falan düşündüğünden daha yükseğe çıkacaksın ve hemen onu da geçmek isteyeceksin.
 
-Bir de gösterge var. Basılı tutarsan su daha hızlı yükselir ve daha çok puan getirir, ta ki seni yakalayana kadar. Uzun, kıvrımlı yollar düz olanlardan daha değerlidir, bu yüzden açgözlü hamleyle güvenli hamle nadiren aynıdır.
+Saniyeler içinde açılır, kayıt gerekmez. Ücretsiz.
 
-Mola vermek istediğinde menüdeki göstergeye dokun, bir eli Valvy oynasın.
-
-Ücretsiz, reklamlı. Hesap gerekmez.
+Hadi, ne kadar yükseğe çıkabileceğini gör.
 ```
