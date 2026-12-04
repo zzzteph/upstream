@@ -8,6 +8,7 @@ const P := preload("res://scripts/pieces.gd")
 
 
 func _initialize() -> void:
+	test_scripts_compile()
 	test_exit_table()
 	test_path_geometry()
 	test_flow_every_piece_every_entry()
@@ -65,6 +66,18 @@ func events_of(evs: Array, type: String) -> Array:
 
 
 # --- tests ---------------------------------------------------------------------
+
+## Every game script parses (one that doesn't breaks the whole game, even
+## when no test here uses it).
+func test_scripts_compile() -> void:
+	var bad: Array = []
+	for f in DirAccess.get_files_at("res://scripts"):
+		if f.ends_with(".gd"):
+			var sc := load("res://scripts/" + f) as GDScript
+			if sc == null or not sc.can_instantiate():
+				bad.append(f)
+	check(bad.is_empty(), "every script in scripts/ parses (broken: %s)" % [bad])
+
 
 func test_exit_table() -> void:
 	var expected := {

@@ -252,8 +252,11 @@ hold of the gauge), and the two powers, with the real numbers from
 coach panel with big text (42 px, readable on a phone at arm's length) sits
 at the top of the board, below any camera cutout (and the portrait top bar); if the text can't be big
 there (32 px or more) without covering what the arrow points at, the panel
-goes below it or beside it instead, wherever the text can be biggest, and
-shrinks only as far as it must (`_place_panel` in `tutorial.gd`). Everything but the target is dimmed
+goes below it instead, wherever the text can be biggest, and shrinks only
+as far as it must (`_place_panel` in `tutorial.gd`). It always spans nearly
+the full width: a spot beside the target is used only if it is at least 90%
+as wide (`WIDE_SPOT`), or as a last resort with lines of 16+ characters, so
+it never turns into a tall column with a word or two per line. Everything but the target is dimmed
 (a spotlight), and a pulsing frame with a bouncing arrow points at it. The
 pump's countdown waits while it runs. When it's finished the flag
 `tutorial_done` is saved and it never shows again. It words things the way

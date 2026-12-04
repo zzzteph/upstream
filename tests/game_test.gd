@@ -585,6 +585,34 @@ func _run() -> void:
 		in_bar = in_bar and game.queue_rect.encloses(r) and r.end.y <= game.view_size.y - game.safe_bottom
 	check(in_bar and game.queue_rect.position.y >= pzb.end.y, "the gauge, Freeze and Reveal fill the bottom bar, above the home indicator")
 	check(game.ui.btn_pause.visible and game.ui.btn_pause.get_global_rect().is_equal_approx(pzr), "the pause button is drawn where it is tapped")
+	# The walkthrough's coach panel on a phone: always nearly the full width
+	# (never a tall column of one or two words beside the target), and never
+	# over the target, for every long text in a few languages.
+	var coach = game.tutorial
+	var tut_was_ok: bool = coach._ok.visible
+	var lang_was: String = Lang.current
+	var full_w: float = minf(minf(760.0, maxf(game.board_rect.size.x - 12.0, 560.0)), game.view_size.x - 24.0 - game.safe_left - game.safe_right)
+	var shape_ok := true
+	var shape_bad := ""
+	for lang in ["en", "ru", "de"]:
+		Lang.set_language(lang)
+		for m in Lang.messages():
+			if (m as String).length() < 60:
+				continue
+			for t in [game.renderer.tile_rect(0, 3), game.renderer.tile_rect(3, 5), game.renderer.tile_rect(6, 8), game.ui.speed_gauge.get_global_rect()]:
+				coach._text.text = tr(m)
+				coach._target = t
+				coach._ok.visible = true
+				coach._size_key = []
+				coach._place_panel()
+				var pr2: Rect2 = Rect2(coach._panel.position, coach._panel.size)
+				if pr2.size.x < full_w * 0.9 - 1.0 or pr2.intersects(t):
+					shape_ok = false
+					shape_bad = "%s %s %s" % [lang, pr2, (m as String).substr(0, 30)]
+	Lang.set_language(lang_was)
+	coach._ok.visible = tut_was_ok
+	coach._size_key = []
+	check(shape_ok, "the coach panel is full width on a phone and clear of its target %s" % shape_bad)
 	root.size = Vector2i(480, 480)
 	game._safe_override = []
 	game._layout_dirty = true
