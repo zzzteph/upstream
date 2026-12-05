@@ -460,13 +460,6 @@ func _live() -> void:
 	await grab(_panel_of(ui.pause_screen), "panels/pause_panel.png", "the pause panel", px)
 	game.toggle_pause()
 	await _frames(5)
-	# A toast and a banner.
-	ui.show_toast("VALVY IS PLAYING", Color("9dff8a"))
-	await _frames(4)
-	await grab(ui.toast, "hud/toast_text.png", "toast message (text style)", px)
-	ui.show_banner(Zones.title(1))
-	await _frames(20)
-	await grab(ui.banner, "hud/banner_zone.png", "zone banner (text style)", px)
 	# The leak and the game over panel.
 	game.ai.set_enabled(false)
 	game.on_gauge(true)

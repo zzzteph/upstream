@@ -413,7 +413,6 @@ func _run() -> void:
 		top_z = maxi(top_z, v.z_index)
 	check(top_z > 0 and top_z < game.renderer.live_base.z_index,
 			"high up, the board rows still draw under the water's tile and the effects (row z %d < %d)" % [top_z, game.renderer.live_base.z_index])
-	check(Zones.title(1) == "ZONE 2" and Zones.title(300) == "ZONE 255", "zone banners are just numbers, up to ZONE 255")
 	# flow.segments also counts the pump itself, which scores nothing; brass
 	# (one-way) pipes count five times.
 	var tubes: int = game.flow.segments - 1 + game.brass_tubes * (Tuning.SCORE_ONEWAY_MULT - 1)

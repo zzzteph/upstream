@@ -120,7 +120,6 @@ func _next() -> void:
 			_go(Step.POWERS)
 		Step.POWERS:
 			finish()
-			game.ui.show_toast("GOOD LUCK!", HAZARD)
 
 
 func _go(s: int) -> void:

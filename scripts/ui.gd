@@ -1,5 +1,5 @@
 ## ============================================================================
-##  UI - HUD, buttons, banners and the title / pause / game-over screens.
+##  UI - HUD, buttons and the title / pause / game-over screens.
 ## ============================================================================
 class_name GameUI
 extends CanvasLayer
@@ -403,8 +403,6 @@ var btn_reveal: HudButton
 var btn_pause: HudButton
 var speed_badge: SpeedBadge
 var speed_gauge: SpeedGauge     ## Press and hold to speed up; its needle shows the speed.
-var banner: Label
-var toast: Label
 var title_screen: Control
 var new_game_button: Button
 var mascot: Mascot            ## Valvy, the gauge on the nameplate: tap it for a game the solver plays.
@@ -435,8 +433,6 @@ var over_speed: Label        ## Actions per second (average taps that did someth
 var over_new: Label
 var _last_view := Vector2.ZERO
 var _last_portrait := false
-var _banner_tween: Tween
-var _toast_tween: Tween
 var _ff_lit := false
 var _scaled := []          ## [Label, base font size, base outline] scaled to the screen width.
 var _flash: ColorRect
@@ -452,7 +448,6 @@ func _ready() -> void:
 	root.theme = _make_theme()
 	add_child(root)
 	_build_hud()
-	_build_center_labels()
 	_build_title()
 	_build_pause()
 	_build_over()
@@ -712,17 +707,6 @@ func _build_hud() -> void:
 	speed_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	speed_badge.visible = false
 	root.add_child(speed_badge)
-
-
-func _build_center_labels() -> void:
-	banner = _slabel("", 54, Color("ffd23a"), 16)
-	banner.set_anchors_preset(Control.PRESET_FULL_RECT)
-	banner.modulate.a = 0.0
-	root.add_child(banner)
-	toast = _slabel("", 26, Color.WHITE, 8)
-	toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	toast.modulate.a = 0.0
-	root.add_child(toast)
 
 
 func _build_title() -> void:
@@ -1111,18 +1095,6 @@ func show_game_over(score: int, height: int, best: int, is_new: bool, aps := 0.0
 		create_tween().tween_property(l, "modulate:a", 1.0, 0.25).set_delay(0.35 + 0.15 * i)
 
 
-func show_banner(text: String) -> void:
-	banner.text = text
-	if _banner_tween:
-		_banner_tween.kill()
-	banner.modulate.a = 0.0
-	banner.scale = Vector2.ONE
-	_banner_tween = create_tween()
-	_banner_tween.tween_property(banner, "modulate:a", 1.0, 0.25)
-	_banner_tween.tween_interval(1.8)
-	_banner_tween.tween_property(banner, "modulate:a", 0.0, 0.5)
-
-
 func flash(col: Color) -> void:
 	if _flash_tween:
 		_flash_tween.kill()
@@ -1131,17 +1103,6 @@ func flash(col: Color) -> void:
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(_flash, "color:a", 0.0, 0.5)
 	_flash_tween.tween_callback(func(): _flash.visible = false)
-
-
-func show_toast(text: String, col := Color.WHITE) -> void:
-	toast.text = text
-	toast.add_theme_color_override("font_color", col)
-	if _toast_tween:
-		_toast_tween.kill()
-	toast.modulate.a = 1.0
-	_toast_tween = create_tween()
-	_toast_tween.tween_interval(1.2)
-	_toast_tween.tween_property(toast, "modulate:a", 0.0, 0.4)
 
 
 # --- per-frame refresh ------------------------------------------------------------------------
@@ -1309,10 +1270,3 @@ func _apply_layout() -> void:
 	new_game_button.custom_minimum_size = Vector2(bw, bh)
 	new_game_button.add_theme_font_size_override("font_size", 28 if short else 34)
 	_fit_panels()
-	banner.position = Vector2(0, -vs.y * 0.22)
-	banner.size = vs
-	# Well below any camera cutout (and the portrait top bar), over the top
-	# part of the board.
-	var toast_y: float = game.hud_h + 30.0 if game.hud_h > 0.0 else maxf(vs.y * 0.12, game.safe_top + 70.0)
-	toast.position = Vector2(20, -vs.y * 0.5 + toast_y)
-	toast.size = Vector2(vs.x - 40, vs.y)

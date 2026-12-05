@@ -87,7 +87,7 @@ var portrait := false
 var hud_h := 0.0           ## Height of the top bar (portrait: over the camera cutout, with score and pause).
 # The screen edges a camera cutout (notch, island, punch hole), rounded corners
 # or a system bar hide, in view units. The layout and the overlays (coach
-# panel, toasts, the FAST badge) keep clear of them.
+# panel, the FAST badge) keep clear of them.
 var safe_top := 0.0
 var safe_bottom := 0.0
 var safe_left := 0.0
@@ -296,9 +296,7 @@ func start_run(with_ai := false) -> void:
 	ai_used = ai_game
 	ui.show_play()
 	sfx.play("click")
-	if ai_game:
-		ui.show_toast("VALVY IS PLAYING", Color("9dff8a"))
-	elif tutorial_pending and mode == "unlock":
+	if not ai_game and tutorial_pending and mode == "unlock":
 		tutorial.start()
 
 
@@ -329,7 +327,6 @@ func _start_flow() -> void:
 	flow.begin(grid, Tuning.SOURCE_COL, 0, Pieces.S, _goo_color())
 	state = State.RUNNING
 	sfx.play("go")
-	ui.show_toast("PUMP ON!", Color("8fd8ff"))
 
 
 func _random_piece() -> int:
@@ -591,7 +588,6 @@ func _revive() -> void:
 	hold_gauge = false
 	hold_key = false
 	ui.show_play()
-	ui.show_toast("SECOND CHANCE: FIX THE LEAK!", Color("9dff8a"))
 	sfx.play("freeze")
 	renderer.snow(30)
 
@@ -698,7 +694,6 @@ func add_points(n: float) -> void:
 	# A Reveal every REVEAL_AWARD_POINTS points.
 	while score >= _next_reveal_score:
 		reveals += 1
-		ui.show_toast(tr("%d POINTS!  +1 REVEAL") % _next_reveal_score, Color("ffd86a"))
 		sfx.play("powerup", 0.9)
 		_next_reveal_score += Tuning.REVEAL_AWARD_POINTS
 
@@ -716,7 +711,6 @@ func _handle_event(e: Dictionary) -> void:
 				var zi := Zones.index_for_row(height)
 				if zi > zone_index:
 					zone_index = zi
-					ui.show_banner(Zones.title(zi))
 					sfx.play("zone")
 			var t: Tile = e["tile"]
 			var wp := Vector2(e["col"] + 0.5, e["row"] + 0.5)
@@ -749,7 +743,6 @@ func _set_height(r: int) -> void:
 	height = r
 	while height >= _next_freeze_row:
 		freezes += 1
-		ui.show_toast(tr("ROW %d!  +1 FREEZE") % _next_freeze_row, Color("8fe8ff"))
 		sfx.play("powerup", 0.8)
 		renderer.float_text(flow.head_world(), tr("+FREEZE"), Color("bff0ff"), 0.36, 1.6)
 		_next_freeze_row += Tuning.FREEZE_AWARD_ROWS
@@ -768,7 +761,6 @@ func use_freeze() -> bool:
 	sfx.play("freeze")
 	cam.add_shake(0.2)
 	renderer.snow(40)
-	ui.show_toast("FLOW FROZEN", Color("bff0ff"))
 	ui.flash(Color(0.85, 0.97, 1.0, 0.45))
 	buzz(60)
 	return true
@@ -799,13 +791,11 @@ func use_reveal() -> bool:
 			grid.touch(r)
 			renderer.animate_row(r, time + maxf(0.0, r - base) * 0.045 + 0.1 + Tuning.FLIP_TIME + 0.05)
 	if count == 0:
-		ui.show_toast("Nothing on screen to reveal", Color("8fa3ab"))
 		sfx.play("deny")
 		return false
 	reveals -= 1
 	actions += 1
 	sfx.play("reveal")
-	ui.show_toast("REVEALED", Color("ffd86a"))
 	return true
 
 
@@ -894,7 +884,6 @@ func try_place(c: int, r: int) -> String:
 				renderer.burst(wp, Color(1, 1, 1, 0.7), 6, 1.5, 0.05, 0.35, 0.0, false)
 		"locked":
 			sfx.play("deny")
-			ui.show_toast("LOCKED!", Color("ff6a5a"))
 		_:
 			sfx.play("deny")
 	return action
@@ -1132,7 +1121,6 @@ func activate_fast_forward() -> void:
 	if state == State.COUNTDOWN:
 		_start_flow()
 	sfx.play("ff")
-	ui.show_toast("FAST-FORWARD!", Color("ffd23a"))
 
 
 # --- layout -----------------------------------------------------------------------------------

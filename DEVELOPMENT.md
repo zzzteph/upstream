@@ -279,6 +279,11 @@ phones and tablets, a mouse on a laptop even with a touch screen).
 - **FAST badge.** While you hold, a badge at the top of the board shows the
   current speed and points multipliers, with a bar that fills as the hold
   ramps up to its maximum.
+- **No messages during play.** There's no zone banner and no pop-up text in
+  the middle of the screen; sounds, the buttons' counts and the board itself
+  say what happened. Only small texts float up from the board where something
+  happens: SLOW (a slow pipe), x5 (a brass pipe filled) and +FREEZE (a
+  Flow-freeze earned).
 - The speed gauge, Freeze and Reveal are three equal buttons in the same
   rounded style as the menu buttons, with no names: the gauge, a snowflake and
   an eye, all drawn with smoothed edges, like the score's star.
@@ -301,7 +306,7 @@ draws under the cutout), on the web from the page's
 `env(safe-area-inset-*)` (the shell asks for `viewport-fit=cover`). The
 insets (`safe_top`, `safe_right`, `safe_bottom`, `safe_left`, in view units)
 move the board and the control bar in from the sides and up from the bottom,
-and the coach panel, the speed badge and toasts down from the top; on the
+and the coach panel and the speed badge down from the top; on the
 menu the language button and the version stay above the bottom inset.
 
 In portrait the top inset is covered by the top bar (`hud_h` =
@@ -647,8 +652,9 @@ of the one pipe the only way up needs, with no Freeze or Reveal left.
   stands on the first screen of every run.
 - There are no bonus pickups on the board. The only things that help are the
   slow tubes (narrow pipes and reservoirs) and the Flow-freeze / Reveal powers.
-- Every 25 rows the zone changes ("ZONE 2" ... up to "ZONE 255"); the looks
-  cycle through five palettes (sewer, factory, neon, magma, space).
+- Every 25 rows the zone changes; the looks cycle through five palettes
+  (sewer, factory, neon, magma, space). No banner announces it: the colours
+  change and a sound plays.
 - The level is always solvable: each row carries a guaranteed path that only
   ever holds free tiles or fixed pipes pointing the right way, and no row can
   be sealed by rocks.
@@ -718,7 +724,7 @@ Each zone also scales the obstacle mix (`rock_mult`, `oneway_mult`, ...) in
 | `board_renderer.gd` | Backdrop (with the speed-paced current), cached board rows, live water tile, particles, queue |
 | `ps1_screen.gdshader` | 15-bit colour and ordered dither for the low-res board |
 | `input_handler.gd` | Mouse, touch and keyboard |
-| `ui.gd` | The score, pause / speed gauge / power buttons, FAST badge, banners, title / pause / game-over screens |
+| `ui.gd` | The score, pause / speed gauge / power buttons, FAST badge, title / pause / game-over screens |
 | `title_backdrop.gd` | The menu's background: pump-station wall and flowing pipes |
 | `mascot.gd` | Valvy, the mascot: the face gauge on the nameplate, its needle and taps (the way into a solver game) |
 | `lang.gd` | The languages: translation tables, system default, the saved choice |

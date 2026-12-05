@@ -47,8 +47,6 @@ func _run() -> void:
 	var n := int(_env("RUN_S", 40.0) * fps)
 	var i := 0
 	while i < n and game.state != game.State.GAMEOVER:
-		if i < fps * 2:
-			game.ui.toast.modulate.a = 0.0  # No "VALVY IS PLAYING".
 		_tick("play", i)
 		await process_frame
 		i += 1

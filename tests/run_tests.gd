@@ -527,8 +527,8 @@ func test_languages() -> void:
 				bad_fmt.append("%s: %s" % [code, k])
 	check(Lang.LANGS.size() >= 10 and bad_keys.is_empty(), "every language has every message (%s)" % [bad_keys.slice(0, 5)])
 	check(bad_fmt.is_empty(), "translations keep each message's placeholders, in order (%s)" % [bad_fmt.slice(0, 5)])
-	# Text in the code: tr("..."), translate("..."), labels, buttons, toasts.
-	var lit := RegEx.create_from_string("\\b(?:tr|translate|_label|_slabel|_button|show_toast|_by_device)\\(\"((?:[^\"\\\\]|\\\\.)*)\"(?:,\\s*\"((?:[^\"\\\\]|\\\\.)*)\")?")
+	# Text in the code: tr("..."), translate("..."), labels, buttons.
+	var lit := RegEx.create_from_string("\\b(?:tr|translate|_label|_slabel|_button|_by_device)\\(\"((?:[^\"\\\\]|\\\\.)*)\"(?:,\\s*\"((?:[^\"\\\\]|\\\\.)*)\")?")
 	var missing := []
 	var seen := 0
 	for fname in DirAccess.get_files_at("res://scripts"):
@@ -543,12 +543,12 @@ func test_languages() -> void:
 				seen += 1
 				if not msgs.has(t):
 					missing.append("%s: %s" % [fname, t])
-	check(seen > 40 and missing.is_empty(), "every text the code shows has translations (%d found; missing %s)" % [seen, missing.slice(0, 5)])
+	check(seen > 30 and missing.is_empty(), "every text the code shows has translations (%d found; missing %s)" % [seen, missing.slice(0, 5)])
 	Lang.setup()
 	Lang.set_language("ru")
-	check(TranslationServer.translate("NEW GAME") == "НОВАЯ ИГРА" and Zones.title(1) == "ЗОНА 2", "switching to Russian translates the game")
+	check(TranslationServer.translate("NEW GAME") == "НОВАЯ ИГРА" and TranslationServer.translate("LEAK DETECTED") == "УТЕЧКА!", "switching to Russian translates the game")
 	Lang.set_language("de")
-	check(TranslationServer.translate("ROW %d!  +1 FREEZE") % 25 == "REIHE 25!  +1 EINFRIEREN", "formatted messages translate too")
+	check(TranslationServer.translate("HEIGHT: %d") % 25 == "HÖHE: 25", "formatted messages translate too")
 	Lang.set_language("ja")
 	check(Lang.current == "en" and TranslationServer.translate("NEW GAME") == "NEW GAME", "a language the game doesn't have falls back to English")
 	Lang.set_language("en")
