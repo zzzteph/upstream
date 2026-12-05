@@ -998,9 +998,20 @@ func _run() -> void:
 	var idle := 0
 	var longest_idle := 0
 	var last_taps := 0
+	var tap_frames: Array[int] = []  # Frames of the taps in the last second.
+	var busiest := 0
+	var closest := 1.0e9
+	var last_tap_frame := -100000
 	while game.state != S.GAMEOVER and game.height < 25 and guard < 60 * 200:
 		await frames(1)
 		guard += 1
+		for k in game.ai.actions - last_taps:
+			closest = minf(closest, (guard - last_tap_frame) / 60.0)
+			last_tap_frame = guard
+			tap_frames.append(guard)
+		while not tap_frames.is_empty() and tap_frames[0] <= guard - 60:
+			tap_frames.pop_front()
+		busiest = maxi(busiest, tap_frames.size())
 		if game.ai.actions == last_taps and not game.ai_hold:
 			idle += 1
 			longest_idle = maxi(longest_idle, idle)
@@ -1011,8 +1022,29 @@ func _run() -> void:
 	check(game.height >= 25, "the AI climbs on its own (row %d after %.0fs, %s)" % [game.height, secs, game.last_reason])
 	check(longest_idle < 60 * 3, "it never stalls (longest pause %.1fs)" % (longest_idle / 60.0))
 	check(game.ai.actions >= 10 and game.flips > 0 and game.drops > 0, "it plays by tapping: %d taps, %d hatches opened, %d pipes moved" % [game.ai.actions, game.flips, game.drops])
-	check(game.ai.actions / maxf(1.0, secs) < 4.0, "at a human pace (%.1f taps a second)" % (game.ai.actions / maxf(1.0, secs)))
+	check(game.ai.actions / maxf(1.0, secs) < Tuning.AI_MAX_TAPS, "at a human pace (%.1f taps a second)" % (game.ai.actions / maxf(1.0, secs)))
+	check(busiest <= int(Tuning.AI_MAX_TAPS) and closest >= 1.0 / Tuning.AI_MAX_TAPS - 0.02,
+			"never more than %d taps in a second (at most %d, %.2fs apart at the closest)" % [int(Tuning.AI_MAX_TAPS), busiest, closest])
 	check(int(game.ai.tally.get("hold", 0)) > 0, "it holds the screen to speed up when its route is ready")
+	# No peeking: a pipe under a hatch that is still turning over isn't read
+	# until its face shows, halfway through the flip.
+	var peek := Vector2i(-1, -1)
+	var vis_rows: Vector2i = game.ai._rows_now()
+	for r in range(vis_rows.x, vis_rows.y + 1):
+		for c in Tuning.COLS:
+			var pt: Tile = game.grid.get_tile(c, r)
+			if peek.x < 0 and pt != null and pt.hidden and pt.kind == Tile.EMPTY and pt.piece >= 0 and not pt.fixed:
+				peek = Vector2i(c, r)
+	if peek.x >= 0 and game.state == S.RUNNING:
+		game.try_place(peek.x, peek.y)
+		var pt: Tile = game.grid.get_tile(peek.x, peek.y)
+		var pool_now: Dictionary = game.ai._pool_now()
+		var listed := false
+		for k in pool_now:
+			listed = listed or (pool_now[k] as Array).has(peek)
+		check(not pt.hidden and game.ai._unseen(pt) and not listed, "a pipe still flipping face-up is unknown to the solver")
+		await frames(int(Tuning.FLIP_TIME * 60.0 * 0.5) + 2)
+		check(not game.ai._unseen(pt), "...and seen once its face shows")
 	# Rebuild: break a pipe on its route ahead of the water and watch it repair it.
 	var broken := Vector2i(-1, -1)
 	for tries in 600:

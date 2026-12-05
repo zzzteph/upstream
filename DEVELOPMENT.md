@@ -614,11 +614,17 @@ Tapping Valvy on the menu starts a game played by
 mechanical hand (a steel gauntlet pointing with a jointed index finger, a
 rubber fingertip on the spot it taps; it pushes in a little and a ring
 spreads from each tap) moves to
-every tap at a human pace (`AI_MOVE_SPEED`, `AI_THINK_MIN` / `AI_THINK_MAX`:
-about three taps a second, like a quick player, a little faster when it's in
-a hurry), and every tap
-goes through `try_place()`, exactly like the player's. It only uses what is on
-screen: it never reads a closed hatch or the generator's guaranteed path.
+every tap at the pace of a quick player: never more than `AI_MAX_TAPS` (4)
+taps in any one second. It moves at `AI_MOVE_SPEED` with a short pause between
+taps (`AI_THINK_MIN` / `AI_THINK_MAX`, half that when it's in a hurry), and
+when that would be too quick it slows the move to the next spot rather than
+hovering over it: about 3.6 taps a second on average, never two within a
+quarter of a second. Every tap goes through `try_place()`, exactly like the
+player's. It only uses what is on screen: never what's under a closed hatch,
+nor a pipe that is still flipping face-up (its face shows halfway through the
+flip; a Reveal opens the screen in a wave, so the top rows show last), nor
+the row above the top of the screen (less than half of it shows), nor the
+generator's guaranteed path. It plans again the moment a pipe's face shows.
 
 **Planning.** Each time it decides, it plans the best route for the water from
 where the water is right now through everything open on screen: a Dijkstra
@@ -630,8 +636,11 @@ route's needs against the loose pipes on screen and searches again with
 penalties), and going down costs extra. It then picks where the route should
 stop: off the top of the screen if it can, else at a closed hatch (rated lower
 when the hatch looks like a dead end, boxed in by walls and rocks), else as
-high as possible. For every cell on the route it estimates when the water will
-arrive.
+high as possible - but never short of an open cell it could lay a pipe in
+itself (that's no reason to stop: the route goes on through it). For every
+cell on the route it estimates when the water will arrive. It also keeps the
+frontier: every closed hatch some route could reach, best first - the hatches
+worth opening when the route fails or there's time to spare.
 
 **Rebuilding.** Because it always plans from the water, a route that went
 wrong (a rock behind a hatch, a missing piece, a pipe that got moved) simply
@@ -643,29 +652,49 @@ rebuilds that spot afterwards.
 
 1. finish a half-done swap (a pipe in hand goes to the first cell it fits);
 2. Flow-freeze when the water would reach unfinished pipe before it could fix
-   it even hurrying (freezes are rare, so only then);
-3. Reveal when the water is moving and there are too many closed hatches to
-   open in time;
-4. look before you leap: open the hatch where the route stops before building
+   it even hurrying - but not when there's no way on and no hatch left to
+   open (nothing a Freeze could save);
+3. no way on, but a hatch some route could reach is still closed: Freeze when
+   the water gets within `DEAD_FREEZE` (3 s) of the route's end, to buy time
+   to open it; Reveal when three or more such hatches are closed, or when no
+   route reaches any;
+4. falling behind (the water would reach the route's end less than
+   `BEHIND_FREEZE` (2 s) after the work on it is done) with a Freeze to
+   spare: freeze now. One always stays for emergencies; the rest come every
+   25 rows, and one that's never used is wasted;
+5. Reveal when `REVEAL_HATCHES` (10) or more hatches on screen are closed (one
+   Reveal saves many taps, and another comes every 50 points), or when there
+   are too many near the water to open in time;
+6. look before you leap: open the hatch where the route stops before building
    towards it (it may hide a rock). Earliest deadline first: that hatch must
    be seen while there's still time to re-route (open it, then rebuild up to
    two pipes); the first fix must be done before the water gets there;
    whichever deadline is sooner goes first;
-5. fix the most urgent cell. Choosing the pipe to fetch: two-for-one swaps
+7. look around: while that hatch is turning over (or sits in the row above
+   the screen), open the closed one nearest it, if the water is more than
+   `SCAN_AFTER` (2.5 s) from the route's end and there's time before the
+   first fix - so the next plan sees the way round as well as the way on,
+   instead of building blindly one hatch at a time into a pocket of rocks;
+8. fix the most urgent cell. Choosing the pipe to fetch: two-for-one swaps
    first (a pipe from another route cell that wants exactly the pipe being
    replaced - one swap fixes both), narrow pipes next (they slow the water),
    then pipes from rows the water has already passed, then the nearest; if no
-   pipe fits anywhere on screen, Reveal or open the hatches nearest that cell;
-6. open more hatches when the route is stuck or short of pieces;
-7. fix the rest of the route, nearest the water first;
-8. in spare time, upgrade pipes on the route to narrow ones of the same shape
-   (each makes the water take 2.5x as long there), when that gains more time
-   than the swap costs;
-9. open hatches ahead so the next plan has more to work with;
-10. with nothing to fix and nothing to open, and the water well behind the
-    route, hold the speed gauge to hurry it along (and score more). It lets go
-    as soon as there's work, or when the route ahead drops under 8 seconds
-    (more at high speed).
+   pipe fits anywhere on screen, Reveal or open the hatches nearest that cell
+   (below the water too, if there are none above it: any hatch may hide it);
+9. no way on: open the most promising frontier hatch. Stuck or short of
+   pieces: open the hatches nearest the route's end (anywhere on screen, if
+   none are left above the water);
+10. fix the rest of the route, nearest the water first;
+11. in spare time, upgrade pipes on the route to narrow ones of the same shape
+    (each makes the water take 2.5x as long there), when that gains more time
+    than the swap costs;
+12. open hatches ahead so the next plan has more to work with: the frontier
+    first (other ways on, in case the route meets a rock), then those nearest
+    the route's end;
+13. with the route running off the top of the screen, nothing to fix and
+    nothing to open, and the water well behind, hold the speed gauge to hurry
+    it along (and score more). It lets go as soon as there's work, or when the
+    route ahead drops under 8 seconds (more at high speed).
 
 The player's taps on the board are ignored while it plays; MAIN MENU (pause or
 game over) ends it. A solver game doesn't set a best score.
@@ -678,7 +707,11 @@ row also counts, enough that reaching the far wall beats turning up early. So
 it opens the hatches along the row and fills the shaft: about 2.5 tubes per row
 early on instead of 1.6 - more points, and more fun to watch. The pull fades
 out as the water nears `AI_CURVY_UNTIL_SPEED` and switches off when it's in
-danger, so it doesn't snake itself to death at top speed.
+danger, so it doesn't snake itself to death at top speed. The pull can make
+the best routes cross themselves (the search keeps only one way into each
+cell and side, so the honest way there gets dropped); when that hides a
+better route, it plans once more without the pull rather than tear up a
+route it has already built.
 
 **Rocks.** Only the stretch of a row it could really reach counts towards the
 snake (rocks, walls, full pipes and fixed pipes that don't run sideways end
@@ -691,16 +724,24 @@ there through cells not known to be blocked (closed hatches count as open)
 and not on the route itself (the water can't go back through its own pipes);
 if not, that end counts as a dead end and it steers elsewhere while it still
 can. Closed hatches that look boxed in are rated lower, and the hatch at the
-end of the route is opened by its deadline (see 4), early enough to re-route
+end of the route is opened by its deadline (see 6), early enough to re-route
 if it hides a rock.
 
-`tests/ai_bench.gd` plays seeded games and reports how far it gets (up to row
-400), with tubes per row; `-- 1 400 <n>` replays game n and prints the
-solver's last decisions and the board when it loses. Latest results (8 games):
-rows 251-400+ (median about 360; two still going at row 400), about 2 tubes
-per row overall (2.5 while snaking early on). It loses when the water at
-3.2-4.5x outpaces what human-speed tapping can build or find: stuck for want
-of the one pipe the only way up needs, with no Freeze or Reveal left.
+`tests/ai_bench.gd` plays seeded games and reports how far it gets, the
+score, taps a second (on average, the most in any one second and the closest
+two), the Freezes and Reveals left and why it lost
+(`-- <games> <limit> <game> <minutes>`; with a game number it replays that
+game and prints the solver's last decisions and the board when it loses).
+The games are seeded, so the same code plays the same game every time, but a
+small change sends a game a different way: compare averages over 20 games.
+Latest results (20 games, no row limit): rows 383-715, mean 643, median 648
+(18 of 20 past row 600), score 1446 on average; 3.6 taps a second, never more
+than 4 in a second; it uses every Freeze and Reveal it gets. Before the tap
+limit and the changes above (bursts of up to 7 taps a second, reading pipes
+mid-flip): mean 575, median 543, rows 117-974 - higher in a lucky game, far
+more often out early. It loses at rows 600-700, where rocks fill up to four of
+the seven cells in a row and the water runs at 6-7x: faster than four taps a
+second can open hatches and fetch pipes, with no Freeze or Reveal left.
 
 ## Rules
 
@@ -758,7 +799,8 @@ Every knob is in [`scripts/tuning.gd`](scripts/tuning.gd):
 | `HOLD_SCORE_MULT` / `HOLD_SCORE_MAX` | 2x / 4x | Points per tube when you start holding, and their ceiling |
 | `HOLD_RAMP` | 0.1 | What each tube held through adds (10% of the starting x) |
 | `AI_CURVY` / `AI_CURVY_UNTIL_SPEED` | 25 / 3.0x | How hard the solver snakes wall to wall, and the speed where it stops |
-| `AI_MOVE_SPEED` / `AI_THINK_MIN` / `AI_THINK_MAX` | 1400 px/s / 0.06 s / 0.18 s | Solver finger speed and pause between taps |
+| `AI_MOVE_SPEED` / `AI_THINK_MIN` / `AI_THINK_MAX` | 2000 px/s / 0.03 s / 0.10 s | Solver finger speed and pause between taps |
+| `AI_MAX_TAPS` | 4 | Most taps the solver makes in any one second |
 | `FREEZE_AWARD_ROWS` / `REVEAL_AWARD_POINTS` / `FREEZE_TIME` | 25 rows / 50 points / 8 s | An extra Flow-freeze every 25 rows, an extra Reveal every 50 points; freeze length |
 | `SCORE_TUBE` | 1 | Points per tube filled (times the hold multiplier while holding) |
 | `SCORE_ONEWAY_MULT` | 5 | A brass (one-way) pipe is worth this many tubes |
@@ -845,7 +887,8 @@ go, also when the finger slides off), the freeze button's
 countdown fill, the prepared walkthrough board and every
 step of the walkthrough (including putting back a wrong pipe, and opening
 the accumulator, static pipe and slow pipe hatches; no SKIP), the
-solver climbing 25 rows by itself at under 4 taps a second without stalling,
+solver climbing 25 rows by itself without stalling and never more than 4
+taps in any one second, not reading a pipe that is still flipping face-up,
 rebuilding its route after a pipe on it is broken, holding to speed up, and
 not setting a best score, and a 165-row run through seven zones.
 

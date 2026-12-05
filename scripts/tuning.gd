@@ -51,9 +51,10 @@ const UNLOCK_SPINE_PIECE_CHANCE := 0.5 ## Chance a guaranteed-path tile already 
 const FLIP_TIME := 0.3               ## Seconds of the unlock flip animation.
 
 # --- AI player ------------------------------------------------------------
-const AI_MOVE_SPEED := 1400.0        ## Pointer speed in px/s (plus a short settle time per move).
-const AI_THINK_MIN := 0.06           ## Pause between actions, seconds (random in this range).
-const AI_THINK_MAX := 0.18
+const AI_MOVE_SPEED := 2000.0        ## Pointer speed in px/s (plus a short settle time per move).
+const AI_THINK_MIN := 0.03           ## Pause between actions, seconds (random in this range).
+const AI_THINK_MAX := 0.10
+const AI_MAX_TAPS := 4.0             ## Never more taps than this in a second (a quick human player).
 const AI_CURVY := 25.0               ## How hard the AI snakes wall to wall (cost per column it skips before going up).
 const AI_CURVY_UNTIL_SPEED := 3.0    ## ...fading out as the water nears this speed (full at 1 below it).
 

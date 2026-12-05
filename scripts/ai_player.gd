@@ -2,10 +2,11 @@
 ##  AI PLAYER - the AI SOLVE button: plays the board like a person would.
 ## ============================================================================
 ## It only uses what is on screen: it opens hatches by tapping them and reads
-## the pipes it has uncovered - never what's under a closed hatch, nor the
-## generator's guaranteed path. Every move goes through game.try_place(), the
-## same taps a player makes, with a visible finger at a human pace
-## (AI_MOVE_SPEED, AI_THINK_MIN/MAX).
+## the pipes it has uncovered - never what's under a closed hatch, nor a pipe
+## that is still flipping face-up (see _unseen), nor the rows above the top of
+## the screen, nor the generator's guaranteed path. Every move goes through
+## game.try_place(), the same taps a player makes, with a visible finger at a
+## quick human pace: never more than AI_MAX_TAPS taps a second.
 ##
 ## Each time it decides, it plans the best route for the water from where the
 ## water is right now through everything open on screen (_plan: Dijkstra over
@@ -14,11 +15,11 @@
 ## the water, a route that went wrong - a dead end, a missing piece, a rock
 ## behind a hatch - just gets re-planned and rebuilt. Then it works through a
 ## strategy (_decide): finish a half-done swap, Flow-freeze when the water would
-## beat it to unfinished pipe, Reveal when there are too many hatches to open
-## in time, fix the most urgent cell (with a narrow pipe if the water is
-## close - it slows the water), open the hatch where the route stops, fix the
-## rest, and once the route runs off the top of the screen, hold the speed
-## gauge to speed the water up.
+## beat it to unfinished pipe (or early, with one to spare, when it's falling
+## behind), Reveal when many hatches are closed, fix the most urgent cell (with
+## a narrow pipe if the water is close - it slows the water), open the hatch
+## where the route stops and look around it, fix the rest, and once the route
+## runs off the top of the screen, hold the speed gauge to speed the water up.
 class_name AIPlayer
 extends Node
 
@@ -47,9 +48,12 @@ var trace: Array = []            ## Recent decisions, when debugging (set trace_
 var _plan_key: Array = []         ## What the last plan was made from (see _plan).
 var _plan_cache := {}
 var trace_on := false
+var trace_max := 60              ## How many recent decisions the trace keeps.
 var _layer: CanvasLayer
 var _view: Control
 var _was_live := false          ## Was in play last frame (see _process).
+var _clock := 0.0                ## Seconds of play since the AI took over.
+var _last_tap := -10.0           ## _clock at the last tap (at most AI_MAX_TAPS a second).
 
 
 ## The solver's "finger": a mechanical hand. A steel gauntlet points with its
@@ -174,6 +178,7 @@ func _process(dt: float) -> void:
 	if not live:
 		game.ai_hold = false
 		return
+	_clock += dt
 	if game.ai_hold:
 		# Holding the speed gauge: let go as soon as there's work or the water gets close.
 		press = 1.0
@@ -185,7 +190,7 @@ func _process(dt: float) -> void:
 		var plan := _plan(w)
 		var ae: float = float(plan.get("arrive_end", 0.0))
 		var end: Vector2i = plan.get("end", Vector2i(w["c"], w["r"]))
-		if (plan.get("needs", []) as Array).is_empty() and ae >= _hold_margin() and _hidden(end, int(w["row"])).is_empty():
+		if plan.get("kind", "") == "open" and (plan.get("needs", []) as Array).is_empty() and ae >= _hold_margin() and _hidden(end, int(w["row"])).is_empty():
 			return
 		game.ai_hold = false
 	press = maxf(0.0, press - dt * 6.0)
@@ -200,10 +205,10 @@ func _process(dt: float) -> void:
 			trace.append("t=%.1f water(%d,%d) kind=%s end=%s arrive_end=%.1f needs=%s -> %s" % [game.time, game.flow.col, game.flow.row,
 					lp.get("kind", "-"), lp.get("end", "-"), float(lp.get("arrive_end", -1.0)),
 					str(nd.map(func(n): return "%s@%.1f" % [n["cell"], n["arrive"]])), str(_queue.map(func(a): return [a.get("why", a["kind"]), a.get("c", -1), a.get("r", -1)]))])
-			if trace.size() > 60:
+			if trace.size() > trace_max:
 				trace.pop_front()
 		if _queue.is_empty():
-			_wait = 0.25
+			_wait = 0.12
 			return
 		_start_move()
 	var target := _target_pos(_queue[0])
@@ -218,8 +223,11 @@ func _process(dt: float) -> void:
 	pointer = straight + side
 	if k >= 1.0:
 		pointer = target
+		if _clock < _last_tap + 1.0 / Tuning.AI_MAX_TAPS - 0.0001:
+			return  # Too soon after the last tap: wait over the spot.
 		var a: Dictionary = _queue.pop_front()
 		if _act(a):
+			_last_tap = _clock
 			press = 1.0
 			ripple_age = 0.0
 			actions += 1
@@ -228,7 +236,7 @@ func _process(dt: float) -> void:
 		else:
 			tally["failed"] = int(tally.get("failed", 0)) + 1
 			_queue.clear()
-		_wait = randf_range(Tuning.AI_THINK_MIN, Tuning.AI_THINK_MAX) * (0.35 if _hurry else 1.0)
+		_wait = randf_range(Tuning.AI_THINK_MIN, Tuning.AI_THINK_MAX) * (0.5 if _hurry else 1.0)
 		if not _queue.is_empty():
 			# The second half of a swap follows after a short beat.
 			_wait = 0.0
@@ -237,9 +245,12 @@ func _process(dt: float) -> void:
 
 func _start_move() -> void:
 	_from = pointer
-	_move_t = -randf_range(0.03, 0.1)
+	_move_t = -randf_range(0.02, 0.06)
 	var target := _target_pos(_queue[0])
-	_move_len = _from.distance_to(target) / (Tuning.AI_MOVE_SPEED * (1.7 if _hurry else 1.0)) + (0.05 if _hurry else 0.08)
+	_move_len = _from.distance_to(target) / (Tuning.AI_MOVE_SPEED * (1.5 if _hurry else 1.0)) + (0.04 if _hurry else 0.06)
+	# Never faster than AI_MAX_TAPS a second: stretch the move instead of
+	# hovering over the spot.
+	_move_len = maxf(_move_len, _last_tap + 1.0 / Tuning.AI_MAX_TAPS - _clock + _move_t)
 	_arc = -1.0 if randf() < 0.5 else 1.0
 
 
@@ -298,9 +309,13 @@ func _act(a: Dictionary) -> bool:
 
 # --- reading the board ----------------------------------------------------------------------
 
-const SWAP_TIME := 1.3      ## Rough seconds for one pick-and-drop (two taps).
-const SWAP_TIME_HURRY := 0.8 ## The same when hurrying.
-const TAP_TIME := 0.6       ## Rough seconds for one tap.
+const SWAP_TIME := 0.75     ## Rough seconds for one pick-and-drop (two taps).
+const SWAP_TIME_HURRY := 0.55 ## The same when hurrying (two taps at the most AI_MAX_TAPS allows).
+const TAP_TIME := 0.35      ## Rough seconds for one tap.
+const DEAD_FREEZE := 3.0    ## No way on: Freeze when the water is this close to the route's end (with a hatch left to try).
+const BEHIND_FREEZE := 2.0  ## Freeze (with one to spare) when the water would reach the route's end less than this long after the work on it is done.
+const REVEAL_HATCHES := 10  ## Reveal when this many hatches on screen are closed.
+const SCAN_AFTER := 2.5     ## Look around (rule 4b) only while the water is further than this from the route's end.
 const INF_COST := 1.0e9
 const DEAD_END := 1000.0   ## How much worse a route into a dead end rates (per the row it reaches).
 
@@ -370,7 +385,7 @@ func _pool_now() -> Dictionary:
 	for r in range(rows.x, rows.y + 1):
 		for c in Tuning.COLS:
 			var t: Tile = game.grid.get_tile(c, r)
-			if t == null or not t.is_loose() or not game.is_tile_visible(c, r):
+			if t == null or not t.is_loose() or _unseen(t) or not game.is_tile_visible(c, r):
 				continue
 			if not pool.has(t.piece):
 				pool[t.piece] = []
@@ -391,30 +406,11 @@ func _hidden(near: Vector2i, rmin := -1000000, rmax := 1000000) -> Array:
 	return out
 
 
-## Cost for the water to go through cell (c, r) from side `en` out of side `ex`
-## (INF_COST if it can't). Pipes that already fit cost almost nothing (slow
-## ones - reservoirs and narrow pipes - even less: they buy time); a swap costs
-## 10 plus a penalty when that piece is running short; going down costs extra.
-func _step(c: int, r: int, en: int, ex: int, lo: int, hi: int, have: Dictionary, penalty: Dictionary) -> Array:
-	if c < 0 or c >= Tuning.COLS or r < lo or r > hi:
-		return [INF_COST, -1]
-	var t: Tile = game.grid.get_tile(c, r)
-	if t == null or t.hidden or t.kind != Tile.EMPTY:
-		return [INF_COST, -1]
-	var down := 6.0 if ex == P.S else 0.0
-	if t.piece >= 0 and P.exit_dir(t.piece, en) == ex and (t.special != Tile.SP_ONEWAY or t.oneway_entry == en) \
-			and t.fill_entry[P.channel_for(t.piece, en)] < 0:
-		var slow := t.special == Tile.SP_RESERVOIR or t.narrow
-		return [(0.1 if slow else 0.3) + down, -1]
-	if t.fixed or t.has_goo() or not game.is_tile_visible(c, r):
-		return [INF_COST, -1]
-	var need := P.piece_for(en, ex)
-	var n: int = have.get(need, 0)
-	if P.is_straight(need):
-		n += int(have.get(P.CROSS, 0))
-	if n <= 0:
-		return [INF_COST, -1]
-	return [11.0 + float(penalty.get(need, 0.0)) + down, need]
+## Can't the player see what this tile is yet? Closed, or still flipping: the
+## pipe only shows once the plate has turned past edge-on, halfway through the
+## flip (a Reveal flips the screen in a wave, so the top rows show last).
+func _unseen(t: Tile) -> bool:
+	return t.hidden or game.time < t.flip_at + Tuning.FLIP_TIME * 0.5
 
 
 ## The best route for the water from where it is now, through everything open
@@ -436,7 +432,7 @@ func _plan(w: Dictionary) -> Dictionary:
 	for r in range(lo, hi + 1):
 		vsum += game.grid.version(r)
 	var key := [int(w["c"]), int(w["r"]), int(w["e"]), lo, hi, vsum, game.held_piece, game.held_from, _danger, snappedf(_speed(), 0.05)]
-	if key == _plan_key and not _plan_cache.is_empty():
+	if key == _plan_key and not _plan_cache.is_empty() and game.time < _s_face_at:
 		return _shifted(_plan_cache, float(_plan_cache["t0"]) - float(w["t0"]))
 	_snapshot(lo, hi)
 	var pool := _pool()
@@ -455,6 +451,13 @@ func _plan(w: Dictionary) -> Dictionary:
 		best = _search(w, lo, hi, have, penalty, curvy)
 		if best.is_empty():
 			return {}
+		if curvy > 0.0 and float(best.get("loop_val", -INF)) > float(best.get("val", -INF)) + 100.0:
+			# The pull to snake made the best routes run through a cell twice
+			# (Dijkstra keeps one way into each state, so the honest way there
+			# got dropped): plan this one without it.
+			var plain := _search(w, lo, hi, have, penalty, 0.0)
+			if float(plain.get("val", -INF)) > float(best.get("val", -INF)):
+				best = plain
 		# Check the pipes the route needs against what's on screen (cells the
 		# route keeps don't count as spares). Short? Penalise and search again.
 		var keep := {}
@@ -517,12 +520,13 @@ func _shifted(plan: Dictionary, dt: float) -> Dictionary:
 const SW := Tuning.COLS + 2
 var _s_lo := 0
 var _s_hi := 0
+var _s_face_at := INF                ## When the next flipping tile in the snapshot shows its face (the plan is stale then).
 var _s_rows := 0
 var _s_fit := PackedFloat32Array()   ## cell * 16 + en * 4 + ex: cost through the pipe already there, or -1.
 var _s_swap := PackedByteArray()     ## 1 = an open, visible cell whose pipe can be swapped.
 var _s_kind := PackedByteArray()     ## cell * 4 + entry: end kind (0 open, 1 hidden, 2 stuck, 3 dead), 255 = not worked out yet.
 var _s_esc := PackedInt32Array()     ## cell: ways on (see _escapes), -1 = not worked out yet.
-var _s_span := PackedInt32Array()    ## (row index) * COLS + entry column: see _row_span, -1 = not worked out yet.
+var _s_span := PackedInt32Array()    ## (row index) * COLS + entry column: see _span_fast, -1 = not worked out yet.
 const KINDS := ["open", "hidden", "stuck", "dead"]
 static var NEED := PackedInt32Array()   ## en * 4 + ex -> the piece that takes the water that way.
 static var EXIT := PackedInt32Array()     ## piece * 4 + entry -> exit side, or -1.
@@ -591,6 +595,8 @@ func _snapshot(lo: int, hi: int) -> void:
 	var b: Rect2 = game.board_rect
 	var T: float = game.T
 	var cam_y: float = game.cam.y
+	var seen_by: float = game.time - Tuning.FLIP_TIME * 0.5  # Flipped before this: face up (see _unseen).
+	_s_face_at = INF
 	for r in range(mini(rows.x, lo - 1), hi + 2):
 		# Visible: the cell's centre is on the board (see is_tile_visible).
 		var cy := b.end.y - (r + 0.5 - cam_y) * T
@@ -603,7 +609,11 @@ func _snapshot(lo: int, hi: int) -> void:
 			var t: Tile = row[c]
 			if t == null:
 				continue
-			var hidden := t.hidden
+			# Not seen yet: closed, still flipping, or in the row above the top of
+			# the screen (less than half of it shows) - it could be anything.
+			var hidden := t.hidden or t.flip_at > seen_by or r > hi
+			if not t.hidden and t.flip_at > seen_by:
+				_s_face_at = minf(_s_face_at, t.flip_at + Tuning.FLIP_TIME * 0.5)
 			var empty := t.kind == Tile.EMPTY
 			var goo: bool = t.fill_entry[0] >= 0 or t.fill_entry[1] >= 0
 			var pc := t.piece
@@ -816,11 +826,31 @@ func _search(w: Dictionary, lo: int, hi: int, have: Dictionary, penalty: Diction
 					_s_esc[cell] = esc
 				val = r * 100.0 + 50.0 - (3 - esc) * 60.0 + along * absi(c - col_w)
 			2:
-				val = r * 100.0 + 20.0 + along * absi(c - col_w)
+				if _passable(cell, c, e, hv):
+					# Not a real stop: it could lay a pipe here itself, so only
+					# the routes through this cell count (stopping short of it
+					# would just wait for pipes it already has). If they all
+					# die, so does this.
+					kind = 3
+					val = r * 100.0 - DEAD_END
+				else:
+					val = r * 100.0 + 20.0 + along * absi(c - col_w)
 			_:
 				val = r * 100.0 - DEAD_END
 		vals[k] = val - dist[id]
 		kinds[k] = kind
+	# The frontier: every closed hatch some route can reach, best first - the
+	# hatches worth opening when the chosen route fails or there's time to
+	# spare (opening them gives the next plan other ways to go).
+	var front := {}
+	for k in nr:
+		if kinds[k] == 1:
+			var fc := (reached[k] / WD) / 4
+			var fv := Vector2i(fc % SW - 1, fc / SW - 1 + lo)
+			if not front.has(fv) or float(front[fv]) < vals[k]:
+				front[fv] = vals[k]
+	var frontier := front.keys()
+	frontier.sort_custom(func(a, b): return front[a] > front[b])
 	# The best 40 or so, best first.
 	var sorted := vals.duplicate()
 	sorted.sort()
@@ -839,6 +869,7 @@ func _search(w: Dictionary, lo: int, hi: int, have: Dictionary, penalty: Diction
 	var best_end := Vector2i(sc, sr)
 	var best_kind := 3
 	var best_val := -INF
+	var loop_val := -INF  # The best end whose route crossed itself.
 	var tried := 0
 	for cand in cands:
 		if float(cand[0]) <= best_val or tried >= 40:
@@ -861,6 +892,7 @@ func _search(w: Dictionary, lo: int, hi: int, have: Dictionary, penalty: Diction
 			path.push_front({"v": cv, "en": ft % 4, "ex": int(prev_ex[u]), "need": prev_need[u]})
 			u = from
 		if not ok:
+			loop_val = maxf(loop_val, float(cand[0]))
 			continue
 		var val: float = cand[0]
 		var kind: int = cand[2]
@@ -886,8 +918,25 @@ func _search(w: Dictionary, lo: int, hi: int, have: Dictionary, penalty: Diction
 		else:
 			var tt: Tile = game.grid.get_tile(cell["v"].x, cell["v"].y)
 			t += Tuning.BASE_SEGMENT_TIME * Flow.time_factor(tt) / sp
+	frontier.erase(best_end)
 	return {"cells": cells, "end": best_end, "kind": KINDS[best_kind], "needs": needs,
-			"missing": 0, "arrive_end": t, "start_ok": not cells.is_empty() or best_kind == 0}
+			"missing": 0, "arrive_end": t, "start_ok": not cells.is_empty() or best_kind == 0,
+			"frontier": frontier, "val": best_val, "loop_val": loop_val}
+
+
+## Could the search lay a pipe in open cell `cell` (column c), coming in from
+## side e, with the pipes it has (hv) - towards any side but a wall?
+func _passable(cell: int, c: int, e: int, hv: PackedInt32Array) -> bool:
+	if _s_swap[cell] == 0:
+		return false
+	for ex in 4:
+		if ex == e or (ex == P.E and c + 1 >= Tuning.COLS) or (ex == P.W and c == 0):
+			continue
+		var need: int = NEED[e * 4 + ex]
+		var n: int = hv[need] + (hv[P.CROSS] if STRAIGHT[need] == 1 else 0)
+		if n > 0:
+			return true
+	return false
 
 
 ## End kind of a state (see _end_kind), cached per cell and entry side,
@@ -946,7 +995,10 @@ func _esc_fast(cell: int, c: int) -> int:
 	return n
 
 
-## _row_span from the snapshot (row index ry, rows lo..hi).
+## How far a route entering row ry (an index into the snapshot) at column a
+## could run along the row: the longer of the open stretches to its left and
+## right (closed hatches count as open; rocks, walls, full pipes and fixed pipes
+## that don't run sideways end a stretch).
 func _span_fast(ry: int, a: int) -> int:
 	var best := 0
 	var base := ry * SW + 1
@@ -971,29 +1023,9 @@ func _escapes(u: Vector3i) -> int:
 		if v.x < 0 or v.x >= Tuning.COLS:
 			continue
 		var t: Tile = game.grid.get_tile(v.x, v.y)
-		if t == null or t.hidden or (t.kind == Tile.EMPTY and not t.fixed and not t.has_goo()):
+		if t == null or _unseen(t) or (t.kind == Tile.EMPTY and not t.fixed and not t.has_goo()):
 			n += 1
 	return n
-
-
-## How far a route entering row r at column a could run along the row: the
-## longer of the open stretches to its left and right (closed hatches count
-## as open; rocks, walls, full pipes and fixed pipes that don't run sideways
-## end a stretch).
-func _row_span(r: int, a: int) -> int:
-	var best := 0
-	for step in [-1, 1]:
-		var n := 0
-		var c: int = a + step
-		while c >= 0 and c < Tuning.COLS:
-			var t: Tile = game.grid.get_tile(c, r)
-			if t == null or (not t.hidden and (t.kind != Tile.EMPTY or t.has_goo()
-					or (t.fixed and t.piece != P.H and t.piece != P.CROSS))):
-				break
-			n += 1
-			c += step
-		best = maxi(best, n)
-	return best
 
 
 ## _can_climb on the snapshot (cells below the snapshot count as blocked).
@@ -1060,7 +1092,7 @@ func _can_climb(v: Vector2i, rows_up: int, water_row: int, route: Dictionary = {
 			var t: Tile = game.grid.get_tile(n.x, n.y)
 			if t == null:
 				continue
-			if t.hidden or (t.kind == Tile.EMPTY and not t.has_goo()):
+			if _unseen(t) or (t.kind == Tile.EMPTY and not t.has_goo()):
 				todo.append(n)
 	return false
 
@@ -1077,7 +1109,7 @@ func _has_way_on(u: Vector3i) -> bool:
 		var t: Tile = game.grid.get_tile(v.x, v.y)
 		if t == null:
 			continue
-		if t.hidden or (t.kind == Tile.EMPTY and not t.has_goo() and not t.fixed):
+		if _unseen(t) or (t.kind == Tile.EMPTY and not t.has_goo() and not t.fixed):
 			return true
 		if t.kind == Tile.EMPTY and t.fixed and not t.has_goo() and P.exit_dir(t.piece, P.opposite(d)) >= 0 \
 				and (t.special != Tile.SP_ONEWAY or t.oneway_entry == P.opposite(d)):
@@ -1094,7 +1126,7 @@ func _end_kind(u: Vector3i, hi: int) -> String:
 	var t: Tile = game.grid.get_tile(u.x, u.y)
 	if t == null:
 		return "dead"
-	if t.hidden:
+	if _unseen(t):
 		return "hidden"
 	if t.kind != Tile.EMPTY:
 		return "dead"
@@ -1132,7 +1164,7 @@ func _decide() -> Array:
 		if g.held_from.x >= 0:
 			return [_tile(g.held_from, "deselect")]
 	# 2) Danger: will the water reach a cell before we can finish it, even
-	#    hurrying? (Freezes are rare - one every 100 rows - so only then.)
+	#    hurrying?
 	var danger := false
 	var cum := 0.0
 	for n in needs:
@@ -1149,10 +1181,34 @@ func _decide() -> Array:
 	# Hurry (like a person under pressure) when the work ahead barely fits the time left.
 	var work_time := needs.size() * SWAP_TIME + (TAP_TIME if kind == "hidden" else 0.0)
 	_hurry = danger or (kind != "open" and arrive_end < work_time + 3.0)
-	if danger and running and g.freezes > 0 and g.freeze_timer <= 0.0:
+	var closed := _hidden(end)  # Every closed hatch on screen, nearest the route's end first.
+	var can_freeze: bool = running and g.freezes > 0 and g.freeze_timer <= 0.0
+	# Freeze in danger - but not with no way on and no hatch left to open:
+	# then there's nothing a Freeze could save.
+	if danger and can_freeze and not (kind == "dead" and closed.is_empty()):
 		return [{"kind": "freeze"}]
-	# 3) Reveal: lots of closed hatches and not enough time to open them by hand.
-	# (One comes every 100 rows, so use it when it saves the most taps.)
+	# 2b) No way on, but a hatch some route could reach is still closed: buy
+	#     time to open it before the water gets there. And Reveal when the
+	#     hatches worth opening are many (3+), or when no route reaches any.
+	var frontier: Array = plan.get("frontier", [])
+	var frontier_closed := _first_closed(frontier)
+	if kind == "dead" and running:
+		var hope: bool = frontier_closed.x >= 0 or (g.reveals > 0 and not closed.is_empty())
+		if hope and can_freeze and arrive_end < DEAD_FREEZE:
+			return [{"kind": "freeze"}]
+		if g.reveals > 0 and (frontier_closed.x < 0 and not closed.is_empty() or _count_closed(frontier) >= 3):
+			return [{"kind": "reveal"}]
+	# 2c) Behind on the work ahead, with a Freeze to spare (one stays for
+	#     emergencies): freeze now - they come every 25 rows, and one that's
+	#     never used is wasted.
+	if can_freeze and g.freezes >= 2 and kind != "open" and arrive_end < work_time + BEHIND_FREEZE:
+		return [{"kind": "freeze"}]
+	# 2d) Many closed hatches on screen: one Reveal saves many taps (and
+	#     another comes every 50 points).
+	if running and g.reveals > 0 and closed.size() >= REVEAL_HATCHES:
+		return [{"kind": "reveal"}]
+	# 3) Reveal: lots of closed hatches near the water and not enough time to
+	#    open them by hand.
 	if running and g.reveals > 0 and hidden_near.size() >= 8 and (kind == "hidden" or kind == "stuck" or missing > 0):
 		if (arrive_end < 8.0 and arrive_end < hidden_near.size() * TAP_TIME + 2.0) or (_speed() > 2.0 and hidden_near.size() >= 12):
 			return [{"kind": "reveal"}]
@@ -1161,11 +1217,22 @@ func _decide() -> Array:
 	#    hatch must be seen while there is still time to re-route (open it, then
 	#    rebuild up to two pipes); the first fix must be done before the water
 	#    gets there. Whichever deadline comes sooner goes first.
+	#    (A hatch that is already flipping open just needs a moment.)
+	var end_closed := kind == "hidden" and _closed(end)
 	var slack0: float = 99.0 if needs.is_empty() else float(needs[0]["arrive"]) - SWAP_TIME_HURRY
-	if kind == "hidden" and g.is_tile_visible(end.x, end.y):
+	if end_closed:
 		var look_by := arrive_end - (TAP_TIME + 2.0 * SWAP_TIME_HURRY)
 		if look_by <= slack0 or slack0 > TAP_TIME + 1.0:
 			return [_tile(end, "flip")]
+	# 4b) Look around: the hatch where the route stops is already turning over
+	#     (or sits in the row above the screen): open the one nearest it
+	#     meanwhile, if there's time before the first fix - so the next plan
+	#     sees the way round as well as the way on, instead of building
+	#     blindly one hatch at a time into a pocket.
+	if kind == "hidden" and not end_closed and arrive_end > SCAN_AFTER and slack0 > TAP_TIME + 0.5:
+		var near := _hidden(end, int(w["row"]))
+		if not near.is_empty():
+			return [_tile(near[0], "flip")]
 	# 5) The most urgent fix first.
 	if not needs.is_empty() and (needs[0]["arrive"] < 6.0 or kind == "open"):
 		var sw := _swap(needs[0], plan)
@@ -1177,14 +1244,22 @@ func _decide() -> Array:
 			if g.reveals > 0 and not hidden_near.is_empty():
 				return [{"kind": "reveal"}]
 			var close := _hidden(needs[0]["cell"], int(w["row"]))
+			if close.is_empty():
+				close = _hidden(needs[0]["cell"])  # Any hatch on screen may hide that pipe.
 			if not close.is_empty():
 				return [_tile(close[0], "flip")]
 	# 6) See further: open the hatch where the route stops.
-	if kind == "hidden" and g.is_tile_visible(end.x, end.y):
+	if end_closed:
 		return [_tile(end, "flip")]
-	# 7) Missing pipes or no way on: open more hatches nearby to find some.
+	# 7) No way on: open the most promising hatch some route can reach (the
+	#    frontier) - one beside a dead end rarely helps. Missing pipes: open the
+	#    hatches nearest the route's end to find some.
+	if kind == "dead" and frontier_closed.x >= 0:
+		return [_tile(frontier_closed, "flip")]
 	if kind == "stuck" or kind == "dead" or missing > 0:
 		var more := _hidden(end, int(w["row"]))
+		if more.is_empty():
+			more = closed  # Any hatch on screen may hide a pipe it lacks.
 		if not more.is_empty():
 			return [_tile(more[0], "flip")]
 	# 8) The rest of the route, nearest the water first.
@@ -1198,15 +1273,43 @@ func _decide() -> Array:
 		var up := _upgrade(plan)
 		if not up.is_empty():
 			return up
-	# 10) Spare time: open hatches ahead so the next plan has more to work with.
-	var ahead := _hidden(end, int(w["row"]))
-	if not ahead.is_empty() and arrive_end > 3.0:
-		return [_tile(ahead[0], "flip")]
+	# 10) Spare time: open hatches so the next plan has more to work with - the
+	#     frontier first (other ways on, in case the route meets a rock), then
+	#     whatever is nearest the route's end.
+	if arrive_end > 3.0:
+		if frontier_closed.x >= 0:
+			return [_tile(frontier_closed, "flip")]
+		var ahead := _hidden(end, int(w["row"]))
+		if not ahead.is_empty():
+			return [_tile(ahead[0], "flip")]
 	# 11) Nothing to fix and nothing to open, with the water well behind the
 	#     route: hold the speed gauge to hurry it along (and score more).
-	if needs.is_empty() and arrive_end > _hold_margin() + 2.0:
+	if kind == "open" and needs.is_empty() and arrive_end > _hold_margin() + 2.0:
 		return [{"kind": "hold"}]
 	return []
+
+
+## The first closed hatch on screen in a list of cells (x = -1 if none).
+func _first_closed(cells: Array) -> Vector2i:
+	for v in cells:
+		if _closed(v):
+			return v
+	return Vector2i(-1, -1)
+
+
+## How many closed hatches on screen in a list of cells.
+func _count_closed(cells: Array) -> int:
+	var n := 0
+	for v in cells:
+		if _closed(v):
+			n += 1
+	return n
+
+
+## A closed hatch on screen (one the finger can open)?
+func _closed(v: Vector2i) -> bool:
+	var t: Tile = game.grid.get_tile(v.x, v.y)
+	return t != null and t.hidden and game.is_tile_visible(v.x, v.y)
 
 
 ## Seconds of built route (at normal speed) to keep ahead of the water while
