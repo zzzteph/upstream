@@ -1,0 +1,97 @@
+UPSTREAM - ART KIT
+==================
+
+Every graphic in the game Upstream, one picture per file, ready to be redrawn
+by hand. The game has no image files: its code draws everything. These
+pictures were rendered from that code, so they show exactly what the game
+shows today.
+
+Redraw any of them. Keep the file names, folders and proportions, so the new
+drawings can go into the game in place of the drawn ones.
+
+
+WHAT'S HERE
+-----------
+00_overview.png      Everything on one sheet (zone 1).
+00_palettes.png      The colours of the five zones.
+_sheet_*.png         One sheet per folder, with names.
+manifest.csv         Every file: what it is, its size here and in the game.
+screens/             Full screenshots, to see where everything goes.
+
+board/zone1_sewer/   The board pieces, 512 x 512 each (one tile). The main set.
+board/zone2..5/      The same pieces in the other zones' colours (Factory,
+                     Neon, Magma, Space). The zone changes every 25 rows.
+                     These can be recolours of zone 1, or new looks.
+characters/          Valvy (the gauge with a face: the mascot and the speed
+                     button) and the mechanical hand (Valvy playing).
+icons/               Freeze snowflake, reveal eye, score star, walkthrough arrow.
+frames/              Empty buttons (normal and pressed), the dialog panel, the
+                     walkthrough's message box, the top and bottom bars.
+menu/, hud/, panels/ Parts photographed from the running game, with their
+                     text: reference for style and layout.
+effects/             Small white sprites; the game tints and scales them.
+
+
+BOARD PIECES: HOW THEY FIT TOGETHER
+-----------------------------------
+- Square tiles, 512 x 512 here, transparent outside the drawing. In the game
+  a tile is about 60-140 px, so keep shapes bold and readable small.
+- Pipes join their neighbours at the MIDDLE of the tile's edges. The pipe is
+  about 50% of the tile wide (256 px of 512) including its dark outline, and
+  its end flanges are about 58% wide. Every piece must meet its neighbour
+  edge to edge.
+- Corners are quarter circles around the tile's corner: the pipe's centre
+  line has a radius of half a tile.
+- Each pipe comes dry and "_water" (full). Keep the same outline in both.
+  The game also animates the water filling the pipe along its centre line,
+  so the water should be a band down the middle, about 21% of the tile wide
+  (108 px of 512), in the water blue #3ab4ff.
+- Layers: the floor tile (tile_floor_a / _b, a checkerboard) is drawn first
+  in every cell; pipes and rocks go on top of it. The closed hatch
+  (tile_hatch_closed) covers the whole cell; the player taps it to open it.
+- oneway_*: brass pipes the water may only enter from one side (chevrons
+  point the way); one file per direction. narrow_*: thinner pipes (60%) with
+  a ring in the middle; they slow the water. accumulator_*: a pipe with a
+  swollen tank in the middle that holds the water back a while.
+- rock_1..8: eight rocks that block a cell. pump_*: the water source at the
+  bottom; its little dial fills during the countdown before the water starts.
+- wall_strip: the rail down both sides of the board (only its left fifth).
+- The board goes through a retro filter in the game (fewer colours, fine
+  dithering), so flat colours and clear outlines work best.
+
+
+BUTTONS, PANELS AND THE REST OF THE UI
+--------------------------------------
+- Exported at the scale of a 1080 x 1920 phone. Draw at this size or bigger
+  and keep the proportions.
+- No text in the drawings (except the UPSTREAM logo): the game is in nine
+  languages and writes all text itself (font: Open Sans, semi-bold). The
+  pictures with text in menu/, hud/ and panels/ are only for reference.
+- Buttons and panels stretch to fit their text. Draw them so the corners can
+  stay fixed while the edges and middle stretch (keep the corner details
+  within about 40 px of each corner).
+- Pressed buttons: darker, and pushed down onto their base.
+- Button colours mean something: yellow = main action, blue = second action,
+  grey = minor (back / no thanks), green = watch an ad.
+- Valvy (characters/valvy_gauge_*): moods normal, happy (^ ^) and frozen; the
+  red needle moves with the water's speed. If you can, draw the dial and the
+  needle as two separate pictures.
+- The hand points up and to the left, as in the game; it shrinks 10% when
+  it taps, and a yellow ring spreads from the fingertip.
+
+
+MADE BY CODE (NO PICTURE NEEDED)
+--------------------------------
+These move all the time and are drawn by the game; their colours and sizes
+can be changed. If you want a different look, a sketch is enough:
+the water filling the pipes, bubbles in the water, the glow at the water's
+head, splashes and the leak puddle, frost over the board during a freeze,
+tap ripples, floating texts (SLOW, x5, +FREEZE), the menu's water, and each
+zone's moving background: bubbles (Sewer), gears (Factory), a grid (Neon),
+embers (Magma), stars (Space).
+
+
+SENDING THEM BACK
+-----------------
+PNG with transparency, same names and folders. Any size at least as big as
+here, same proportions.

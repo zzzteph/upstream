@@ -117,6 +117,7 @@ var debug_autoplay := false
 var debug_powers := false   ## ?powers: start each run with 3 Flow-freezes and 3 Reveals.
 var debug_prof := false     ## ?prof: log where each frame's time goes (every 2 s).
 var debug_fake_ads := false ## ?fakeads: pretend to show ads (try the second chance on the web).
+var _ui_scale_override := 0.0 ## ?uiscale=2.25: act as if the screen had this density (a phone's look on a desktop).
 var _prof_frames := 0
 var _prof_timer := 0.0
 var _prof_t := 0
@@ -1181,7 +1182,7 @@ func _compute_layout() -> void:
 	if win != null and win.size.x > 0:
 		# Pick the virtual resolution from the screen's real (logical) size, so
 		# phones get a smaller base and therefore bigger text and buttons.
-		var ds := DisplayServer.screen_get_scale()
+		var ds := _ui_scale_override if _ui_scale_override > 0.0 else DisplayServer.screen_get_scale()
 		var logical := minf(win.size.x, win.size.y) / (ds if ds > 0.0 else 1.0)
 		var base := clampi(int(logical), Tuning.UI_BASE_MIN, Tuning.UI_BASE_MAX)
 		if win.content_scale_size != Vector2i(base, base):
@@ -1427,6 +1428,10 @@ func _read_debug_flags() -> void:
 			_layout_dirty = true
 	if debug_prof:
 		BoardRenderer.prof = {"init": 0}
+	var usi := qs.find("uiscale=")
+	if usi >= 0:
+		_ui_scale_override = float(qs.substr(usi + 8).split("&")[0].split(" ")[0])
+		_layout_dirty = true
 	var qi := qs.find("quality=")
 	if qi >= 0:
 		set_quality(int(qs.substr(qi + 8, 1)))

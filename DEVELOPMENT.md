@@ -491,6 +491,40 @@ third-party images, sounds or fonts to license:
   them, such as a credits screen. See "Complying with licenses" in the Godot
   docs.
 
+### Art kit
+
+`tools/art_export/make_art_kit.sh` renders every graphic the game draws as its
+own transparent PNG, for redrawing by hand. It writes
+`build/art/upstream-art-kit/` and `build/art/upstream-art-kit.zip`, which you
+can send to an artist as is. It takes a few minutes and needs xvfb, Python 3
+with numpy and Pillow, and zip.
+
+- `export_art.gd` does the rendering. Part 1 calls the game's own drawing
+  functions into a transparent viewport:
+  - the board pieces at 512 x 512 for each of the five zones (dry and full,
+    one-way pipes per direction, rocks, the pump);
+  - Valvy's dial in its three moods;
+  - the hand;
+  - the effect sprites;
+  - the buttons and panels with no text, with the icons.
+
+  Part 2 runs the real game (a 1080 x 1920 window, `--uiscale=2.25`, a clean
+  save) and photographs one UI part at a time, everything else hidden: the
+  nameplate, the menu buttons, the HUD buttons in each state, the panels and
+  the walkthrough. It also saves ten full screenshots for context.
+- `build_kit.py` turns Godot's premultiplied alpha into straight alpha (what
+  drawing apps expect). It also makes `manifest.csv` (each file, what it is
+  and its size in the game), a labelled contact sheet per folder,
+  `00_overview.png` and `00_palettes.png`.
+- `art_brief.txt` becomes the kit's `README.txt`: how the pieces fit
+  together (openings at the middle of each edge, pipe and water widths,
+  layers), no text in the art, 9-slice corners, pressed states, what the
+  code animates by itself.
+
+The game doesn't load any of these images yet. To use hand-drawn art, swap
+each drawing call for a texture with the same name. The atlas cells in
+`sprite_atlas.gd` map one to one to `board/zone*/`.
+
 ## SOLVER
 
 Tapping Valvy on the menu starts a game played by
@@ -733,5 +767,7 @@ not setting a best score, and a 165-row run through seven zones.
 
 For testing in a browser, add `?fps` to the URL to log frame rate and draw
 calls to the console, `?prof` to log where each frame's time goes,
-`?quality=0|1|2` to force a quality level, `?autoplay` to let a bot play, and `?powers` to start
-with three Flow-freezes and three Reveals.
+`?quality=0|1|2` to force a quality level, `?autoplay` to let a bot play, `?powers` to start
+with three Flow-freezes and three Reveals, and `?uiscale=2.25` to lay the
+screen out as a phone of that density would (on a desktop, a 1080 x 1920
+window then looks like a 1080 x 1920 phone).
