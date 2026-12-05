@@ -16,7 +16,7 @@ func _initialize() -> void:
 	var font_out := OS.get_environment("FONT_OUT")
 	if font_out != "":
 		var fa := FileAccess.open(font_out, FileAccess.WRITE)
-		fa.store_buffer((ThemeDB.fallback_font as FontFile).data)
+		fa.store_buffer(FileAccess.get_file_as_bytes(PipeArt.FONT_PATH))
 		fa.close()
 	var s := int(OS.get_environment("TRAILER_SEED") if OS.get_environment("TRAILER_SEED") != "" else "1")
 	seed(s)

@@ -20,6 +20,7 @@ func _initialize() -> void:
 	test_unlock_generator_solvable()
 	test_memory_discard()
 	test_languages()
+	test_font()
 	test_title_pipes()
 	print("\n%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
@@ -553,6 +554,36 @@ func test_languages() -> void:
 	check(Lang.current == "en" and TranslationServer.translate("NEW GAME") == "NEW GAME", "a language the game doesn't have falls back to English")
 	Lang.set_language("en")
 	check(TranslationServer.translate("NEW GAME") == "NEW GAME" and Lang.name_of("uk") == "Українська", "English is the source text")
+
+
+## The font draws from distance fields made at import time: every character
+## of every language's text must be among them (tools/fonts/preload_chars.py),
+## or the game would make one while it runs - a hitch on a phone.
+func test_font() -> void:
+	var f := ResourceLoader.load(PipeArt.FONT_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as FontFile
+	check(f != null and f.multichannel_signed_distance_field, "the font is a distance-field font")
+	if f == null:
+		return
+	var sz := Vector2i(f.msdf_size, 0)
+	var made := {}
+	for g in f.get_glyph_list(0, sz):
+		made[g] = true
+	var texts: Array = Lang.messages()
+	for code in Lang.STRINGS:
+		texts.append_array((Lang.STRINGS[code] as Dictionary).values())
+	for e in Lang.LANGS:
+		texts.append(e[1])
+	texts.append("0123456789 x%:.!?-+")
+	var missing := {}
+	for t in texts:
+		for ch in str(t):
+			var u := ch.unicode_at(0)
+			if u < 32:
+				continue
+			var gi := f.get_glyph_index(f.msdf_size, u, 0)
+			if gi == 0 or not made.has(gi):
+				missing[ch] = true
+	check(made.size() > 150 and missing.is_empty(), "every character of the game's text is pre-made in the font (%d glyphs; missing %s)" % [made.size(), missing.keys()])
 
 
 ## The menu's pipes, on a few screen shapes: closed loops that leave the

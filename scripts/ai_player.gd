@@ -49,6 +49,7 @@ var _plan_cache := {}
 var trace_on := false
 var _layer: CanvasLayer
 var _view: Control
+var _was_live := false          ## Was in play last frame (see _process).
 
 
 ## The solver's "finger": a mechanical hand. A steel gauntlet points with its
@@ -163,9 +164,14 @@ func _process(dt: float) -> void:
 	ripple_age += dt
 	if not enabled:
 		return
-	_view.queue_redraw()
 	var playing: bool = game.state == game.State.COUNTDOWN or game.state == game.State.RUNNING
-	if not playing or game.paused:
+	var live: bool = playing and not game.paused
+	# The pointer only moves in play: redraw it then (and once more as it stops),
+	# so a paused or finished screen can stay still and cost nothing to show.
+	if live or _was_live:
+		_view.queue_redraw()
+	_was_live = live
+	if not live:
 		game.ai_hold = false
 		return
 	if game.ai_hold:

@@ -18,6 +18,8 @@ const W_BULGE := 0.74         ## Reservoir: width of the swollen middle section.
 const W_BULGE_GOO := 0.42     ## Reservoir: width of the goo chamber inside it.
 const BULGE_T0 := 0.2         ## Reservoir: where the chamber starts along the pipe.
 
+const FONT_PATH := "res://assets/fonts/OpenSans-ExtraBold.woff2"
+
 static var _font: Font
 static var _tank_sb: StyleBoxFlat
 static var _base_sb: StyleBoxFlat
@@ -25,20 +27,27 @@ static var _base_sb: StyleBoxFlat
 static var aa := Tuning.SMOOTH_EDGES
 
 
+## The game's one font: Open Sans ExtraBold (tools/fonts/build_font.py),
+## imported as a multichannel signed distance field (MSDF), its glyphs made
+## at import time (tools/fonts/preload_chars.py). One small set of glyphs then
+## serves every size and outline width at any screen density (about 6 MB);
+## rasterised text keeps a separate glyph texture per size and outline width
+## (4 MB each on a phone, 40-60 MB for this game's text). Don't embolden it
+## (FontVariation.variation_embolden): distance fields show the crossed
+## outlines that makes as little arrows inside letters.
 static func font() -> Font:
 	if _font == null:
-		var base: Font = ThemeDB.fallback_font
-		if not Tuning.SMOOTH_EDGES and base is FontFile:
-			# Hard-edged glyphs, snapped to whole pixels: a period-correct bitmap feel.
-			var ff := (base as FontFile).duplicate() as FontFile
-			ff.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-			ff.hinting = TextServer.HINTING_NORMAL
-			ff.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-			base = ff
-		var fv := FontVariation.new()
-		fv.base_font = base
-		fv.variation_embolden = 0.9
-		_font = fv
+		var ff := load(FONT_PATH) as FontFile
+		if not Tuning.MSDF_TEXT or not Tuning.SMOOTH_EDGES:
+			ff = ff.duplicate() as FontFile
+			ff.multichannel_signed_distance_field = false
+			if not Tuning.SMOOTH_EDGES:
+				# Hard-edged glyphs, snapped to whole pixels: a period-correct bitmap feel.
+				ff.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+				ff.hinting = TextServer.HINTING_NORMAL
+				ff.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		ff.fallbacks = [ThemeDB.fallback_font]  # Anything beyond Latin and Cyrillic.
+		_font = ff
 	return _font
 
 

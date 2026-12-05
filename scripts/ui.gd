@@ -1137,7 +1137,7 @@ func refresh() -> void:
 		var k: float = clampf(game.offer_time / Tuning.SECOND_CHANCE_OFFER, 0.0, 1.0)
 		offer_fill.size = Vector2(offer_track.size.x * k, offer_track.size.y)
 
-	if over_new.visible:
+	if over_new.is_visible_in_tree():  # (Changing a hidden label still redraws the screen.)
 		over_new.modulate = Color.from_hsv(0.13, 0.6 + 0.4 * sin(game.time * 6.0), 1.0)
 
 

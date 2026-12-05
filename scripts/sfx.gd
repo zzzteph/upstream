@@ -38,33 +38,80 @@ func set_muted(m: bool) -> void:
 
 # --- synthesis ---------------------------------------------------------------
 
-## Mix one voice into `buf`. Frequencies glide exponentially from f0 to f1.
+## Mix one voice into `buf`. Frequencies glide exponentially from f0 to f1;
+## the volume rises over `attack` seconds and falls away as (1 - t)^curve.
+## (This runs for every sample of every sound at startup, so the inner loops
+## are kept bare: one loop per waveform, the glide a multiplication, and the
+## falling envelope worked out every ENV_STEP samples and interpolated.)
 func _tone(buf: PackedFloat32Array, start: float, dur: float, f0: float, f1: float, wave: String,
 		vol: float, attack := 0.004, curve := 2.0) -> void:
 	var s0 := int(start * RATE)
 	var n := mini(int(dur * RATE), buf.size() - s0)
+	if n <= 0:
+		return
+	var env := _envelope(n, attack, curve, vol * HEADROOM)
+	var step := f0 / RATE                                       # Cycles per sample...
+	var glide := pow(f1 / f0, 1.0 / n) if f0 > 0.0 and f1 > 0.0 else 1.0  # ...times this each sample.
 	var phase := 0.0
-	var lp := 0.0
-	var k := clampf(f0 / RATE * 6.0, 0.02, 1.0)
-	for i in n:
-		var t := float(i) / n
-		var f := f0 * pow(f1 / f0, t) if f0 > 0.0 and f1 > 0.0 else f0
-		phase += f / RATE
-		var x := 0.0
-		match wave:
-			"sine":
-				x = sin(phase * TAU)
-			"tri":
-				x = 1.0 - 4.0 * absf(fposmod(phase, 1.0) - 0.5)
-			"square":
-				x = 1.0 if fposmod(phase, 1.0) < 0.5 else -1.0
-			"saw":
-				x = 2.0 * fposmod(phase, 1.0) - 1.0
-			"noise":
+	match wave:
+		"sine":
+			for i in n:
+				phase += step
+				step *= glide
+				buf[s0 + i] += sin(phase * TAU) * env[i]
+		"tri":
+			for i in n:
+				phase += step
+				step *= glide
+				if phase >= 1.0:
+					phase -= 1.0
+				buf[s0 + i] += (1.0 - 4.0 * absf(phase - 0.5)) * env[i]
+		"square":
+			for i in n:
+				phase += step
+				step *= glide
+				if phase >= 1.0:
+					phase -= 1.0
+				buf[s0 + i] += env[i] if phase < 0.5 else -env[i]
+		"saw":
+			for i in n:
+				phase += step
+				step *= glide
+				if phase >= 1.0:
+					phase -= 1.0
+				buf[s0 + i] += (2.0 * phase - 1.0) * env[i]
+		"noise":
+			var lp := 0.0
+			var k := clampf(f0 / RATE * 6.0, 0.02, 1.0)
+			for i in n:
 				lp += (randf() * 2.0 - 1.0 - lp) * k
-				x = lp * 1.8
-		var env := minf(1.0, float(i) / (attack * RATE)) * pow(1.0 - t, curve)
-		buf[s0 + i] += x * vol * env
+				buf[s0 + i] += lp * 1.8 * env[i]
+
+
+const ENV_STEP := 32
+## Headroom: 1.0 in the mix plays at 32000 of 32767.
+const HEADROOM := 32000.0 / 32767.0
+
+
+## The envelope of an n-sample voice, volume included: a linear rise over
+## `attack` seconds times (1 - t)^curve.
+func _envelope(n: int, attack: float, curve: float, vol: float) -> PackedFloat32Array:
+	var env := PackedFloat32Array()
+	env.resize(n)
+	var rise := 1.0 / maxf(1.0, attack * RATE)
+	var i := 0
+	var a := vol
+	while i < n:
+		var j := mini(i + ENV_STEP, n)
+		var b := vol * pow(1.0 - float(j) / n, curve)
+		var d := (b - a) / (j - i)
+		var v := a
+		for m in range(i, j):
+			env[m] = v * minf(1.0, m * rise)
+			v += d
+		a = b
+		i = j
+	return env
 
 
 func _buffer(dur: float) -> PackedFloat32Array:
@@ -74,17 +121,26 @@ func _buffer(dur: float) -> PackedFloat32Array:
 	return b
 
 
+## The mix as a sound: wrapped in a 32-bit float WAV header, so the engine
+## converts it to 16 bits (and clamps it) natively instead of a script loop.
 func _to_stream(buf: PackedFloat32Array) -> AudioStreamWAV:
-	var data := PackedByteArray()
-	data.resize(buf.size() * 2)
-	for i in buf.size():
-		data.encode_s16(i * 2, int(clampf(buf[i], -1.0, 1.0) * 32000.0))
-	var s := AudioStreamWAV.new()
-	s.format = AudioStreamWAV.FORMAT_16_BITS
-	s.mix_rate = RATE
-	s.stereo = false
-	s.data = data
-	return s
+	var pcm := buf.to_byte_array()
+	var h := PackedByteArray()
+	h.resize(44)
+	h.encode_u32(0, 0x46464952)   # "RIFF"
+	h.encode_u32(4, 36 + pcm.size())
+	h.encode_u32(8, 0x45564157)   # "WAVE"
+	h.encode_u32(12, 0x20746d66)  # "fmt "
+	h.encode_u32(16, 16)
+	h.encode_u16(20, 3)           # IEEE float
+	h.encode_u16(22, 1)           # mono
+	h.encode_u32(24, RATE)
+	h.encode_u32(28, RATE * 4)
+	h.encode_u16(32, 4)
+	h.encode_u16(34, 32)
+	h.encode_u32(36, 0x61746164)  # "data"
+	h.encode_u32(40, pcm.size())
+	return AudioStreamWAV.load_from_buffer(h + pcm)
 
 
 func _build_all() -> void:

@@ -130,12 +130,17 @@ var quality := 0
 var _frame_avg := 0.0
 var _slow_for := 0.0
 var _fps_timer := 0.0
-var _still_frames := 0       ## Frames the board has been still (paused, or under the menu).
+var _still_frames := 0       ## Frames the board has been still (paused, game over, or under the menu).
+var _over_at := 0.0          ## `time` when the game-over screen came up.
+var _kept_on := true         ## The screen is being kept on (the project's setting at launch).
 var _headless := DisplayServer.get_name() == "headless"
 
 
 func _ready() -> void:
 	rng.randomize()
+	# Draw a frame only when something on screen has changed: the pause and
+	# game-over screens then cost next to nothing to show (see _cap_frame_rate).
+	OS.low_processor_usage_mode = not _headless
 	Lang.setup()  # The system's language (or the one picked on the menu).
 	sfx = Sfx.new()
 	add_child(sfx)
@@ -207,6 +212,8 @@ func _build_world_viewport() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
+		_still_frames = 0  # Draw a fresh frame (after an ad, or coming back to the app).
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and (state == State.COUNTDOWN or state == State.RUNNING) and not paused:
 		toggle_pause()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -386,9 +393,10 @@ func _process(dt: float) -> void:
 					Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 					height, score, State.keys()[state], grid.row_count()])
 	_mark("rows+debug")
-	# Nothing on the board moves while paused, and the menu covers it all:
-	# draw it once more, then stop re-rendering it until that ends.
-	var still: bool = paused or ui.title_screen.visible
+	# Nothing on the board moves while paused or once the leak has played
+	# out behind the game-over panel, and the menu covers it all: draw it once
+	# more, then stop re-rendering it until that ends.
+	var still: bool = paused or ui.title_screen.visible or (state == State.GAMEOVER and time - _over_at > 2.0)
 	if not still or _still_frames < 2:
 		renderer.redraw()
 	if world_vp != null:
@@ -407,13 +415,25 @@ func _process(dt: float) -> void:
 ## Phones and fast monitors refresh at up to 120-144 Hz: play runs at 60
 ## frames a second, and the menu, pause and game-over screens (slow
 ## animations only) at 30, which saves a lot of battery. Not in headless
-## runs (the tests), which go as fast as they can.
+## runs (the tests), which go as fast as they can. (On top of that a frame is
+## only drawn when something on screen changed, see _ready.)
+## The screen is kept on while the water runs (Valvy's runs too); on the
+## menu, pause and game-over screens the phone dims and sleeps as usual.
 func _cap_frame_rate() -> void:
 	if _headless:
 		return
-	var fps := 60 if (state == State.COUNTDOWN or state == State.RUNNING or state == State.SPILL) and not paused else 30
+	var fps := frame_cap()
 	if Engine.max_fps != fps:
 		Engine.max_fps = fps
+	var keep := fps == 60
+	if keep != _kept_on:
+		_kept_on = keep
+		if OS.has_feature("mobile"):
+			DisplayServer.screen_set_keep_on(keep)
+
+
+func frame_cap() -> int:
+	return 60 if (state == State.COUNTDOWN or state == State.RUNNING or state == State.SPILL) and not paused else 30
 
 
 ## ?prof: add the time since the last mark to `key`.
@@ -509,6 +529,7 @@ func _update_spill(dt: float) -> void:
 		renderer.burst(spill["p"], spill["col"], 2, 2.2, 0.06, 0.8, 9.0)
 	if spill_timer <= 0.0:
 		state = State.GAMEOVER
+		_over_at = time
 		if can_offer_second_chance():
 			offer_time = Tuning.SECOND_CHANCE_OFFER
 			ui.show_second_chance()

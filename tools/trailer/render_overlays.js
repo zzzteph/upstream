@@ -3,7 +3,7 @@
 // 1920x1080, transparent), and the end card's frames (30 a second).
 //   node render_overlays.js <edit.json> <lang> <font file> <out dir>
 // The nameplate is the web build's boot logo (bootLogo in web/shell.html), so
-// it always matches the game; the font is the game's own (Open Sans).
+// it always matches the game; the font is the game's own (Open Sans ExtraBold).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

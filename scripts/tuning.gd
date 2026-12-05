@@ -14,6 +14,7 @@ const MIN_VISIBLE_ROWS_COMPACT := 5.5 ## Same, on short screens (phones held sid
 const PS1_MODE := true               ## Board rendered at a fixed low resolution with 15-bit colour.
 const PS1_SHORT_SIDE := 480          ## Board pixels across the screen's short side (PS1: 240, or 480 in hi-res mode).
 const SMOOTH_EDGES := true           ## Anti-aliased art and smooth scaling (false = hard pixel edges).
+const MSDF_TEXT := true              ## Text drawn from distance-field glyphs: one small texture for every size (PipeArt.font).
 const PS1_COLOR_LEVELS := 31.0       ## Colour steps per channel (31 = the PS1's 15-bit colour).
 const PS1_DITHER := 1.0              ## Ordered-dither strength (0 = off).
 

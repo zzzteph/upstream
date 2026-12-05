@@ -62,14 +62,57 @@ One-time setup: in the repository's **Settings > Pages**, set **Source** to
 Play runs at up to 60 frames a second, and the menu, pause and game-over
 screens (slow animations only) at 30 (`_cap_frame_rate` in `main.gd`):
 phones with 120 Hz screens would otherwise draw twice as often and burn the
-battery. Behind the menu (it covers the whole screen) and while paused the
-board isn't drawn at all: it is drawn once more and its viewport stops
-updating until play resumes. The menu's wall, pipes and floor are drawn once
-per layout; only the water in its loops is redrawn each frame, and Valvy's
-speech bubble only while it fades. Headless runs (the tests) are never
-capped. The aim is that play feels instant even on a cheap phone, so every
-frame is kept small:
+battery. Headless runs (the tests) are never capped. The aim is that play
+feels instant even on a cheap phone and a still screen costs next to nothing,
+so every frame is kept small and nothing is drawn that didn't change:
 
+- **A frame is only drawn when something on screen changed.** The game runs
+  in Godot's low-processor mode (`_ready` in `main.gd`): the scripts still
+  run at the frame cap, but if no node changed, the frame isn't drawn at all.
+  The pause screen and the game-over screen (once the leak has played out,
+  2 s) then draw nothing until you touch them. This only works while nothing
+  touches a node every frame: a `queue_redraw()`, or a position, modulate or
+  text set to a new value - even on a hidden node - redraws the whole screen.
+  Redraw only on a real change (Valvy's pointer only moves in play; the NEW
+  BEST! pulse only runs while it shows). `tools/perf/bench.sh` reports the
+  share of frames drawn in each phase.
+- **The board isn't drawn when it can't change:** behind the menu (it covers
+  the whole screen), while paused and on a settled game-over screen it is
+  drawn once more and its viewport stops updating. A notification that the
+  app is back (after an ad, or from the background) draws it afresh.
+- **The screen is kept on only while the water runs** (Valvy's runs too); on
+  the menu, pause and game-over screens the phone dims and sleeps on its own
+  timer (`DisplayServer.screen_set_keep_on`, phones only).
+- **The menu's wall, pipes and floor are one texture:** they never move, so
+  `title_backdrop.gd` draws them once per layout into a SubViewport (about
+  800 draw calls), copies its pixels into a plain texture (a render target
+  also keeps a depth buffer, twice the memory) and frees the SubViewport. The
+  menu then takes about 380 draw calls a frame instead of 1,160, mostly the
+  buttons, the nameplate and Valvy. The texture (8 MB at 1080 x 1920) is
+  freed during a run. Only the water in the loops is redrawn each frame (and
+  the floor strip over it, copied from the texture), and Valvy's speech bubble
+  only while it fades.
+- **Text is drawn from distance fields.** The font (Open Sans ExtraBold) is
+  imported as a multichannel signed distance field (MSDF): one set of
+  33 px glyphs serves every size and outline width, sharp at any scale. A
+  normal font keeps a separate glyph texture for every size and outline width
+  (4 MB each on a phone): about 40 MB for this game's text at the menu and
+  pause screens, now about 6 MB for all of it. Making a glyph's distance field
+  is slow (several ms each on a phone), so the importer makes all of them once
+  and stores them in the imported font (`preload` in its `.import` file,
+  written by `tools/fonts/preload_chars.py` from the game's strings):
+  the game never makes one while it runs, so a letter showing up for the
+  first time can't cause a hitch. Added text with a new character? Run that
+  script and import again; `run_tests.gd` fails until you do. The range is
+  26 px, enough for outlines up to 0.39 of the font size (the thickest is
+  0.36). At 33 px (not 32) Godot packs the glyphs into 512 px textures
+  instead of 256 px ones: six instead of 24, the most used letters first, so
+  a line of text draws from fewer textures in fewer draw calls. Godot's own emboldening (`variation_embolden`) mustn't be used with
+  it: emboldened outlines cross themselves at sharp corners, and distance
+  fields show that as small arrows inside letters.
+- **The sounds are made in about 40 ms at start** (`sfx.gd`): one tight loop
+  per waveform, the envelope worked out every 32 samples, the result handed
+  to Godot as a float WAV that it converts natively.
 - Nothing is redone that hasn't changed: static art is rasterised once into
   sprite atlases; board rows are cached and only redrawn when they change,
   and scrolling moves one parent node instead of every row; the layout is
@@ -83,7 +126,7 @@ frame is kept small:
 - The frost of a Flow-freeze is drawn once, then moved and faded.
 - The backdrop uses a table of random numbers and skips whatever is behind
   the board or panel. The full-screen flash layer only exists while flashing.
-- About 90-110 draw calls a frame.
+- About 180-290 draw calls a frame in play on a 1080 x 1920 phone screen.
 - **Quality steps down by itself** (`quality` in `main.gd`): after 3 s of
   slow frames (under ~45 a second) while playing, the decorative motion goes
   (background bubbles and decorations, bubbles in pipes, particle glow);
@@ -98,8 +141,35 @@ matters. About 0.25 ms of script a frame in play on a desktop CPU (about
 3x that in the browser).
 
 The solver plans on a snapshot of the visible rows in packed arrays (states
-are ints, the heap is inlined): about 1 ms for a fresh plan on a desktop CPU,
-and an unchanged board reuses the last plan (40 us).
+are ints, the heap is inlined): about 2-3 ms for a fresh plan on a desktop
+CPU (most of it 3-4 search passes, when the route needs pipes the screen
+doesn't have), 2-3 times a second while Valvy plays, and an unchanged board
+reuses the last plan (40 us). It only runs in Valvy's runs, never in yours.
+
+### Benchmark
+
+```bash
+tools/perf/bench.sh [out.json]
+```
+
+```bash
+tools/perf/bench.sh --headless [out.json]
+```
+
+`tools/perf/bench.gd` plays the real game through every phase (menu,
+language list, countdown, taps, Reveal, Valvy playing, holding, Freeze,
+pause, the leak, game over, the second-chance panel, back to the menu) and
+prints, per phase: the frame time (average, 95th percentile, worst), our own
+script time by part (the `?prof` marks), draw calls, render time, the frame
+cap, the share of frames drawn at all, and whether the board re-renders.
+Then the cost of each action (a tap, a fresh solver plan, 40 new rows, a
+language switch, starting a run...) and of the frame after it, memory after
+four runs back to back (anything that grows is a leak) and during a long
+run. The default run is rendered in a 1080 x 1920 window under xvfb with
+Mesa's software OpenGL (its render times stand in for a slow GPU, so compare
+them with each other, not with a phone); `--headless` measures the CPU alone.
+It needs Godot 4.7 (`$GODOT`, default `godot`) and, rendered, xvfb-run.
+`BENCH_LONG` sets the long run's seconds (default 120).
 
 ## Web page
 
@@ -213,8 +283,8 @@ language code it doesn't know); a choice made
 on the menu is saved (`SaveData.save_text("language")`) and wins from then
 on. The walkthrough's tap/click sentences are whole sentences per device, not
 a word slotted in, so each language can phrase them its own way. Only Latin
-and Cyrillic: the game's font (Open Sans) has no CJK, Arabic or Indic
-glyphs. `run_tests.gd` checks that every language has every message, that
+and Cyrillic: the game's font (Open Sans ExtraBold, cut to Latin and
+Cyrillic) has no CJK, Arabic or Indic glyphs. `run_tests.gd` checks that every language has every message, that
 each translation keeps the message's placeholders in order, and that every
 text in the code has translations.
 
@@ -465,8 +535,8 @@ sound is the game's own, plus a synthesized music bed.
   is exact.
 - `render_overlays.js` draws `overlay.html` in Chromium: the bezel, the
   nameplate (the web build's boot logo, taken from `web/shell.html`), the
-  captions and the end card's frames. The font is the game's own, saved by
-  `capture.gd`.
+  captions and the end card's frames. The font is the game's own (Open Sans
+  ExtraBold), saved by `capture.gd`.
 - `compose.py` cuts the take at `edit.json`'s `segs` (take seconds) with
   short crossfades. It shows each caption over its `caps` window (trailer
   seconds), fades to the end card and mixes in `music.py`.
@@ -479,8 +549,8 @@ captions there and a recording in that language.
 
 ## Assets and licences
 
-Everything the game shows or plays is made by its own code, so there are no
-third-party images, sounds or fonts to license:
+Everything the game shows or plays is made by its own code, except its one
+font, so there are no third-party images or sounds to license:
 
 - Pipes, tiles, rocks, buttons, icons, backgrounds and the logo are drawn with
   Godot's drawing calls (`pipe_art.gd`, `sprite_atlas.gd`,
@@ -488,8 +558,15 @@ third-party images, sounds or fonts to license:
   `icon.svg` was written by hand for this project. The screenshots in `media/`
   are of this game.
 - Sounds are synthesised when the game starts (`sfx.gd`).
-- Text uses Godot's built-in default font, Open Sans SemiBold, under the SIL
-  Open Font License 1.1, which allows commercial use and embedding.
+- Text uses Open Sans ExtraBold (`assets/fonts/OpenSans-ExtraBold.woff2`,
+  licence in `assets/fonts/OFL.txt`), under the SIL Open Font License 1.1,
+  which allows commercial use, embedding and modified copies (Open Sans has
+  no Reserved Font Name). `tools/fonts/build_font.sh` rebuilds it from the
+  variable Open Sans on npm (`@fontsource-variable/open-sans`): weight 800,
+  Latin, Latin Extended, Cyrillic and Cyrillic Extended merged into one 38 KB
+  file. It is imported as a distance-field font (see Frame rate). Godot's
+  built-in Open Sans SemiBold stays behind it as a fallback for any other
+  character.
 - The engine is Godot, under the MIT licence. A commercial release (Google
   Play, Steam) must show Godot's licence text, and the notices of the
   third-party libraries built into the engine, somewhere the player can find
@@ -747,7 +824,8 @@ every way the water can be stopped, and generates 250 seeds x 420 rows to prove
 each one solvable; it lays out the menu's pipe loops on eight screen shapes and
 checks each leaves the nameplate upwards (one right above Valvy) and comes
 back into it from below, joined up, on the screen, clear of the text and of
-each other, and that between them they go round the screen. `game_test.gd` drives the real scene with input events:
+each other, and that between them they go round the screen; and that every
+character of every language's text is pre-made in the font. `game_test.gd` drives the real scene with input events:
 the menu (best score, NEW GAME, Valvy on the nameplate starting a solver game,
 pipe loops out of the nameplate and back into it, above and below it,
 clear of the text, the water going round the loops one after another (the one over the gauge first) with Valvy's needle following it to
