@@ -547,6 +547,14 @@ AI, the same seed plays differently, so record again and pick new `segs`.
 Captions come from `text.<lang>` in `edit.json`; another language needs its
 captions there and a recording in that language.
 
+**Social clip.** `EDIT=tools/trailer/edit_social.json tools/trailer/make_trailer.sh`
+makes `build/trailer/upstream-social-en.mp4` from its own recording: the phone
+screen full frame at 1080 x 1920 (for Reddit, Shorts and the like), short
+captions across the top of the board, and a vertical end card with the
+nameplate - about 25 s. An edit with `"layout": "vertical"` drops the bezel,
+the blurred backdrop and the side nameplate; `"name"` sets the take and output
+names (`build/trailer/take-<name>-<lang>`; the store trailer is `trailer`).
+
 ## Assets and licences
 
 Everything the game shows or plays is made by its own code, except its one

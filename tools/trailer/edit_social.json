@@ -1,0 +1,69 @@
+{
+  "name": "social",
+  "layout": "vertical",
+  "seed": 9,
+  "menu_s": 2.5,
+  "run_s": 85,
+  "end_s": 4,
+  "segs": [
+    [
+      4.0,
+      8.5
+    ],
+    [
+      11.0,
+      15.0
+    ],
+    [
+      25.3,
+      29.5
+    ],
+    [
+      90.0,
+      100.6
+    ]
+  ],
+  "caps": [
+    [
+      "hatch",
+      0.2,
+      4.1
+    ],
+    [
+      "pipe",
+      4.4,
+      7.9
+    ],
+    [
+      "rush",
+      8.1,
+      11.8
+    ],
+    [
+      "fast",
+      12.0,
+      16.7
+    ],
+    [
+      "leak",
+      17.0,
+      21.8
+    ]
+  ],
+  "end_frames": 96,
+  "xfade": 0.3,
+  "music_db": -9,
+  "sfx_db": -1,
+  "text": {
+    "en": {
+      "caps": {
+        "hatch": "Open the <i>hatches</i>",
+        "pipe": "Lay the <b>pipe</b>",
+        "rush": "Let the <b>water</b> rush!",
+        "fast": "Faster and <i>faster!</i>",
+        "leak": "One leak and it's <i>over!</i>"
+      },
+      "tagline": "Take the <b>WATER</b><br>to new heights!"
+    }
+  }
+}

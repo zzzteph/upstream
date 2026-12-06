@@ -1,6 +1,8 @@
 // Renders the store trailer's overlays (run by make_trailer.sh): the phone
 // bezel, the nameplate for the right side and one PNG per caption (all
-// 1920x1080, transparent), and the end card's frames (30 a second).
+// 1920x1080, transparent), and the end card's frames (30 a second). For a
+// vertical edit ("layout": "vertical"), just the captions and the end card, at
+// 1080x1920.
 //   node render_overlays.js <edit.json> <lang> <font file> <out dir>
 // The nameplate is the web build's boot logo (bootLogo in web/shell.html), so
 // it always matches the game; the font is the game's own (Open Sans ExtraBold).
@@ -30,18 +32,22 @@ fs.writeFileSync(page_file, html);
 
 (async () => {
 	const browser = await chromium.launch();
-	const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+	const V = edit.layout === 'vertical';
+	const page = await browser.newPage({ viewport: V ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 } });
 	const base = 'file://' + page_file;
+	const v = V ? '&v=1' : '';
 	const shot = async (query, file) => {
 		await page.goto(base + query);
 		await page.evaluate(() => document.fonts.ready);
 		await page.waitForTimeout(150);
 		await page.screenshot({ path: path.join(out, file), omitBackground: true });
 	};
-	await shot('?m=bezel', 'bezel.png');
-	await shot('?m=side', 'side.png');
-	for (const [name] of edit.caps) await shot('?m=cap&t=' + encodeURIComponent(text.caps[name]), 'cap_' + name + '.png');
-	await page.goto(base + '?m=end&t=' + encodeURIComponent(text.tagline));
+	if (!V) {
+		await shot('?m=bezel', 'bezel.png');
+		await shot('?m=side', 'side.png');
+	}
+	for (const [name] of edit.caps) await shot('?m=cap&t=' + encodeURIComponent(text.caps[name]) + v, 'cap_' + name + '.png');
+	await page.goto(base + '?m=end&t=' + encodeURIComponent(text.tagline) + v);
 	await page.evaluate(() => document.fonts.ready);
 	for (let f = 0; f < edit.end_frames; f++) {
 		await page.evaluate((n) => window.frame(n), f);

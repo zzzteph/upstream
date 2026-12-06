@@ -3,6 +3,8 @@
 # (1920x1080, 60 fps, about 30 s). See DEVELOPMENT.md, "Store trailer".
 #   tools/trailer/make_trailer.sh [lang]          (lang: a key of "text" in edit.json; default en)
 #   tools/trailer/make_trailer.sh [lang] --edit   (skip the recording: re-cut the last take)
+# EDIT=tools/trailer/edit_social.json makes the vertical social clip instead
+# (Reddit, Shorts: 1080x1920, about 25 s): build/trailer/upstream-social-<lang>.mp4.
 # Needs: Godot 4.7 ($GODOT, default "godot"), xvfb-run (Mesa's software
 # OpenGL is enough), ffmpeg, Node with Playwright's Chromium, Python 3 + numpy.
 #
@@ -17,12 +19,13 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 LANG_CODE=${1:-en}
 GODOT=${GODOT:-godot}
-EDIT=tools/trailer/edit.json
+EDIT=${EDIT:-tools/trailer/edit.json}
 OUT=build/trailer
-TAKE=$OUT/take-$LANG_CODE
-OV=$OUT/overlays-$LANG_CODE
+jq_() { python3 -c "import json,sys; print(json.load(open('$EDIT')).get(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else ''))" "$@"; }
+NAME=$(jq_ name trailer)
+TAKE=$OUT/take-$NAME-$LANG_CODE
+OV=$OUT/overlays-$NAME-$LANG_CODE
 mkdir -p "$OUT"
-jq_() { python3 -c "import json,sys; print(json.load(open('$EDIT'))[sys.argv[1]])" "$1"; }
 
 if [ "${2:-}" != "--edit" ]; then
 	# A clean player: its own save (tutorial done, a best score on the menu,
@@ -45,4 +48,4 @@ fi
 
 rm -rf "$OV"
 node tools/trailer/render_overlays.js "$EDIT" "$LANG_CODE" "$OUT/font.woff2" "$OV"
-python3 tools/trailer/compose.py "$EDIT" "$TAKE" "$OV" "$OUT/upstream-trailer-$LANG_CODE.mp4"
+python3 tools/trailer/compose.py "$EDIT" "$TAKE" "$OV" "$OUT/upstream-$NAME-$LANG_CODE.mp4"

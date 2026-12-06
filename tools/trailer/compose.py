@@ -1,5 +1,7 @@
 # Store trailer, last step (run by make_trailer.sh): cuts the recorded take
-# into the trailer and composes the 1920x1080 video.
+# into the trailer and composes the 1920x1080 video - or, for an edit with
+# "layout": "vertical", the 1080x1920 social clip: the phone screen full
+# frame, the captions across the top, then the end card.
 #   python3 compose.py <edit.json> <take dir> <overlay dir> <out.mp4>
 # The take is f%08d.png + f.wav at 60 fps (Godot's movie maker). From
 # edit.json: "segs" [[start, end], ...] in take seconds, joined with "xfade"
@@ -12,16 +14,17 @@ E = json.load(open(sys.argv[1]))
 take, ov, out = sys.argv[2:5]
 work = os.path.join(os.path.dirname(out), "work"); os.makedirs(work, exist_ok=True)
 XF = float(E.get("xfade", 0.3)); FPS = 60
+V = E.get("layout") == "vertical"
 def run(cmd):
     print("+", " ".join(cmd)[:300]); subprocess.run(cmd, check=True)
-# 1. The segments, at phone-screen size (540x960).
+# 1. The segments, at phone-screen size (540x960; full size for vertical).
 segs = []
 for i, (a, b) in enumerate(E["segs"]):
     f = os.path.join(work, "seg%02d.mkv" % i)
     n = round((b - a) * FPS)
     run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-start_number", str(round(a * FPS)),
          "-i", os.path.join(take, "f%08d.png"), "-ss", "%.4f" % a, "-t", "%.4f" % (b - a), "-i", os.path.join(take, "f.wav"),
-         "-frames:v", str(n), "-vf", "scale=540:960:flags=lanczos", "-c:v", "libx264", "-crf", "6", "-preset", "veryfast",
+         "-frames:v", str(n), "-vf", "scale=%s:flags=lanczos" % ("1080:1920" if V else "540:960"), "-c:v", "libx264", "-crf", "6", "-preset", "veryfast",
          "-pix_fmt", "yuv444p", "-c:a", "pcm_s16le", "-ar", "44100", "-ac", "2", f])
     segs.append((f, n / FPS))
 # 2. Joined with short crossfades.
@@ -47,20 +50,25 @@ endn = int(E["end_frames"]); END = endn / 30.0; EXF = 0.5
 T = G + END - EXF
 music = os.path.join(work, "music.wav")
 run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "music.py"), music, "%.3f" % T, "%.3f" % (G - EXF)])
-cmd = ["ffmpeg", "-loglevel", "error", "-y", "-i", game,
-       "-loop", "1", "-t", "%.3f" % G, "-i", os.path.join(ov, "bezel.png"),
-       "-loop", "1", "-t", "%.3f" % G, "-i", os.path.join(ov, "side.png")]
+cmd = ["ffmpeg", "-loglevel", "error", "-y", "-i", game]
+if not V:
+    cmd += ["-loop", "1", "-t", "%.3f" % G, "-i", os.path.join(ov, "bezel.png"),
+            "-loop", "1", "-t", "%.3f" % G, "-i", os.path.join(ov, "side.png")]
+c0 = 1 if V else 3  # The first caption's input.
 for name, s, e in E["caps"]:
     cmd += ["-loop", "1", "-t", "%.3f" % G, "-i", os.path.join(ov, "cap_%s.png" % name)]
-ci = 3 + len(E["caps"])
+ci = c0 + len(E["caps"])
 cmd += ["-framerate", "30", "-i", os.path.join(ov, "end_%04d.png"), "-i", music]
-fc = ["[0:v]split[ga][gb]",
-      "[ga]scale=1920:-2,crop=1920:1080:0:(ih-1080)/2,gblur=sigma=30,eq=brightness=-0.14:saturation=0.8,format=yuv444p[bg]",
-      "[bg][gb]overlay=690:60[l0]", "[l0][1:v]overlay=0:0[l1]",
-      "[2:v]format=rgba,fade=t=in:st=%.2f:d=0.6:alpha=1[side]" % E.get("side_in", 0.0), "[l1][side]overlay=0:0[l2]"]
+if V:
+    fc = ["[0:v]format=yuv444p[l2]"]
+else:
+    fc = ["[0:v]split[ga][gb]",
+          "[ga]scale=1920:-2,crop=1920:1080:0:(ih-1080)/2,gblur=sigma=30,eq=brightness=-0.14:saturation=0.8,format=yuv444p[bg]",
+          "[bg][gb]overlay=690:60[l0]", "[l0][1:v]overlay=0:0[l1]",
+          "[2:v]format=rgba,fade=t=in:st=%.2f:d=0.6:alpha=1[side]" % E.get("side_in", 0.0), "[l1][side]overlay=0:0[l2]"]
 last = "[l2]"
 for k, (name, s, e) in enumerate(E["caps"]):
-    i = 3 + k
+    i = c0 + k
     fc.append("[%d:v]format=rgba,fade=t=in:st=%.2f:d=0.3:alpha=1,fade=t=out:st=%.2f:d=0.3:alpha=1[c%d]" % (i, s, e - 0.3, k))
     fc.append("%s[c%d]overlay=x=0:y='if(lt(t-%.2f,0.4),36*pow(1-max(0,(t-%.2f))/0.4,2),0)':enable='between(t,%.2f,%.2f)'[m%d]" % (last, k, s, s, s, e, k))
     last = "[m%d]" % k

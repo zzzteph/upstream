@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8">
-<!-- Store trailer overlays (see make_trailer.sh): ?m=bezel | side | cap&t=<html> | end&t=<html> (then window.frame(n)). -->
+<!-- Store trailer overlays (see make_trailer.sh): ?m=bezel | side | cap&t=<html> | end&t=<html> (then window.frame(n)).
+     With &v=1, the vertical (1080x1920) caption and end card for the social clip. -->
 <style>
 /* render_overlays.js fills in the game's font and the web build's nameplate (bootLogo, from web/shell.html). */
 @font-face { font-family: 'Open Sans'; font-weight: 800; src: url('/*FONT*/'); }
@@ -29,6 +30,14 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transpa
   text-shadow:0 5px 0 #11181d,0 0 26px rgba(0,0,0,0.6)}
 #end #tag b{color:#4cc0ff}
 #end #hazard{position:absolute;left:0;right:0;bottom:0;height:64px;background:repeating-linear-gradient(-45deg,#ffc928 0 40px,#1a1a1a 40px 80px);border-top:6px solid #11181d}
+/* Vertical (1080x1920): the caption across the top of the board, the end card stacked. */
+html.v,html.v body{width:1080px;height:1920px}
+html.v #cap .box{left:60px;width:960px;top:96px;bottom:auto;height:300px;justify-content:center}
+html.v #cap .t{font-size:96px}
+html.v #end #glow{left:-60px;top:260px;width:1200px;height:1200px}
+html.v #end #logo-wrap{left:130px;top:640px;width:820px}
+html.v #end #logo-wrap svg{width:820px}
+html.v #end #tag{top:960px;font-size:88px;line-height:1.12;white-space:normal}
 </style></head><body>
 <div id="bezel" class="layer"><svg width="1920" height="1080" viewBox="0 0 1920 1080">
   <defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity="0.65"/></filter>
@@ -48,21 +57,25 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transpa
 <script>
 const q = new URLSearchParams(location.search);
 const m = q.get('m');
+const V = q.get('v') === '1';
+if (V) document.documentElement.classList.add('v');
+const W = V ? 1080 : 1920, H = V ? 1920 : 1080;
 document.getElementById(m).style.display = 'block';
 // Lines break only at <br>; a long line shrinks the text to fit.
 const textWidth = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
 const fit = (e, w) => { let fs = parseFloat(getComputedStyle(e).fontSize); while (textWidth(e) > w && fs > 30) { fs -= 2; e.style.fontSize = fs + 'px'; } };
-if (m === 'cap') { const t = document.getElementById('capt'); t.innerHTML = q.get('t'); document.fonts.ready.then(() => fit(t, 600)); }
+if (m === 'cap') { const t = document.getElementById('capt'); t.innerHTML = q.get('t'); document.fonts.ready.then(() => fit(t, V ? 960 : 600)); }
 if (m === 'side' || m === 'end') bootLogo.set(1);
 if (m === 'end') {
   // Move the nameplate into the end card.
   document.getElementById('logo-wrap').appendChild(document.getElementById('boot-logo'));
-  const tag = document.getElementById('tag'); tag.innerHTML = q.get('t'); document.fonts.ready.then(() => fit(tag, 1760));
+  const tag = document.getElementById('tag'); tag.innerHTML = q.get('t'); document.fonts.ready.then(() => fit(tag, V ? 840 : 1760));
   const P = document.getElementById('pipes'), NS = 'http://www.w3.org/2000/svg';
+  P.setAttribute('width', W); P.setAttribute('height', H); P.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
   const el2 = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || P).appendChild(e); return e; };
-  for (let x = -60; x < 1920; x += 320) { el2('rect', {x, y: 0, width: 3, height: 1080, fill: 'rgba(0,0,0,0.35)'}); el2('rect', {x: x + 3, y: 0, width: 2, height: 1080, fill: 'rgba(255,255,255,0.05)'}); }
-  for (let y = 220; y < 1080; y += 280) { el2('rect', {x: 0, y, width: 1920, height: 3, fill: 'rgba(0,0,0,0.35)'});
-    for (let x = -60; x < 1920; x += 320) for (const d of [-14, 14]) el2('circle', {cx: x + d + 3, cy: y + 14, r: 4, fill: 'rgba(0,0,0,0.45)'}); }
+  for (let x = -60; x < W; x += 320) { el2('rect', {x, y: 0, width: 3, height: H, fill: 'rgba(0,0,0,0.35)'}); el2('rect', {x: x + 3, y: 0, width: 2, height: H, fill: 'rgba(255,255,255,0.05)'}); }
+  for (let y = 220; y < H; y += 280) { el2('rect', {x: 0, y, width: W, height: 3, fill: 'rgba(0,0,0,0.35)'});
+    for (let x = -60; x < W; x += 320) for (const d of [-14, 14]) el2('circle', {cx: x + d + 3, cy: y + 14, r: 4, fill: 'rgba(0,0,0,0.45)'}); }
   const waters = [];
   function pipe(d) {
     el2('path', {d, fill: 'none', stroke: '#2f3b40', 'stroke-width': 72, 'stroke-linejoin': 'round'});
@@ -73,8 +86,10 @@ if (m === 'end') {
   }
   function collars(d) { const p = el2('path', {d, fill: 'none', stroke: 'none'}); const L = p.getTotalLength();
     for (let s = 70; s < L; s += 170) { const pt = p.getPointAtLength(s); el2('rect', {x: pt.x - 45, y: pt.y - 11, width: 90, height: 22, rx: 5, fill: '#5d7079', stroke: '#141c21', 'stroke-width': 3}); } }
-  const left = 'M 110 1140 V 640 Q 110 570 180 570 H 210 Q 280 570 280 500 V -40';
-  const right = 'M 1810 1140 V 760 Q 1810 690 1740 690 H 1710 Q 1640 690 1640 620 V -40';
+  const left = V ? 'M 60 1980 V 1640 Q 60 1570 130 1570 H 150 Q 220 1570 220 1500 V 1420 Q 220 1350 150 1350 H 130 Q 60 1350 60 1280 V -40'
+                 : 'M 110 1140 V 640 Q 110 570 180 570 H 210 Q 280 570 280 500 V -40';
+  const right = V ? 'M 1020 1980 V 1760 Q 1020 1690 950 1690 H 930 Q 860 1690 860 1620 V 1520 Q 860 1450 930 1450 H 950 Q 1020 1450 1020 1380 V -40'
+                  : 'M 1810 1140 V 760 Q 1810 690 1740 690 H 1710 Q 1640 690 1640 620 V -40';
   pipe(left); pipe(right); collars(left); collars(right);
   // Frame f of the animation (30 fps): water climbs both pipes.
   window.frame = (f) => {
