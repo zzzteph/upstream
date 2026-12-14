@@ -2,6 +2,9 @@
 #   - upstream-debug.apk: install it on a phone to try the game (test ads).
 #   - upstream.aab: the signed App Bundle for Google Play, built when the
 #     release signing secrets are set (see DEVELOPMENT.md, "Android").
+#   - upstream-v<version>-android.apk: the same signed release as an APK, with
+#     real ads, attached to release v<version> for thenakedcat.games to offer
+#     as a download (also only with the signing secrets).
 #   - with the PLAY_SERVICE_ACCOUNT_JSON secret set, the bundle goes straight
 #     to Google Play: a new release on the internal testing track (or the
 #     PLAY_TRACK variable's track), the commit message as its release notes.
@@ -17,7 +20,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write  # the APK goes on release v<version>
 
 concurrency:
   group: android-${{ github.ref }}
@@ -150,7 +153,10 @@ jobs:
       # Every commit is a new version (0.0.9 -> 0.1.0 ...); the version code
       # (the commit count) grows with every upload, as Google Play needs.
       - name: Version
-        run: bash tools/version.sh
+        id: v
+        run: |
+          v=$(bash tools/version.sh)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
 
       - name: Import project
         run: godot --headless --import
@@ -186,9 +192,26 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$KEYSTORE_PASSWORD"
           if [ -f /tmp/ad_units.cfg ]; then cp /tmp/ad_units.cfg ad_units.cfg; fi
           godot --headless --export-release "Android" build/android/upstream.aab
-          rm -f ad_units.cfg
           test -f build/android/upstream.aab
+          # The same release, signed the same way, as an APK people can install from the website.
+          apk="build/android/upstream-v${{ steps.v.outputs.version }}-android.apk"
+          godot --headless --export-release "Android APK" "$apk"
+          test -f "$apk"
+          rm -f "$apk.idsig" ad_units.cfg
           rm -f /tmp/release.keystore
+
+      # The APK on release v<version>. deploy.yml puts the web build on the same release; whichever
+      # workflow gets there first creates it.
+      - name: Attach the APK to release v<version>
+        if: hashFiles('build/android/upstream-v*-android.apk') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          gh release view "v$VERSION" >/dev/null 2>&1 || \
+            gh release create "v$VERSION" --title "Upstream v$VERSION" --target "$GITHUB_SHA" \
+              --notes "Upstream v$VERSION, from $GITHUB_SHA. Play it at https://thenakedcat.games/games/upstream/." || true
+          gh release upload "v$VERSION" "build/android/upstream-v$VERSION-android.apk" --clobber
 
       # Google Play: the new bundle as a release on the testing track. (The
       # very first bundle has to be uploaded by hand in the Play Console;

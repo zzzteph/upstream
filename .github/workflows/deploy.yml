@@ -94,11 +94,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.v.outputs.version }}
         run: |
-          # A re-run of the same commit finds its release already there.
-          gh release view "v$VERSION" >/dev/null 2>&1 && exit 0
-          gh release create "v$VERSION" "build/release/upstream-v$VERSION-web.zip" \
-            --title "Upstream v$VERSION" --target "$GITHUB_SHA" \
-            --notes "Web build of Upstream v$VERSION, from $GITHUB_SHA. Play it at https://thenakedcat.games/games/upstream/."
+          # android.yml attaches the APK to the same release; whichever workflow gets there first
+          # creates it (and a re-run of the same commit finds it already there).
+          gh release view "v$VERSION" >/dev/null 2>&1 || \
+            gh release create "v$VERSION" --title "Upstream v$VERSION" --target "$GITHUB_SHA" \
+              --notes "Upstream v$VERSION, from $GITHUB_SHA. Play it at https://thenakedcat.games/games/upstream/." || true
+          gh release upload "v$VERSION" "build/release/upstream-v$VERSION-web.zip" --clobber
 
       - uses: actions/configure-pages@v6
 
