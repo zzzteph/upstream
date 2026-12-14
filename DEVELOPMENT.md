@@ -582,6 +582,33 @@ nameplate - about 25 s. An edit with `"layout": "vertical"` drops the bezel,
 the blurred backdrop and the side nameplate; `"name"` sets the take and output
 names (`build/trailer/take-<name>-<lang>`; the store trailer is `trailer`).
 
+### Store page (site/)
+
+`site/` is the game's page on thenakedcat.games: the website reads it from
+each release's tag, so the names are fixed. It has a `.gdignore`, so Godot
+skips it and no export carries it.
+
+- `game.json` (written by hand): the name, a one-line tagline, two paragraphs,
+  six features, the controls, the platforms this repository builds (web,
+  windows, android) and the accent colour (the water's `#3ab4ff`). Take every
+  claim from the game itself, and only what a player can reach.
+- `icon.png`: the Google Play icon, `store/graphics/icon-512x512.png`.
+- `shots/01.jpg` ... `05.jpg`: portrait, 720 x 1280, JPG quality 85. 01 is the
+  cover and share image: the Neon zone with the speed gauge held (the FAST
+  banner up). Then the start of a run (the countdown, the first hatches
+  open), Flow-freeze, and the Magma and Space zones.
+
+`tools/site/make_site.sh` re-takes the screenshots and copies the icon (Godot
+4.7 as `$GODOT`, and xvfb-run). `capture_site.gd` lets Valvy play a seeded run
+in a 1080 x 1920 window with a phone's layout (`--uiscale=2.25`) and a clean
+save, with its mechanical hand hidden, so each shot shows what a player sees.
+It presses Flow-freeze itself, as a player would. Each shot waits for its
+moment: a height range (so the right zone), whether the gauge is held, and so
+on (`SHOTS` at the top of the script). Between shots nothing is drawn, so the
+whole thing takes under a minute. `SITE_SEED` picks another run (default 4),
+`SITE_OUT` another folder. Look at the shots before committing them: a new
+version of the game plays differently, so a moment can come out less clear.
+
 ## Assets and licences
 
 Everything the game shows or plays is made by its own code, except its one

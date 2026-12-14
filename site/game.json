@@ -1,0 +1,31 @@
+{
+  "name": "Upstream",
+  "tagline": "Open hatches and swap pipes to lead the rising water up an endless shaft.",
+  "description": [
+    "Upstream is an endless pipe puzzle. Every tile in the shaft starts as a closed steel hatch. Tap a hatch to open it and see what is behind it: a pipe, an empty slot or a rock. Then move and swap the pipes to build a route upward. A pump counts down, the water starts to climb, and it never stops. If it reaches a dead end, a rock or a closed hatch, it leaks and the run is over.",
+    "You never see the whole board, so you open, plan and build at the same time. The water gets faster with every row. Narrow pipes and reservoirs slow it down, and holding the speed gauge rushes it ahead for more points. Flow-freeze and Reveal help when it gets tight. Every 25 rows the shaft changes its look. Your best score is saved, and Valvy, the pump on the title screen, will play a run for you to watch."
+  ],
+  "features": [
+    "An endless shaft, made as you climb, with a way through on every row.",
+    "The water speeds up every row, from 1x to 8x by row 800.",
+    "Hold the speed gauge to run the water at 4x to 8x for 2x to 4x the points.",
+    "Flow-freeze stops the water for 8 seconds; Reveal opens every hatch on screen.",
+    "Five zone looks, a new one every 25 rows.",
+    "Ten languages, and a first-run walkthrough on a prepared board."
+  ],
+  "controls": [
+    ["Tap / left click", "Open a hatch; tap a pipe, then tap where it should go"],
+    ["Hold the speed gauge", "Speed the water up (more points)"],
+    ["Snowflake button", "Flow-freeze"],
+    ["Eye button", "Reveal"],
+    ["Arrow keys / WASD", "Move the cursor"],
+    ["Space / Enter", "Tap at the cursor"],
+    ["F (hold)", "Speed the water up"],
+    ["Q", "Flow-freeze"],
+    ["E", "Reveal"],
+    ["P / Esc", "Pause"],
+    ["M", "Sound on or off"]
+  ],
+  "platforms": ["web", "windows", "android"],
+  "accent": "#3ab4ff"
+}
