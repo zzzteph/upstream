@@ -1,5 +1,7 @@
 # Tests the game, exports the web build and publishes it to GitHub Pages on
-# every push to main. One-time setup: Settings > Pages > Source: GitHub Actions.
+# every push to main, and as a release (v<version>, with
+# upstream-v<version>-web.zip) for thenakedcat.games to host.
+# One-time setup: Settings > Pages > Source: GitHub Actions.
 name: Build and deploy
 
 on:
@@ -8,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write  # the release
   pages: write
   id-token: write
 
@@ -58,7 +60,10 @@ jobs:
 
       # Every commit is a new version (0.0.9 -> 0.1.0 ...), shown on the menu.
       - name: Version
-        run: bash tools/version.sh
+        id: v
+        run: |
+          v=$(bash tools/version.sh)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
 
       - name: Import project
         run: godot --headless --import
@@ -75,6 +80,25 @@ jobs:
           godot --headless --export-release "Web" build/web/index.html
           test -f build/web/index.wasm
           cp web/privacy.html build/web/privacy.html
+
+      # The web build as a release: what thenakedcat.games downloads and hosts. (The privacy
+      # policy is the studio's own there, so this copy stays out of the zip.)
+      - name: Zip the web build
+        run: |
+          mkdir -p build/release
+          (cd build/web && zip -q9r "../release/upstream-v${{ steps.v.outputs.version }}-web.zip" . -x privacy.html)
+          ls -lh build/release
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          # A re-run of the same commit finds its release already there.
+          gh release view "v$VERSION" >/dev/null 2>&1 && exit 0
+          gh release create "v$VERSION" "build/release/upstream-v$VERSION-web.zip" \
+            --title "Upstream v$VERSION" --target "$GITHUB_SHA" \
+            --notes "Web build of Upstream v$VERSION, from $GITHUB_SHA. Play it at https://thenakedcat.games/games/upstream/."
 
       - uses: actions/configure-pages@v6
 
