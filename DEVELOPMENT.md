@@ -41,6 +41,31 @@ Actions tab (Run workflow).
 One-time setup: in the repository's **Settings > Pages**, set **Source** to
 **GitHub Actions**.
 
+**Releases.** Every push to `main` also makes release `v<version>` (see
+"Version" below) with three downloads, each added by its own workflow as soon
+as it's built:
+
+| File | Workflow | What it is |
+|---|---|---|
+| `upstream-v<version>-web.zip` | `deploy.yml` | the web build, for thenakedcat.games to host (after the tests pass) |
+| `upstream-v<version>-android.apk` | `android.yml` | the signed release APK, real ads (needs the signing secrets) |
+| `upstream-v<version>-windows.zip` | `windows.yml` | `Upstream.exe`, 64-bit, the game packed inside |
+
+Whichever workflow finishes first creates the release; the others add their
+file to it, and a re-run replaces its file. A newer push cancels an Android or
+Windows build still running, so a release can miss those files when pushes
+come quickly; run the workflow again by hand to fill it in.
+
+**Windows.** [`.github/workflows/windows.yml`](.github/workflows/windows.yml)
+exports the "Windows Desktop" preset: one `Upstream.exe` (about 110 MB, 35 MB
+zipped) with the game packed in, the project's icon and the version in its
+file details (made on Linux: Godot edits the exe itself, no rcedit or Wine).
+Before zipping it, the workflow starts the packed game with the Linux engine
+for a few seconds, to catch a broken pack. The exe isn't code-signed, so
+Windows SmartScreen asks "Run anyway" the first time. The window opens at
+1280 x 800 and can be resized or maximised; saves go to
+`%APPDATA%\Godot\app_userdata\Upstream`.
+
 ## Run it
 
 - **Editor:** open this folder in Godot 4.7 (tested with 4.7.2) and press F5.
@@ -413,7 +438,8 @@ goes from game over to the menu, and leaves the app from the menu.
 and the AdMob plugin ([godot-sdk-integrations/godot-admob](https://github.com/godot-sdk-integrations/godot-admob),
 its latest Android release), then uploads an `upstream-android` artifact with
 `upstream-debug.apk` (with Google's test ads) and, once the signing secrets
-are set, `upstream.aab` for Google Play. None of that is kept in the
+are set, `upstream.aab` for Google Play and the same signed release as an APK,
+which also goes on release `v<version>` (see "Releases" under Deployment). None of that is kept in the
 repository (`android/`, `addons/AdmobPlugin/` and keys are git-ignored).
 
 **Signing** (once; keep the file and passwords safe and out of the repo):
@@ -462,12 +488,13 @@ licence with the third-party notices, printed to the device log when the
 Android app starts (Godot's guidelines accept that on phones).
 **Version.** Every commit is a new version: `tools/version.sh` counts the
 commits on `main` and turns the count into digits that carry like a counter,
-1 -> 0.0.1, 9 -> 0.0.9, 10 -> 0.1.0, 99 -> 0.9.9, 100 -> 1.0.0. Both
+1 -> 0.0.1, 9 -> 0.0.9, 10 -> 0.1.0, 99 -> 0.9.9, 100 -> 1.0.0. All three
 workflows run it before building (they check out the whole history for it):
 it goes into `project.godot` (`application/config/version`, shown small at
 the bottom left of the menu and printed to the log at start) and into the
 Android presets (the version name, and the commit count as the version code,
-which Google Play needs to grow with every upload). Local builds say "dev".
+which Google Play needs to grow with every upload) and the Windows preset (the
+exe's file and product version, 0.6.9 -> 0.6.9.0). Local builds say "dev".
 
 **Automatic upload to Google Play.** With the `PLAY_SERVICE_ACCOUNT_JSON`
 secret set, the Android build uploads every new bundle to Google Play as a

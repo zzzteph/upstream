@@ -1,0 +1,102 @@
+# Builds the Windows game on every push to main: one Upstream.exe with the
+# game packed inside (64-bit, the project's icon, the version in its file
+# details), zipped as upstream-v<version>-windows.zip and attached to release
+# v<version> next to the web zip (deploy.yml) and the Android APK (android.yml).
+# Also kept as the upstream-windows artifact of the run.
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # the zip goes on release v<version>
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # The whole history: the version counts the commits.
+
+      - name: Cache Godot and Windows templates
+        id: godot-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-windows
+
+      - name: Download Godot and Windows templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot
+          curl -fsSL --retry 3 -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          curl -fsSL --retry 3 -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dest"
+          unzip -q -j /tmp/templates.tpz templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe templates/version.txt -d "$dest"
+
+      - name: Put Godot on the PATH
+        run: |
+          mkdir -p ~/bin
+          ln -sf ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/bin/godot
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      # Every commit is a new version (0.0.9 -> 0.1.0 ...): on the menu and in the exe's details.
+      - name: Version
+        id: v
+        run: |
+          v=$(bash tools/version.sh)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Import project
+        run: godot --headless --import
+
+      - name: Export Windows build
+        run: |
+          mkdir -p build/windows
+          godot --headless --export-release "Windows Desktop" build/windows/Upstream.exe 2>&1 | tee /tmp/export.log
+          test -f build/windows/Upstream.exe
+          if grep -q "SCRIPT ERROR" /tmp/export.log; then echo "Script errors during export (see above)"; exit 1; fi
+          # The game inside the exe starts: run it with the Linux engine for a few seconds.
+          godot --headless --main-pack build/windows/Upstream.exe --quit-after 300 2>&1 | tee /tmp/run.log
+          grep -q "Upstream v${{ steps.v.outputs.version }}" /tmp/run.log
+          if grep -q "SCRIPT ERROR\|^ERROR" /tmp/run.log; then echo "Errors when starting the game (see above)"; exit 1; fi
+
+      - name: Zip the Windows build
+        run: |
+          mkdir -p build/release
+          (cd build/windows && zip -q9 "../release/upstream-v${{ steps.v.outputs.version }}-windows.zip" Upstream.exe)
+          ls -lh build/release
+
+      # deploy.yml and android.yml put the web zip and the APK on the same release; whichever
+      # workflow gets there first creates it.
+      - name: Attach the zip to release v<version>
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          gh release view "v$VERSION" >/dev/null 2>&1 || \
+            gh release create "v$VERSION" --title "Upstream v$VERSION" --target "$GITHUB_SHA" \
+              --notes "Upstream v$VERSION, from $GITHUB_SHA. Play it at https://thenakedcat.games/games/upstream/." || true
+          gh release upload "v$VERSION" "build/release/upstream-v$VERSION-windows.zip" --clobber
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: upstream-windows
+          path: build/windows/
+          if-no-files-found: error

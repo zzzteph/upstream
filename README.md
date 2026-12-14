@@ -6,6 +6,8 @@
 
 Free, no download, no account. Works on desktop and on phones.
 
+Or download it: **[Windows and Android builds](https://github.com/zzzteph/upstream/releases/latest)** (a new version with every change).
+
 ![The water climbing through the station](media/gameplay.png)
 
 ## About the game
@@ -51,6 +53,8 @@ Your score and the pause button sit along the top of the side panel (on a phone 
 ## System requirements
 
 A modern browser with WebGL 2: Chrome, Edge, Firefox or Safari, on desktop, Android or iOS.
+
+The Windows build runs on 64-bit Windows 10 or 11; the Android APK on Android 7 or later.
 
 ---
 
